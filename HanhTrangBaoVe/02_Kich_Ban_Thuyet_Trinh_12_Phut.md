@@ -15,7 +15,7 @@
 
 ### Slide 2 — Bối cảnh & Tính cấp thiết `[00:25 – 01:10 | 45s]`
 > Bài toán Nhận dạng Biểu thức Toán học Viết tay (HMER) có nhiệm vụ chuyển một ảnh biểu thức 2D thành chuỗi mã cấu trúc LaTeX 1D. Khác với OCR chữ viết thông thường, HMER không chỉ nhận đúng từng ký hiệu mà còn phải nắm bắt **quan hệ không gian lồng ghép** như tử số–mẫu số, chỉ số trên–dưới hay dấu căn. Chỉ cần sai một token hoặc mất một cặp ngoặc nhọn là toàn bộ biểu thức mất đi ý nghĩa toán học đúng.
-> *(Lưu ý: Nhớ sửa lỗi hiển thị `\frac{x_i^}}` trên slide này trước khi chiếu).*
+> *(Đã sửa lỗi hiển thị `\frac{x_i^2}{\sqrt{a_i}+b}` trên bộ slide chuẩn mới).*
 
 ### Slide 3 — Khoảng trống nghiên cứu & Định vị hướng tiếp cận `[01:10 – 01:55 | 45s]`
 > Hiện nay có hai hướng phổ biến. Hướng **CNN–Transformer** học đặc trưng cục bộ tốt nhưng quan hệ không gian vẫn chỉ được học ngầm qua tích chập và attention. Hướng **Symbol Graph** mô hình hóa quan hệ ký hiệu tường minh nhưng lại phụ thuộc vào bộ phát hiện bounding box hoặc nhãn phân đoạn ký hiệu rất tốn kém.
@@ -91,7 +91,7 @@
 > - **Bước 2:** Chạy ablation một biến chuẩn (giữ nguyên 2L/8H hoặc 1L/4H, chỉ bật/tắt relative bias).
 > - **Bước 3:** Tối ưu đồ thị sang **sparse attention** để hạ chi phí bộ nhớ từ $O(BN^2)$ xuống tuyến tính theo số cạnh, hoặc thử nghiệm kết nối đa tỉ lệ.
 > - **Bước 4:** Chuẩn hóa bộ gán nhãn lỗi định lượng và hoàn thiện hậu xử lý cú pháp LaTeX cho hệ thống trợ lý nhập công thức.
-> *(Lưu ý: Nhớ sửa lỗi lặp từ `"tối ưu hóa hóa hậu xử lý"` trên Slide 15).*
+> *(Đã sửa typo lặp chữ ở Giai đoạn 4 thành `"tối ưu hóa hậu xử lý"` trong bộ slide chuẩn mới).*
 
 ### Lời kết `[11:20 – 11:30 | 10s]`
 > Phần trình bày của em đến đây là kết thúc. *(Nếu có demo ngắn thì chuyển sang demo 60–90s tại đây nếu được phép).* Em xin trân trọng cảm ơn Quý Thầy Cô trong Hội đồng đã lắng nghe và rất mong nhận được các câu hỏi, nhận xét đóng góp từ Hội đồng.

@@ -35,16 +35,10 @@
 
 ---
 
-## 3. Hướng xử lý thực tế trước Thứ Ba 22/12/2026
+## 3. Trạng thái khắc phục trong bộ Slide chuẩn mới
 
-Vì toàn bộ 16 slide trong file `.pptx` đang là **16 ảnh PNG**, bạn có 2 cách xử lý nhanh:
-
-### Cách A — Vá trực tiếp 3 ảnh lỗi bằng PowerPoint (nhanh nhất, mất ~15 phút)
-1. **Slide 1:** Chèn 1 hình chữ nhật trắng không viền che góc dưới phải chữ `Gemini Notebook`.
-2. **Slide 2:** Chèn 1 hộp chữ nền trắng/xám khớp màu nền đè lên ô `Chuỗi cấu trúc 1D`, gõ lại đúng font monospace: `\frac{x_i^2}{\sqrt{a_i}+b}`.
-3. **Slide 6:** Chèn hộp chữ đè lên ô `Chuỗi LaTeX` ở góc phải, gõ sạch lại: `\int_a^b x^2 dx`.
-4. **Slide 15:** Chèn hộp chữ nền khớp màu đè lên chữ `"tối ưu hóa hóa hậu xử lý"`, gõ lại: `"tối ưu hóa hậu xử lý"`.
-5. **Slide 16:** Đặt trạng thái *Hide Slide* (ẩn khỏi mạch trình chiếu 12 phút), chỉ nhảy tới khi trả lời Q&A nếu cần.
-
-### Cách B — Dựng lại slide vector sạch hoàn toàn (nếu có thời gian ngày 16–17/12)
-Nếu muốn chữ sắc nét trên mọi máy chiếu và chèn thêm được ảnh demo/bảng số liệu chi tiết hơn, có thể giữ nguyên đúng cấu trúc 15 slide chính + 1 slide phụ lục như trên và xuất lại thành `.pptx` có text thật (kèm xuất bản `.pdf` dự phòng).
+> **ĐÃ KHẮC PHỤC TRIỆT ĐỂ (14/12/2026):** Toàn bộ **3 lỗi bắt buộc sửa** (Slide 2, 6, 15) và **5 điểm lưu ý** (Slide 1, 3, 8, 11, 12, 13, 16) đã được dựng lại thành bộ slide vector chỉnh sửa trực tiếp (không còn dùng 16 ảnh PNG rời):
+> - **PPTX chỉnh sửa trực tiếp (có sẵn Speaker Notes & Slide 16 đặt ẩn `show="0"`):** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`
+> - **PDF trình chiếu dự phòng (16 trang chuẩn 16:9):** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`
+>
+> *(Giữ lại mục kiểm toán bên trên để bạn đối chiếu nếu mở lại file `.pptx` ảnh cũ trong Google Drive).*

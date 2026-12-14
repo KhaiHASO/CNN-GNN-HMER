@@ -9,25 +9,40 @@
 
 ---
 
-## 1. Bản đồ 8 tài liệu trong `HanhTrangBaoVe/`
+## 1. Bộ sản phẩm trình chiếu & bản in PDF sẵn sàng sử dụng ngay
+
+### Thư mục `Slide_Trinh_Chieu/` (Đã sửa toàn bộ lỗi kiểm toán, dùng text vector sạch)
+- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`** — Slide PowerPoint 16:9 chỉnh sửa trực tiếp (15 slide chính + Slide 16 phụ lục Q&A đặt chế độ ẩn, biểu đồ & bảng native, kèm sẵn **Speaker Notes** từng slide, đã bỏ watermark và sửa sạch 100% lỗi LaTeX/chính tả).
+- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`** — Bản PDF 16 trang chuẩn 16:9 dự phòng khi máy chiếu phòng hội đồng lỗi font PowerPoint.
+
+### Thư mục `Tai_Lieu_In_PDF/` (Khổ A4, mở/in ngay)
+- **`Tai_Lieu_In_PDF/01_To_Ghi_Nho_1_Trang_CheatSheet.pdf`** — Thiết kế vừa khít **2 mặt của 1 tờ A4** để in cầm tay khi trả lời Hội đồng.
+- **`Tai_Lieu_In_PDF/02_Kich_Ban_Thuyet_Trinh_Va_Demo.pdf`** — Kịch bản nói 11p30 + 8p, hướng dẫn Demo 90s + Plan B và checklist sáng 22/12.
+- **`Tai_Lieu_In_PDF/03_Cam_Nang_Top_30_Cau_Hoi_Va_Truy_Vet_Code.pdf`** — Top 30 câu hỏi sát thủ (4 tầng) + bảng truy vết từng công thức tới file & số dòng code.
+- **`Tai_Lieu_In_PDF/04_DeAn_BanNop_ChinhThuc.pdf`** — Bản PDF đề án chính thức đã nộp Đợt 4/2026 (`DeAn.pdf`) để tra cứu đối chiếu tại chỗ.
+
+---
+
+## 2. Bản đồ tài liệu Markdown, Script & Công cụ luyện tập
 
 | STT | Tệp tin | Mục đích sử dụng | Thời điểm dùng |
 | :-: | :--- | :--- | :--- |
 | 0 | `README.md` | Lộ trình 8 ngày, checklist vật dụng & nghi thức buổi bảo vệ | Đọc đầu tiên & tối 21/12 |
-| 1 | `01_Audit_Slide_Va_Chinh_Sua.md` | Kết quả kiểm toán 16 slide hiện có + 3 lỗi bắt buộc sửa + 5 điểm lưu ý | Ngày 14–15/12 |
-| 2 | `02_Kich_Ban_Thuyet_Trinh_12_Phut.md` | Lời thoại từng slide bản chuẩn **11–12 phút** và bản rút gọn **8 phút** | Ngày 16–18/12 |
-| 3 | `03_To_Ghi_Nho_1_Trang_CheatSheet.md` | Tờ A4 tổng hợp số liệu M1–M5, siêu tham số, luật cấm nói nhầm | In cầm tay ngày 22/12 |
+| 1 | `01_Audit_Slide_Va_Chinh_Sua.md` | Kết quả kiểm toán 16 slide cũ + xác nhận đã sửa trong PPTX/PDF mới | Tham chiếu đối chiếu |
+| 2 | `02_Kich_Ban_Thuyet_Trinh_12_Phut.md` | Lời thoại từng slide bản chuẩn **11 phút 30 giây** và bản rút gọn **8 phút** | Ngày 16–18/12 |
+| 3 | `03_To_Ghi_Nho_1_Trang_CheatSheet.md` | Bản nguồn Markdown của tờ Cheat Sheet A4 | Tham chiếu / chỉnh sửa |
 | 4 | `04_Top_30_Cau_Hoi_Sat_Thu_Hoi_Dong.md` | 30 câu hỏi phản biện trọng tâm (chia 5 nhóm A–E, trả lời 4 tầng) | Ngày 18–21/12 |
 | 5 | `05_So_Tay_Truy_Vet_Code_Va_Cong_Thuc.md` | Bản đồ ánh xạ từng công thức trong `DeAn.pdf` tới đúng file & số dòng code | Khi Hội đồng hỏi kỹ thuật |
 | 6 | `06_Kich_Ban_Demo_Va_Du_Phong.md` | Hướng dẫn cài & chạy App Demo `M3`/`M4` trên Apple Silicon + Plan B video | Ngày 18–19/12 & sáng 22/12 |
 | 7 | `07_Luyen_Tap_Hoi_Dap_Tuong_Tac.html` | Công cụ web offline: đồng hồ Teleprompter + Flashcard 30 câu + tra bảng M1–M5 | Mở trên Safari/Chrome để tập |
+| 8 | `scripts/build_defense_assets.py` | Script tự động dựng lại `.pptx` và các `.pdf` khi cần cập nhật nội dung | Khi chỉnh sửa tài liệu |
 
 ---
 
 ## 2. Lộ trình 8 ngày về đích (14/12 $\rightarrow$ 22/12/2026)
 
 ### Giai đoạn 1 (14/12 – 15/12): Chốt Slide & Kiểm tra Phiếu nhận xét
-- [ ] Đọc kỹ `01_Audit_Slide_Va_Chinh_Sua.md` và xử lý ngay **3 lỗi hiển thị trên Slide 2, Slide 6, Slide 15** trong `CNN-GNN_Handwritten_Math_Recognition.pptx` (vì slide hiện tại đang là 16 ảnh PNG phẳng).
+- [x] Đọc `01_Audit_Slide_Va_Chinh_Sua.md` và hoàn tất bộ slide vector chuẩn `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx` + `.pdf` (đã xử lý sạch 3 lỗi và 5 điểm lưu ý).
 - [ ] Nếu đã có **Phiếu nhận xét của Giảng viên phản biện (GVPB)**, đối chiếu từng câu nhận xét với `04_Top_30_Cau_Hoi_Sat_Thu_Hoi_Dong.md` để chuẩn bị phần trả lời riêng.
 - [ ] Kiểm tra lại số lượng **05 cuốn đề án bìa mềm** theo Thông báo 2541 (đủ bìa, phụ bìa, quyết định giao đề tài, cam đoan, tóm tắt Việt/Anh, bài báo nếu có).
 
@@ -52,8 +67,8 @@
 
 - [ ] **05 cuốn đề án tốt nghiệp (bìa mềm)** đã kiểm tra đủ trang.
 - [ ] **Laptop (pin 100%) + Sạc + Cáp/Adapter chuyển HDMI / USB-C** (rất hay thiếu ở phòng hội đồng).
-- [ ] **USB dự phòng** chứa: `Slide.pptx`, `Slide.pdf`, `DeAn.pdf`, `Demo_Backup.mp4`.
-- [ ] **Tờ Cheat Sheet 1 trang** (`03_To_Ghi_Nho_1_Trang_CheatSheet.md`) + **Giấy trắng & 2 cây bút** để ghi nguyên văn câu hỏi của từng thành viên Hội đồng.
+- [ ] **USB dự phòng** chứa: `Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`, `Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`, `04_DeAn_BanNop_ChinhThuc.pdf`, `Demo_Backup.mp4`.
+- [ ] **Tờ Cheat Sheet 1 trang in 2 mặt** (`Tai_Lieu_In_PDF/01_To_Ghi_Nho_1_Trang_CheatSheet.pdf`) + **Giấy trắng & 2 cây bút** để ghi nguyên văn câu hỏi của từng thành viên Hội đồng.
 - [ ] **Trang phục:** Lịch sự, trang trọng (áo sơ mi/vest, giày kín).
 - [ ] **07:30 có mặt tại phòng bảo vệ:** Cắm thử máy chiếu, kiểm tra độ phân giải slide (tỉ lệ 16:9), kiểm tra không bị che chữ, kiểm tra âm lượng nếu phát video demo.
 
