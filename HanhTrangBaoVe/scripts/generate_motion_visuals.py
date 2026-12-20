@@ -1,11 +1,12 @@
-"""Generate 11 seamless-loop 30 FPS H.264 MP4 motion visuals with refined light/glow effects."""
+"""Generate 11 ultra-sharp 60 FPS H.264 MP4 motion visuals with high-impact Keynote lighting."""
 
 from __future__ import annotations
 
 import math
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Callable, Iterable, List, Sequence, Tuple
+from typing import Callable, Iterable, Sequence, Tuple
 
 import cv2
 import numpy as np
@@ -14,19 +15,18 @@ from PIL import Image
 ASSETS_DIR = Path(__file__).resolve().parents[1] / "Slide_Trinh_Chieu" / "assets"
 MOTION_DIR = ASSETS_DIR / "motion"
 
-FPS = 30
+FPS = 60
 DURATION_S = 6.0
-NUM_FRAMES = int(FPS * DURATION_S)  # 180 frames = exact 6.0s loop
+NUM_FRAMES = int(FPS * DURATION_S)  # 360 frames = exact 6.0s seamless loop
 
-# BGR colors
-C_CYAN = (248, 189, 56)     # #38BDF8
-C_BLUE = (180, 110, 25)     # rich deep sky-blue for light backgrounds
-C_TEAL = (136, 148, 13)     # #0D9488
-C_GREEN = (61, 155, 25)     # vibrant emerald
-C_AMBER = (10, 145, 240)    # warm gold-amber
-C_RED = (40, 40, 225)       # crisp crimson
-C_VIOLET = (220, 70, 140)   # vivid purple
-C_WHITE = (255, 255, 255)
+# Vibrant BGR colors
+C_CYAN = (255, 200, 40)     # electric cyan
+C_BLUE = (210, 120, 20)     # rich royal blue
+C_TEAL = (155, 175, 15)     # vivid teal
+C_GREEN = (75, 185, 20)     # bright emerald
+C_AMBER = (15, 165, 255)    # radiant gold-amber
+C_RED = (45, 45, 240)       # crisp crimson
+C_VIOLET = (240, 75, 160)   # luminous violet
 
 
 def _even(n: int) -> int:
@@ -43,7 +43,7 @@ def _load_bgr(path: Path, target_w: int) -> np.ndarray:
 
 
 def _encode_mp4(frames: Iterable[np.ndarray], out_path: Path, width: int, height: int,
-                fps: int = FPS, crf: int = 23) -> None:
+                fps: int = FPS, crf: int = 20) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         "ffmpeg", "-y",
@@ -57,9 +57,9 @@ def _encode_mp4(frames: Iterable[np.ndarray], out_path: Path, width: int, height
         "-c:v", "libx264",
         "-pix_fmt", "yuv420p",
         "-crf", str(crf),
-        "-preset", "medium",
+        "-preset", "fast",
         "-profile:v", "high",
-        "-level", "4.1",
+        "-level", "4.2",
         "-movflags", "+faststart",
         str(out_path),
     ]
@@ -74,31 +74,18 @@ def _encode_mp4(frames: Iterable[np.ndarray], out_path: Path, width: int, height
     code = proc.wait()
     if code != 0:
         raise RuntimeError(f"ffmpeg failed for {out_path.name} (code={code}): {err[-600:]}")
-    print(f"  encoded {out_path.name} ({width}x{height}, {out_path.stat().st_size // 1024} KB)")
+    print(f"  encoded {out_path.name} ({width}x{height} @ {fps}fps, {out_path.stat().st_size // 1024} KB)", flush=True)
 
 
 # ---------------------------------------------------------------------------
-# Reusable lighting primitives (work cleanly on BOTH dark & white slides!)
+# High-impact lighting primitives (crisp on BOTH dark & white slides!)
 # ---------------------------------------------------------------------------
-
-def _blend_patch(canvas: np.ndarray, overlay: np.ndarray, alpha_mask: np.ndarray,
-                 mode: str = "mix", x0: int = 0, y0: int = 0) -> None:
-    """Blend overlay onto canvas ROI using float alpha_mask in [0,1]."""
-    h, w = overlay.shape[:2]
-    roi = canvas[y0:y0 + h, x0:x0 + w]
-    a = alpha_mask[..., None]
-    if mode == "add":
-        roi[:] = np.clip(roi + overlay * a, 0.0, 255.0)
-    else:
-        roi[:] = roi * (1.0 - a) + overlay * a
-
 
 def add_glow_orb(canvas: np.ndarray, cx: float, cy: float, radius: float,
-                 bgr_color: Tuple[int, int, int], intensity: float = 0.85,
+                 bgr_color: Tuple[int, int, int], intensity: float = 0.95,
                  dark_bg: bool = False) -> None:
-    """Draw a luminous orb with soft outer bloom and crisp pinpoint core."""
     H, W = canvas.shape[:2]
-    pad = int(radius * 3.4) + 2
+    pad = int(radius * 3.6) + 3
     x0, x1 = max(0, int(cx) - pad), min(W, int(cx) + pad + 1)
     y0, y1 = max(0, int(cy) - pad), min(H, int(cy) + pad + 1)
     if x1 <= x0 or y1 <= y0:
@@ -106,27 +93,100 @@ def add_glow_orb(canvas: np.ndarray, cx: float, cy: float, radius: float,
     yy, xx = np.ogrid[y0:y1, x0:x1]
     d2 = (xx - cx) ** 2 + (yy - cy) ** 2
     r2 = max(1.0, radius ** 2)
-    halo = np.exp(-d2 / (2.0 * r2 * 2.2)) * (0.55 if dark_bg else 0.42) * intensity
-    core = np.exp(-d2 / (2.0 * r2 * 0.24)) * intensity
-    spec = np.exp(-d2 / (2.0 * r2 * 0.05)) * 0.95 * intensity
+    halo = np.exp(-d2 / (2.0 * r2 * 2.4)) * (0.65 if dark_bg else 0.50) * intensity
+    core = np.exp(-d2 / (2.0 * r2 * 0.25)) * 1.15 * intensity
+    spec = np.exp(-d2 / (2.0 * r2 * 0.06)) * 1.10 * intensity
 
     col = np.array(bgr_color, dtype=np.float32)
+    roi = canvas[y0:y1, x0:x1]
     if dark_bg:
-        roi = canvas[y0:y1, x0:x1]
         roi += (halo + core)[..., None] * col + spec[..., None] * 255.0
         np.clip(roi, 0.0, 255.0, out=roi)
     else:
-        a = np.clip(halo + core, 0.0, 0.95)[..., None]
-        roi = canvas[y0:y1, x0:x1]
-        mix_col = col * (1.0 - np.clip(spec, 0.0, 0.85)[..., None]) + 255.0 * np.clip(spec, 0.0, 0.85)[..., None]
+        a = np.clip(halo + core, 0.0, 0.96)[..., None]
+        sp = np.clip(spec, 0.0, 0.90)[..., None]
+        mix_col = col * (1.0 - sp) + 255.0 * sp
         roi[:] = roi * (1.0 - a) + mix_col * a
 
 
-def add_glow_line(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[float, float],
-                  bgr_color: Tuple[int, int, int], thickness: int = 3,
-                  intensity: float = 0.55, dark_bg: bool = False) -> None:
+def add_starburst(canvas: np.ndarray, cx: float, cy: float, size: float,
+                  bgr_color: Tuple[int, int, int], intensity: float = 0.90,
+                  angle_rad: float = 0.0, dark_bg: bool = False) -> None:
+    """Crisp 4-point optical lens flare starburst with glowing core."""
+    if intensity < 0.03:
+        return
     H, W = canvas.shape[:2]
-    pad = thickness * 6 + 6
+    pad = int(size * 1.5) + 4
+    x0, x1 = max(0, int(cx) - pad), min(W, int(cx) + pad + 1)
+    y0, y1 = max(0, int(cy) - pad), min(H, int(cy) + pad + 1)
+    if x1 <= x0 or y1 <= y0:
+        return
+    m = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
+    lx, ly = cx - x0, cy - y0
+    for k in range(2):
+        ang = angle_rad + k * (math.pi / 2.0)
+        dx, dy = math.cos(ang) * size, math.sin(ang) * size
+        cv2.line(m, (int(lx - dx), int(ly - dy)), (int(lx + dx), int(ly + dy)), 1.0, 2, cv2.LINE_AA)
+    blur = cv2.GaussianBlur(m, (0, 0), max(2.0, size * 0.14))
+    a = np.clip((blur * 0.9 + m * 0.95) * intensity, 0.0, 0.95)[..., None]
+    col = np.array(bgr_color, dtype=np.float32)
+    roi = canvas[y0:y1, x0:x1]
+    if dark_bg:
+        roi += a * col + (m * intensity * 0.7)[..., None] * 255.0
+        np.clip(roi, 0.0, 255.0, out=roi)
+    else:
+        sp = np.clip(m * intensity * 0.85, 0.0, 0.92)[..., None]
+        mix_col = col * (1.0 - sp) + 255.0 * sp
+        roi[:] = roi * (1.0 - a) + mix_col * a
+    add_glow_orb(canvas, cx, cy, max(4.0, size * 0.22), bgr_color, intensity=0.95 * intensity, dark_bg=dark_bg)
+
+
+def add_glow_box_border(canvas: np.ndarray, box_norm: Tuple[float, float, float, float],
+                        bgr_color: Tuple[int, int, int], intensity: float = 0.75,
+                        thickness: int = 4, radius_px: int = 16,
+                        dark_bg: bool = False) -> None:
+    """Neon glowing rounded-rectangle outline around a card/box (hollow interior: zero text blur!)."""
+    if intensity < 0.03:
+        return
+    H, W = canvas.shape[:2]
+    x0 = int(box_norm[0] * W)
+    y0 = int(box_norm[1] * H)
+    x1 = int(box_norm[2] * W)
+    y1 = int(box_norm[3] * H)
+    pad = thickness * 4 + 10
+    rx0, ry0 = max(0, x0 - pad), max(0, y0 - pad)
+    rx1, ry1 = min(W, x1 + pad), min(H, y1 + pad)
+    if rx1 <= rx0 or ry1 <= ry0:
+        return
+
+    m = np.zeros((ry1 - ry0, rx1 - rx0), dtype=np.float32)
+    ax0, ay0, ax1, ay1 = x0 - rx0, y0 - ry0, x1 - rx0, y1 - ry0
+    r = max(2, min(radius_px, (ax1 - ax0) // 4, (ay1 - ay0) // 4))
+    # 4 straight segments + 4 rounded corner arcs
+    cv2.line(m, (ax0 + r, ay0), (ax1 - r, ay0), 1.0, thickness, cv2.LINE_AA)
+    cv2.line(m, (ax0 + r, ay1), (ax1 - r, ay1), 1.0, thickness, cv2.LINE_AA)
+    cv2.line(m, (ax0, ay0 + r), (ax0, ay1 - r), 1.0, thickness, cv2.LINE_AA)
+    cv2.line(m, (ax1, ay0 + r), (ax1, ay1 - r), 1.0, thickness, cv2.LINE_AA)
+    cv2.ellipse(m, (ax0 + r, ay0 + r), (r, r), 180, 0, 90, 1.0, thickness, cv2.LINE_AA)
+    cv2.ellipse(m, (ax1 - r, ay0 + r), (r, r), 270, 0, 90, 1.0, thickness, cv2.LINE_AA)
+    cv2.ellipse(m, (ax1 - r, ay1 - r), (r, r), 0, 0, 90, 1.0, thickness, cv2.LINE_AA)
+    cv2.ellipse(m, (ax0 + r, ay1 - r), (r, r), 90, 0, 90, 1.0, thickness, cv2.LINE_AA)
+
+    blur = cv2.GaussianBlur(m, (0, 0), max(3.0, thickness * 1.9))
+    a = np.clip((blur * 0.92 + m * 0.85) * intensity, 0.0, 0.92)[..., None]
+    col = np.array(bgr_color, dtype=np.float32)
+    roi = canvas[ry0:ry1, rx0:rx1]
+    if dark_bg:
+        np.clip(roi + a * col, 0.0, 255.0, out=roi)
+    else:
+        roi[:] = roi * (1.0 - a) + col * a
+
+
+def add_glow_line(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[float, float],
+                  bgr_color: Tuple[int, int, int], thickness: int = 4,
+                  intensity: float = 0.72, dark_bg: bool = False) -> None:
+    H, W = canvas.shape[:2]
+    pad = thickness * 6 + 8
     x0 = max(0, int(min(p1[0], p2[0])) - pad)
     x1 = min(W, int(max(p1[0], p2[0])) + pad)
     y0 = max(0, int(min(p1[1], p2[1])) - pad)
@@ -136,8 +196,8 @@ def add_glow_line(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[float, 
     mask = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
     cv2.line(mask, (int(p1[0] - x0), int(p1[1] - y0)), (int(p2[0] - x0), int(p2[1] - y0)),
              1.0, max(1, thickness), cv2.LINE_AA)
-    blur = cv2.GaussianBlur(mask, (0, 0), max(1.5, thickness * 1.9))
-    a = np.clip((blur * 0.8 + mask * 0.5) * intensity, 0.0, 0.9)[..., None]
+    blur = cv2.GaussianBlur(mask, (0, 0), max(2.0, thickness * 2.0))
+    a = np.clip((blur * 0.9 + mask * 0.7) * intensity, 0.0, 0.94)[..., None]
     col = np.array(bgr_color, dtype=np.float32)
     roi = canvas[y0:y1, x0:x1]
     if dark_bg:
@@ -148,12 +208,10 @@ def add_glow_line(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[float, 
 
 def add_traveling_pulse(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[float, float],
                         phase: float, bgr_color: Tuple[int, int, int],
-                        radius: float = 7.0, trail_steps: int = 6,
-                        trail_len: float = 0.22, dark_bg: bool = False) -> None:
-    """Luminous photon dot with fading comet tail along p1 -> p2."""
+                        radius: float = 8.5, trail_steps: int = 10,
+                        trail_len: float = 0.30, dark_bg: bool = False) -> None:
     p = phase % 1.0
-    # Smoothly fade in at start and fade out at end
-    edge_fade = math.sin(math.pi * p) ** 0.45
+    edge_fade = math.sin(math.pi * p) ** 0.38
     for k in range(trail_steps, -1, -1):
         frac = k / max(1, trail_steps)
         pk = p - frac * trail_len
@@ -161,15 +219,15 @@ def add_traveling_pulse(canvas: np.ndarray, p1: Tuple[float, float], p2: Tuple[f
             continue
         x = p1[0] + (p2[0] - p1[0]) * pk
         y = p1[1] + (p2[1] - p1[1]) * pk
-        w_rad = radius * (1.0 - 0.52 * frac)
-        w_int = edge_fade * (1.0 - 0.72 * frac) * (0.95 if k == 0 else 0.65)
+        w_rad = radius * (1.0 - 0.56 * frac)
+        w_int = edge_fade * (1.0 - 0.76 * frac) * (1.08 if k == 0 else 0.72)
         add_glow_orb(canvas, x, y, w_rad, bgr_color, intensity=w_int, dark_bg=dark_bg)
 
 
 def add_polyline_pulse(canvas: np.ndarray, pts: Sequence[Tuple[float, float]],
                        phase: float, bgr_color: Tuple[int, int, int],
-                       radius: float = 7.0, trail_len: float = 0.14,
-                       dark_bg: bool = False) -> None:
+                       radius: float = 8.5, trail_len: float = 0.22,
+                       trail_steps: int = 12, dark_bg: bool = False) -> None:
     if len(pts) < 2:
         return
     segs = [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
@@ -188,33 +246,33 @@ def add_polyline_pulse(canvas: np.ndarray, pts: Sequence[Tuple[float, float]],
         return pts[-1]
 
     p = phase % 1.0
-    fade = math.sin(math.pi * p) ** 0.35
-    for k in range(6, -1, -1):
-        pk = p - (k / 6.0) * trail_len
+    fade = math.sin(math.pi * p) ** 0.30
+    for k in range(trail_steps, -1, -1):
+        pk = p - (k / trail_steps) * trail_len
         if 0.0 <= pk <= 1.0:
             x, y = sample(pk)
-            add_glow_orb(canvas, x, y, radius * (1.0 - 0.45 * k / 6.0), bgr_color,
-                         intensity=fade * (1.0 - 0.72 * k / 6.0), dark_bg=dark_bg)
+            add_glow_orb(canvas, x, y, radius * (1.0 - 0.50 * k / trail_steps), bgr_color,
+                         intensity=fade * (1.08 - 0.78 * k / trail_steps), dark_bg=dark_bg)
 
 
 def add_pulse_ring(canvas: np.ndarray, cx: float, cy: float, phase: float,
                    max_r: float, bgr_color: Tuple[int, int, int],
-                   intensity: float = 0.55, thickness: int = 3, dark_bg: bool = False) -> None:
+                   intensity: float = 0.72, thickness: int = 4, dark_bg: bool = False) -> None:
     p = phase % 1.0
-    r = max(3.0, p * max_r)
-    alpha_val = (1.0 - p) ** 1.4 * intensity
+    r = max(4.0, p * max_r)
+    alpha_val = (1.0 - p) ** 1.15 * intensity
     if alpha_val < 0.02:
         return
     H, W = canvas.shape[:2]
-    pad = int(r) + thickness * 4 + 6
+    pad = int(r) + thickness * 4 + 8
     x0, x1 = max(0, int(cx) - pad), min(W, int(cx) + pad + 1)
     y0, y1 = max(0, int(cy) - pad), min(H, int(cy) + pad + 1)
     if x1 <= x0 or y1 <= y0:
         return
     m = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
     cv2.circle(m, (int(cx - x0), int(cy - y0)), int(r), 1.0, thickness, cv2.LINE_AA)
-    blur = cv2.GaussianBlur(m, (0, 0), 3.0)
-    a = np.clip((m * 0.65 + blur * 0.85) * alpha_val, 0.0, 0.9)[..., None]
+    blur = cv2.GaussianBlur(m, (0, 0), 3.6)
+    a = np.clip((m * 0.80 + blur * 0.92) * alpha_val, 0.0, 0.94)[..., None]
     col = np.array(bgr_color, dtype=np.float32)
     roi = canvas[y0:y1, x0:x1]
     if dark_bg:
@@ -223,12 +281,36 @@ def add_pulse_ring(canvas: np.ndarray, cx: float, cy: float, phase: float,
         roi[:] = roi * (1.0 - a) + col * a
 
 
+def add_iso_pulse_ellipse(canvas: np.ndarray, cx: float, cy: float, phase: float,
+                          max_rx: float, max_ry: float, bgr_color: Tuple[int, int, int],
+                          intensity: float = 0.75, thickness: int = 4) -> None:
+    p = phase % 1.0
+    rx = max(5, int(p * max_rx))
+    ry = max(3, int(p * max_ry))
+    alpha_val = (1.0 - p) ** 1.05 * intensity
+    if alpha_val < 0.02:
+        return
+    H, W = canvas.shape[:2]
+    pad_x, pad_y = rx + 20, ry + 20
+    x0, x1 = max(0, int(cx) - pad_x), min(W, int(cx) + pad_x + 1)
+    y0, y1 = max(0, int(cy) - pad_y), min(H, int(cy) + pad_y + 1)
+    if x1 <= x0 or y1 <= y0:
+        return
+    m = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
+    cv2.ellipse(m, (int(cx - x0), int(cy - y0)), (rx, ry), 0, 0, 360, 1.0, thickness, cv2.LINE_AA)
+    blur = cv2.GaussianBlur(m, (0, 0), 3.6)
+    a = np.clip((m * 0.80 + blur * 0.95) * alpha_val, 0.0, 0.94)[..., None]
+    col = np.array(bgr_color, dtype=np.float32)
+    roi = canvas[y0:y1, x0:x1]
+    roi[:] = roi * (1.0 - a) + col * a
+
+
 def add_light_sweep(canvas: np.ndarray, phase: float,
                     roi_norm: Tuple[float, float, float, float],
                     bgr_color: Tuple[int, int, int] = C_CYAN,
-                    band_w: float = 0.16, intensity: float = 0.22,
+                    band_w: float = 0.16, intensity: float = 0.30,
                     dark_bg: bool = False) -> None:
-    """Smooth feathered diagonal keynote light sweep with ZERO hard rectangular edges."""
+    """Feathered diagonal light sweep — zero hard rectangular edges."""
     H, W = canvas.shape[:2]
     x0 = max(0, int(roi_norm[0] * W))
     y0 = max(0, int(roi_norm[1] * H))
@@ -243,11 +325,9 @@ def add_light_sweep(canvas: np.ndarray, phase: float,
     ys = np.linspace(0.0, 1.0, rh, dtype=np.float32)[:, None]
     diag = xs + 0.24 * ys
     band = np.exp(-((diag - pos) ** 2) / (2.0 * (band_w ** 2)))
-    # Smooth cosine/sine edge feathering to 0 on ALL 4 borders
-    fx = np.maximum(0.0, np.sin(np.pi * xs)) ** 0.75
-    fy = np.maximum(0.0, np.sin(np.pi * ys)) ** 0.75
-    feather = fx * fy
-    a = (band * feather * intensity)[..., None]
+    fx = np.maximum(0.0, np.sin(np.pi * xs)) ** 0.78
+    fy = np.maximum(0.0, np.sin(np.pi * ys)) ** 0.78
+    a = (band * fx * fy * intensity)[..., None]
     col = np.array(bgr_color, dtype=np.float32)
     roi = canvas[y0:y1, x0:x1]
     if dark_bg:
@@ -256,36 +336,11 @@ def add_light_sweep(canvas: np.ndarray, phase: float,
         roi[:] = roi * (1.0 - a) + col * a
 
 
-def add_iso_pulse_ellipse(canvas: np.ndarray, cx: float, cy: float, phase: float,
-                          max_rx: float, max_ry: float, bgr_color: Tuple[int, int, int],
-                          intensity: float = 0.55, thickness: int = 3) -> None:
-    """Expanding isometric ellipse ripple matching tilted 3D grids."""
-    p = phase % 1.0
-    rx = max(4, int(p * max_rx))
-    ry = max(3, int(p * max_ry))
-    alpha_val = (1.0 - p) ** 1.15 * intensity
-    if alpha_val < 0.02:
-        return
-    H, W = canvas.shape[:2]
-    pad_x, pad_y = rx + 18, ry + 18
-    x0, x1 = max(0, int(cx) - pad_x), min(W, int(cx) + pad_x + 1)
-    y0, y1 = max(0, int(cy) - pad_y), min(H, int(cy) + pad_y + 1)
-    if x1 <= x0 or y1 <= y0:
-        return
-    m = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
-    cv2.ellipse(m, (int(cx - x0), int(cy - y0)), (rx, ry), 0, 0, 360, 1.0, thickness, cv2.LINE_AA)
-    blur = cv2.GaussianBlur(m, (0, 0), 3.0)
-    a = np.clip((m * 0.65 + blur * 0.85) * alpha_val, 0.0, 0.9)[..., None]
-    col = np.array(bgr_color, dtype=np.float32)
-    roi = canvas[y0:y1, x0:x1]
-    roi[:] = roi * (1.0 - a) + col * a
-
-
 def add_scan_bar(canvas: np.ndarray, phase: float,
                  roi_norm: Tuple[float, float, float, float],
                  bgr_color: Tuple[int, int, int] = C_CYAN,
-                 intensity: float = 0.45) -> None:
-    """Crisp horizontal OCR scanner bar sweeping smoothly left-to-right."""
+                 intensity: float = 0.78) -> None:
+    """Razor-sharp white-core laser scanner bar sweeping left-to-right."""
     H, W = canvas.shape[:2]
     x0 = max(0, int(roi_norm[0] * W))
     y0 = max(0, int(roi_norm[1] * H))
@@ -294,28 +349,37 @@ def add_scan_bar(canvas: np.ndarray, phase: float,
     rw = x1 - x0
     if rw <= 4:
         return
-    p = 0.5 - 0.5 * math.cos(2.0 * math.pi * phase)  # smooth bounce loop
+    p = 0.5 - 0.5 * math.cos(2.0 * math.pi * phase)
     sx = x0 + p * rw
     xs = np.arange(x0, x1, dtype=np.float32)[None, :]
     dist = np.abs(xs - sx)
-    line = np.exp(-(dist ** 2) / (2.0 * 3.0 ** 2))
-    trail = np.exp(-(dist ** 2) / (2.0 * 24.0 ** 2)) * 0.35
-    a = np.clip((line + trail) * intensity, 0.0, 0.78)[..., None]
+    core = np.exp(-(dist ** 2) / (2.0 * 2.2 ** 2))
+    halo = np.exp(-(dist ** 2) / (2.0 * 28.0 ** 2)) * 0.45
+    a = np.clip((core + halo) * intensity, 0.0, 0.90)[..., None]
+    sp = np.clip(core * 0.85, 0.0, 0.88)[..., None]
     col = np.array(bgr_color, dtype=np.float32)
+    mix_col = col * (1.0 - sp) + 255.0 * sp
     roi = canvas[y0:y1, x0:x1]
-    roi[:] = roi * (1.0 - a) + col * a
+    roi[:] = roi * (1.0 - a) + mix_col * a
+
+
+def _cyc_pulse(t: float, idx: int, total: int, width: float = 0.16) -> float:
+    """Smooth activation peak in [0, 1] as phase t cycles through idx / total."""
+    center = (idx + 0.5) / total
+    d = abs(((t - center + 0.5) % 1.0) - 0.5)
+    return math.exp(-(d ** 2) / (2.0 * (width ** 2)))
 
 
 def _render(name: str, src_path: Path, target_w: int,
             draw_fn: Callable[[np.ndarray, float, int, int], None],
-            crf: int = 23) -> None:
+            crf: int = 20) -> None:
     base_u8 = _load_bgr(src_path, target_w)
     H, W = base_u8.shape[:2]
     base_f = base_u8.astype(np.float32)
 
     def gen():
         for i in range(NUM_FRAMES):
-            t = i / NUM_FRAMES  # exact [0, 1) seamless periodic phase
+            t = i / NUM_FRAMES
             canvas = base_f.copy()
             draw_fn(canvas, t, W, H)
             yield np.clip(canvas, 0, 255).astype(np.uint8)
@@ -324,25 +388,20 @@ def _render(name: str, src_path: Path, target_w: int,
 
 
 # ---------------------------------------------------------------------------
-# 11 Bespoke Slide Animations
+# 11 High-Impact 60 FPS Keynote Slide Animations
 # ---------------------------------------------------------------------------
 
 def make_01_cover_right() -> None:
-    """Right empty graphic panel of Slide 1 & Slide 25 (x >= 0.66375, zero text overlap!)."""
     im = Image.open(ASSETS_DIR / "img_01_cover_bg.jpg").convert("RGB")
     w, h = im.size
     x_start = int(round(w * (8.85 / 13.333)))
     crop = im.crop((x_start, 0, w, h))
-    # Resize cleanly to 560 x 938 (even, exact aspect ratio of 4.483" x 7.5")
-    cw, ch = 560, 938
+    cw, ch = 720, 1206
     crop = crop.resize((cw, ch), Image.Resampling.LANCZOS)
-    poster_path = MOTION_DIR / "poster_01_cover_right.jpg"
     MOTION_DIR.mkdir(parents=True, exist_ok=True)
-    crop.save(poster_path, quality=94)
+    crop.save(MOTION_DIR / "poster_01_cover_right.jpg", quality=95)
 
     base_f = cv2.cvtColor(np.array(crop), cv2.COLOR_RGB2BGR).astype(np.float32)
-
-    # Approximate luminous GNN node coordinates within the right cropped artwork (0..1)
     nodes = [
         (0.29, 0.37, C_CYAN), (0.29, 0.56, C_CYAN), (0.48, 0.25, C_CYAN),
         (0.42, 0.44, C_AMBER), (0.50, 0.52, C_CYAN), (0.40, 0.66, C_CYAN),
@@ -350,43 +409,41 @@ def make_01_cover_right() -> None:
         (0.84, 0.24, C_AMBER), (0.86, 0.42, C_CYAN), (0.83, 0.59, C_AMBER),
         (0.76, 0.74, C_CYAN), (0.94, 0.36, C_CYAN), (0.93, 0.54, C_AMBER),
     ]
+    hero_nodes = [3, 6, 7, 10, 11]
     edges = [
         (0, 2), (0, 3), (1, 3), (1, 4), (1, 5), (2, 3), (2, 6), (3, 4),
         (3, 6), (3, 7), (4, 5), (4, 7), (4, 8), (5, 8), (6, 7), (6, 9),
         (6, 10), (7, 8), (7, 10), (7, 11), (8, 11), (8, 12), (9, 10),
         (9, 13), (10, 11), (10, 13), (10, 14), (11, 12), (11, 14), (13, 14),
     ]
-    # Floating ambient neural bokeh specks
     rng = np.random.default_rng(2026)
-    specks = [(float(rng.uniform(0.08, 0.96)), float(rng.uniform(0.14, 0.86)),
-               float(rng.uniform(0.015, 0.035)), float(rng.uniform(0, 1)),
+    specks = [(float(rng.uniform(0.06, 0.96)), float(rng.uniform(0.10, 0.90)),
+               float(rng.uniform(0.015, 0.042)), float(rng.uniform(0, 1)),
                C_CYAN if i % 3 else C_AMBER, int(rng.choice([1, 2])))
-              for i in range(18)]
+              for i in range(28)]
 
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Seamless feathered sheen across the graph (zero box clipping!)
-        add_light_sweep(canvas, t, (0.02, 0.08, 0.99, 0.92), C_CYAN, band_w=0.16, intensity=0.20, dark_bg=True)
-        # Pulse rings on hero hub nodes
-        add_pulse_ring(canvas, 0.42 * W, 0.44 * H, (t * 2.0) % 1.0, 82, C_CYAN, intensity=0.38, thickness=2, dark_bg=True)
-        add_pulse_ring(canvas, 0.65 * W, 0.49 * H, (t * 2.0 + 0.5) % 1.0, 96, C_AMBER, intensity=0.40, thickness=2, dark_bg=True)
-        # Traveling photons along edges
+        add_light_sweep(canvas, t, (0.02, 0.06, 0.99, 0.94), C_CYAN, band_w=0.16, intensity=0.28, dark_bg=True)
+        add_pulse_ring(canvas, 0.42 * W, 0.44 * H, (t * 2.0) % 1.0, 128, C_CYAN, intensity=0.58, thickness=3, dark_bg=True)
+        add_pulse_ring(canvas, 0.65 * W, 0.49 * H, (t * 2.0 + 0.5) % 1.0, 148, C_AMBER, intensity=0.62, thickness=3, dark_bg=True)
         for idx, (a, b) in enumerate(edges):
-            if idx % 2 == 0:
-                p1 = (nodes[a][0] * W, nodes[a][1] * H)
-                p2 = (nodes[b][0] * W, nodes[b][1] * H)
-                ph = (t * 2.0 + idx * 0.13) % 1.0
-                add_traveling_pulse(canvas, p1, p2, ph, nodes[b][2], radius=5.2, trail_steps=5, trail_len=0.25, dark_bg=True)
-        # Breathing node halos
+            p1 = (nodes[a][0] * W, nodes[a][1] * H)
+            p2 = (nodes[b][0] * W, nodes[b][1] * H)
+            wave = 0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 + idx * 0.09))
+            add_glow_line(canvas, p1, p2, nodes[b][2], thickness=2, intensity=0.28 * wave, dark_bg=True)
+            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + idx * 0.11) % 1.0, nodes[b][2], radius=6.4, trail_steps=8, trail_len=0.30, dark_bg=True)
         for idx, (nx, ny, col) in enumerate(nodes):
             pulse = 0.55 + 0.45 * math.sin(2.0 * math.pi * (t * 2.0 + idx * 0.17))
-            add_glow_orb(canvas, nx * W, ny * H, 10.0 + 4.0 * pulse, col, intensity=0.62 * pulse + 0.20, dark_bg=True)
-        # Drifting bokeh dust
+            add_glow_orb(canvas, nx * W, ny * H, 13.0 + 6.0 * pulse, col, intensity=0.78 * pulse + 0.25, dark_bg=True)
+        for k, ni in enumerate(hero_nodes):
+            tw = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 + k * 0.21)))
+            add_starburst(canvas, nodes[ni][0] * W, nodes[ni][1] * H, 28 + 14 * tw, nodes[ni][2], intensity=0.85 * tw, angle_rad=t * math.pi, dark_bg=True)
         for sx, sy, amp, ph0, col, mult in specks:
             ang = 2.0 * math.pi * (t * mult + ph0)
             px = (sx + amp * math.cos(ang)) * W
             py = (sy + amp * 0.7 * math.sin(ang)) * H
             tw = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(ang * 2.0))
-            add_glow_orb(canvas, px, py, 3.8, col, intensity=0.48 * tw, dark_bg=True)
+            add_glow_orb(canvas, px, py, 4.8, col, intensity=0.68 * tw, dark_bg=True)
 
     def gen():
         for i in range(NUM_FRAMES):
@@ -395,182 +452,202 @@ def make_01_cover_right() -> None:
             draw(canvas, t, cw, ch)
             yield np.clip(canvas, 0, 255).astype(np.uint8)
 
-    _encode_mp4(gen(), MOTION_DIR / "vid_01_cover_right.mp4", cw, ch, fps=FPS, crf=22)
+    _encode_mp4(gen(), MOTION_DIR / "vid_01_cover_right.mp4", cw, ch, fps=FPS, crf=20)
 
 
 def make_04_hmer_2d_to_1d() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Stage 1 (2D tablet): smooth diagonal sheen sweep (strictly feathered inside artwork)
-        add_light_sweep(canvas, (t * 1.0) % 1.0, (0.06, 0.28, 0.31, 0.72), C_BLUE, band_w=0.18, intensity=0.22)
-        # Stage 2 (spatial tree): gentle radial pulse waves expanding from exact root node (0.498, 0.340)
+        add_light_sweep(canvas, (t * 1.0) % 1.0, (0.09, 0.37, 0.28, 0.63), C_BLUE, band_w=0.16, intensity=0.30)
         pulse = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
-        add_pulse_ring(canvas, 0.498 * W, 0.340 * H, (t * 2.0) % 1.0, 48, C_BLUE, intensity=0.52, thickness=3)
-        add_pulse_ring(canvas, 0.498 * W, 0.340 * H, (t * 2.0 + 0.5) % 1.0, 48, C_TEAL, intensity=0.40, thickness=2)
-        add_glow_orb(canvas, 0.498 * W, 0.340 * H, 10 + 3 * pulse, C_CYAN, intensity=0.58)
-        # Soft luminous shimmer on the straight middle dashed connector (exact y = 0.495)
-        add_traveling_pulse(canvas, (0.318 * W, 0.495 * H), (0.415 * W, 0.495 * H), (t * 2.0) % 1.0, C_TEAL, radius=5.6, trail_steps=4, trail_len=0.26)
-        add_traveling_pulse(canvas, (0.582 * W, 0.495 * H), (0.675 * W, 0.495 * H), (t * 2.0 + 0.35) % 1.0, C_AMBER, radius=5.6, trail_steps=4, trail_len=0.26)
-        # Stage 3 (1D tokens): sequential amber beacon gliding left -> right across the 8 cubes
-        tok_pos = (t * 2.0) % 1.0
-        tx = (0.692 + tok_pos * 0.236) * W
-        add_glow_orb(canvas, tx, 0.495 * H, 14, C_AMBER, intensity=0.52)
-        # Subtle sheen over the exact LaTeX example pill
-        add_light_sweep(canvas, (t * 1.0) % 1.0, (0.74, 0.08, 0.88, 0.20), C_GREEN, band_w=0.24, intensity=0.22)
+        add_pulse_ring(canvas, 0.498 * W, 0.340 * H, (t * 2.0) % 1.0, 68, C_BLUE, intensity=0.72, thickness=4)
+        add_pulse_ring(canvas, 0.498 * W, 0.340 * H, (t * 2.0 + 0.5) % 1.0, 68, C_TEAL, intensity=0.58, thickness=3)
+        add_starburst(canvas, 0.498 * W, 0.340 * H, 26 + 10 * pulse, C_CYAN, intensity=0.82, angle_rad=t * math.pi)
+        # Straight glowing bridges along middle dashed line
+        add_traveling_pulse(canvas, (0.316 * W, 0.495 * H), (0.415 * W, 0.495 * H), (t * 2.0) % 1.0, C_TEAL, radius=8.0, trail_steps=9, trail_len=0.32)
+        add_traveling_pulse(canvas, (0.582 * W, 0.495 * H), (0.675 * W, 0.495 * H), (t * 2.0 + 0.35) % 1.0, C_AMBER, radius=8.0, trail_steps=9, trail_len=0.32)
+        # Sequential glowing beacon marching across the 8 token cubes
+        tok_idx = int((t * 16.0) % 8)
+        tx = (0.692 + tok_idx * 0.0335) * W
+        add_glow_orb(canvas, tx, 0.495 * H, 19, C_AMBER, intensity=0.72)
+        add_starburst(canvas, tx, 0.495 * H, 22, C_AMBER, intensity=0.65, angle_rad=0.0)
+        # Glowing emerald border around VD formula pill
+        vp = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0))
+        add_glow_box_border(canvas, (0.748, 0.095, 0.872, 0.185), C_GREEN, intensity=0.68 * vp, thickness=4, radius_px=12)
 
-    _render("vid_04_hmer_2d_to_1d.mp4", ASSETS_DIR / "ann_02_hmer_2d_to_1d.png", 1200, draw)
+    _render("vid_04_hmer_2d_to_1d.mp4", ASSETS_DIR / "ann_02_hmer_2d_to_1d.png", 1560, draw)
 
 
 def make_05_grid_vs_symbol() -> None:
-    # Real CROHME 2019 expression: detect exact red-box centers automatically via color mask!
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Panel A exact center-to-center coordinates matching ann_03_grid_vs_symbol.png (no floating orbs!)
-        # Measured directly on 1220x446 rendered image of UN19wb_1117_em_1137
         sym_pts = [
-            (0.089, 0.422),  # left i
-            (0.089, 0.630),  # left k+i
-            (0.205, 0.440),  # =
-            (0.268, 0.435),  # 1
-            (0.326, 0.456),  # minus
-            (0.405, 0.376),  # right k
-            (0.415, 0.605),  # right k+i
+            (0.089, 0.422), (0.089, 0.630), (0.205, 0.440),
+            (0.268, 0.435), (0.326, 0.456), (0.405, 0.376), (0.415, 0.605),
         ]
         sym_edges = [(0, 1), (0, 2), (2, 3), (3, 4), (4, 5), (5, 6)]
         for idx, (a, b) in enumerate(sym_edges):
             p1 = (sym_pts[a][0] * W, sym_pts[a][1] * H)
             p2 = (sym_pts[b][0] * W, sym_pts[b][1] * H)
-            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + idx * 0.16) % 1.0, C_RED, radius=5.0, trail_steps=4, trail_len=0.24)
+            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + idx * 0.15) % 1.0, C_RED, radius=6.8, trail_steps=9, trail_len=0.30)
 
-        # Panel B: subtle crisp breathing ripple from exact green hub (zero boxy header sweep, keep '=' readable!)
+        # Panel B: vivid 8-direction radar burst + starburst + self-loop comet!
         cx_b, cy_b = 0.740 * W, 0.534 * H
         dx_b, dy_b = 0.036 * W, 0.098 * H
-        add_pulse_ring(canvas, cx_b, cy_b, (t * 2.0) % 1.0, max(dx_b, dy_b) * 1.55, C_GREEN, intensity=0.68, thickness=3)
-        add_pulse_ring(canvas, cx_b, cy_b, (t * 2.0 + 0.5) % 1.0, max(dx_b, dy_b) * 1.55, C_TEAL, intensity=0.45, thickness=2)
+        add_pulse_ring(canvas, cx_b, cy_b, (t * 2.0) % 1.0, max(dx_b, dy_b) * 1.72, C_GREEN, intensity=0.82, thickness=4)
+        add_pulse_ring(canvas, cx_b, cy_b, (t * 2.0 + 0.5) % 1.0, max(dx_b, dy_b) * 1.72, C_TEAL, intensity=0.62, thickness=3)
         for k, (dr, dc) in enumerate([(-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1)]):
             p2 = (cx_b + dc * dx_b, cy_b + dr * dy_b)
-            add_traveling_pulse(canvas, (cx_b, cy_b), p2, (t * 2.0 + k * 0.08) % 1.0, C_GREEN, radius=4.8, trail_steps=4, trail_len=0.26)
-        # Orbiting amber dot on self-loop ring above center
-        ang = -math.pi / 2 + 2.0 * math.pi * t * 3.0
-        lx = cx_b + 8.5 * math.cos(ang)
-        ly = cy_b - 13.0 + 8.5 * math.sin(ang)
-        add_glow_orb(canvas, lx, ly, 4.8, C_AMBER, intensity=0.90)
+            add_glow_line(canvas, (cx_b, cy_b), p2, C_GREEN, thickness=3, intensity=0.45)
+            add_traveling_pulse(canvas, (cx_b, cy_b), p2, (t * 2.0 + k * 0.08) % 1.0, C_GREEN, radius=6.5, trail_steps=7, trail_len=0.30)
+            np_glow = 0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 - k * 0.08))
+            add_glow_orb(canvas, p2[0], p2[1], 7.0, C_GREEN, intensity=0.58 * np_glow)
+        # Orbiting fiery amber comet on self-loop ring
+        for trail in range(6, -1, -1):
+            ang = -math.pi / 2 + 2.0 * math.pi * (t * 3.0 - trail * 0.018)
+            lx = cx_b + 11.0 * math.cos(ang)
+            ly = cy_b - 17.0 + 11.0 * math.sin(ang)
+            add_glow_orb(canvas, lx, ly, 6.2 * (1 - 0.1 * trail), C_AMBER, intensity=0.95 * (1 - 0.13 * trail))
+        add_starburst(canvas, cx_b, cy_b, 16, C_AMBER, intensity=0.36, angle_rad=t * math.pi)
 
-    _render("vid_05_grid_vs_symbol.mp4", ASSETS_DIR / "ann_03_grid_vs_symbol.png", 1220, draw)
+    _render("vid_05_grid_vs_symbol.mp4", ASSETS_DIR / "ann_03_grid_vs_symbol.png", 1560, draw)
 
 
 def make_08_pipeline_hero() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Four inter-stage arrows
         links = [
-            ((0.175, 0.49), (0.228, 0.49), C_BLUE),
+            ((0.174, 0.49), (0.228, 0.49), C_BLUE),
             ((0.378, 0.49), (0.422, 0.49), C_AMBER),
             ((0.562, 0.49), (0.608, 0.49), C_GREEN),
             ((0.772, 0.49), (0.822, 0.49), C_CYAN),
         ]
-        # Flowing data wave moving stage 1 -> 5
         for idx, (a, b, col) in enumerate(links):
             p1, p2 = (a[0] * W, a[1] * H), (b[0] * W, b[1] * H)
-            add_glow_line(canvas, p1, p2, col, thickness=2, intensity=0.35)
-            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + idx * 0.22) % 1.0, col, radius=7.5, trail_steps=5, trail_len=0.30)
+            add_glow_line(canvas, p1, p2, col, thickness=4, intensity=0.52)
+            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + idx * 0.22) % 1.0, col, radius=10.0, trail_steps=9, trail_len=0.35)
 
-        # Highlight HERO Stage 4 (2D Pos. Encoding AFTER GAT) with feathered emerald aura (zero box edges!)
-        hero_pulse = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
-        add_pulse_ring(canvas, 0.69 * W, 0.49 * H, (t * 1.0) % 1.0, 96, C_GREEN, intensity=0.52, thickness=3)
-        add_light_sweep(canvas, (t * 1.5) % 1.0, (0.56, 0.24, 0.82, 0.74), C_GREEN, band_w=0.22, intensity=0.22 * (0.65 + 0.35 * hero_pulse))
-        # Subtle GAT hub shimmer (Stage 3)
-        add_glow_orb(canvas, 0.494 * W, 0.49 * H, 13 + 3 * hero_pulse, C_AMBER, intensity=0.40)
-        # Decoder token output shimmer (Stage 5)
+        # Sequential pill glow along the 5 top stage badges!
+        top_badges = [
+            ((0.068, 0.085, 0.155, 0.156), C_BLUE),
+            ((0.258, 0.085, 0.345, 0.156), C_BLUE),
+            ((0.428, 0.085, 0.562, 0.156), C_AMBER),
+            ((0.625, 0.085, 0.768, 0.156), C_GREEN),
+            ((0.835, 0.085, 0.958, 0.156), C_CYAN),
+        ]
+        for idx, (bx, col) in enumerate(top_badges):
+            act = _cyc_pulse((t * 2.0) % 1.0, idx, 5, width=0.14)
+            add_glow_box_border(canvas, bx, col, intensity=0.92 * act + (0.28 if idx == 3 else 0.0), thickness=4, radius_px=12)
+
+        # Stage 4 HERO spotlight: emerald double radar + starburst + feathered sheen
+        hp = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
+        add_pulse_ring(canvas, 0.692 * W, 0.49 * H, (t * 1.5) % 1.0, 128, C_GREEN, intensity=0.72, thickness=4)
+        add_pulse_ring(canvas, 0.692 * W, 0.49 * H, (t * 1.5 + 0.5) % 1.0, 128, C_TEAL, intensity=0.52, thickness=3)
+        add_light_sweep(canvas, (t * 1.5) % 1.0, (0.56, 0.24, 0.82, 0.74), C_GREEN, band_w=0.20, intensity=0.26)
+        add_starburst(canvas, 0.692 * W, 0.49 * H, 36 + 14 * hp, C_GREEN, intensity=0.78, angle_rad=t * math.pi)
+        # GAT hub flare (Stage 3)
+        add_starburst(canvas, 0.494 * W, 0.49 * H, 26, C_AMBER, intensity=0.62 * hp, angle_rad=-t * math.pi)
+        # Decoder 3 output cubes glow sequentially
         for k in range(3):
-            ph = 0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 - k * 0.2))
-            add_glow_orb(canvas, (0.892 + k * 0.032) * W, 0.465 * H, 9.5, C_CYAN, intensity=0.52 * ph)
+            ph = 0.35 + 0.65 * _cyc_pulse((t * 2.0) % 1.0, k, 3, width=0.20)
+            add_glow_orb(canvas, (0.892 + k * 0.032) * W, 0.465 * H, 13, C_CYAN, intensity=0.80 * ph)
 
-    _render("vid_08_pipeline_hero.mp4", ASSETS_DIR / "ann_04_pipeline_hero.png", 1220, draw)
+    _render("vid_08_pipeline_hero.mp4", ASSETS_DIR / "ann_04_pipeline_hero.png", 1560, draw)
 
 
 def make_09_densenet_flow() -> None:
+    # Exact pixel-measured borders (zero overlap with Padding mask or heading B!)
+    row_a_boxes = [
+        (0.031, 0.166, 0.161, 0.419), (0.177, 0.166, 0.324, 0.419),
+        (0.339, 0.166, 0.478, 0.419), (0.492, 0.166, 0.597, 0.419),
+        (0.610, 0.166, 0.748, 0.419), (0.761, 0.166, 0.875, 0.419),
+        (0.886, 0.166, 0.971, 0.419),
+    ]
+    row_b_boxes = [
+        (0.031, 0.638, 0.145, 0.836), (0.165, 0.638, 0.311, 0.836),
+        (0.331, 0.638, 0.478, 0.836), (0.498, 0.638, 0.636, 0.836),
+    ]
+
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Row A spine: flow across 7 boxes
-        xs_a = [0.155, 0.180, 0.307, 0.330, 0.478, 0.502, 0.592, 0.616, 0.742, 0.766, 0.873, 0.892]
-        y_a = 0.285 * H
+        # Row A sequential neon box borders + arrow gap comets
+        for idx, bx in enumerate(row_a_boxes):
+            act = _cyc_pulse((t * 2.0) % 1.0, idx, len(row_a_boxes), width=0.14)
+            col = C_AMBER if idx == 3 else C_BLUE
+            add_glow_box_border(canvas, bx, col, intensity=0.88 * act, thickness=4, radius_px=14)
+        xs_a = [0.161, 0.177, 0.324, 0.339, 0.478, 0.492, 0.597, 0.610, 0.748, 0.761, 0.875, 0.886]
         for i in range(0, len(xs_a), 2):
-            p1, p2 = (xs_a[i] * W, y_a), (xs_a[i + 1] * W, y_a)
-            add_traveling_pulse(canvas, p1, p2, (t * 2.0 + i * 0.08) % 1.0, C_BLUE, radius=6.8, trail_steps=4, trail_len=0.35)
-        # Gentle sheen gliding left->right over Row A
-        add_light_sweep(canvas, (t * 1.0) % 1.0, (0.03, 0.16, 0.97, 0.42), C_CYAN, band_w=0.10, intensity=0.20)
+            add_traveling_pulse(canvas, (xs_a[i] * W, 0.292 * H), (xs_a[i + 1] * W, 0.292 * H),
+                                (t * 2.0 + i * 0.08) % 1.0, C_CYAN, radius=7.0, trail_steps=6, trail_len=0.35)
 
-        # Row B bottleneck: crisp pulses ONLY on the 3 horizontal green arrow gaps (zero text overlap!)
-        y_b = 0.728 * H
-        for k, (gx1, gx2) in enumerate([(0.150, 0.175), (0.310, 0.335), (0.470, 0.496)]):
-            add_traveling_pulse(canvas, (gx1 * W, y_b), (gx2 * W, y_b), (t * 2.0 + k * 0.22) % 1.0, C_GREEN, radius=6.0, trail_steps=4, trail_len=0.35)
-        # Subtle curved skip connection X -> Concat (tight radius so it never touches caption below)
-        arc = []
-        for s in range(25):
-            u = s / 24.0
-            ax = (0.098 + u * (0.556 - 0.098)) * W
-            ay = (0.86 + 0.068 * math.sin(math.pi * u)) * H
-            arc.append((ax, ay))
-        add_polyline_pulse(canvas, arc, (t * 2.0 + 0.25) % 1.0, C_AMBER, radius=4.8, trail_len=0.14)
+        # Row B sequential neon emerald box borders + arrow gap pulses
+        for idx, bx in enumerate(row_b_boxes):
+            act = _cyc_pulse((t * 2.0) % 1.0, idx, len(row_b_boxes), width=0.18)
+            add_glow_box_border(canvas, bx, C_GREEN, intensity=0.90 * act, thickness=4, radius_px=14)
+        for k, (gx1, gx2) in enumerate([(0.145, 0.165), (0.311, 0.331), (0.478, 0.498)]):
+            add_traveling_pulse(canvas, (gx1 * W, 0.737 * H), (gx2 * W, 0.737 * H),
+                                (t * 2.0 + k * 0.22) % 1.0, C_GREEN, radius=7.0, trail_steps=6, trail_len=0.35)
+        # Skip arc amber comet (compact radius to stay cleanly above orange caption!)
+        arc = [((0.098 + u * (0.556 - 0.098)) * W, (0.858 + 0.044 * math.sin(math.pi * u)) * H) for u in np.linspace(0, 1, 29)]
+        add_polyline_pulse(canvas, arc, (t * 2.0 + 0.25) % 1.0, C_AMBER, radius=4.8, trail_len=0.15, trail_steps=10)
 
-    _render("vid_09_densenet_flow.mp4", ASSETS_DIR / "chart_densenet_tensor.png", 1220, draw)
+    _render("vid_09_densenet_flow.mp4", ASSETS_DIR / "chart_densenet_tensor.png", 1560, draw)
 
 
 def make_10_grid_8neighbor() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Center isometric yellow tile coordinates inside ann_05_grid_8neighbor.png
         cx, cy = 0.382 * W, 0.492 * H
         neighbors = [
             (0.184, 0.492), (0.282, 0.405), (0.382, 0.335), (0.488, 0.405),
             (0.584, 0.492), (0.482, 0.592), (0.382, 0.678), (0.282, 0.592),
         ]
-        # Ripple outward from center node
-        add_pulse_ring(canvas, cx, cy, (t * 2.0) % 1.0, 0.21 * W, C_AMBER, intensity=0.52, thickness=3)
+        add_pulse_ring(canvas, cx, cy, (t * 2.0) % 1.0, 0.24 * W, C_AMBER, intensity=0.78, thickness=4)
+        add_pulse_ring(canvas, cx, cy, (t * 2.0 + 0.5) % 1.0, 0.24 * W, C_CYAN, intensity=0.58, thickness=3)
         for idx, (nx, ny) in enumerate(neighbors):
             p2 = (nx * W, ny * H)
-            add_traveling_pulse(canvas, (cx, cy), p2, (t * 2.0 + idx * 0.09) % 1.0, C_AMBER, radius=6.8, trail_steps=5, trail_len=0.28)
-            add_glow_orb(canvas, p2[0], p2[1], 7.0, C_CYAN, intensity=0.35 + 0.35 * max(0.0, math.sin(2.0 * math.pi * (t * 2.0 - idx * 0.09))))
+            add_glow_line(canvas, (cx, cy), p2, C_AMBER, thickness=3, intensity=0.45)
+            add_traveling_pulse(canvas, (cx, cy), p2, (t * 2.0 + idx * 0.08) % 1.0, C_AMBER, radius=8.5, trail_steps=9, trail_len=0.32)
+            fl = 0.4 + 0.6 * max(0.0, math.sin(2.0 * math.pi * (t * 2.0 - idx * 0.08)))
+            add_starburst(canvas, p2[0], p2[1], 18 * fl, C_CYAN, intensity=0.82 * fl, angle_rad=t * math.pi)
+        # Orbiting comet on self-loop ring
+        for trail in range(8, -1, -1):
+            ang = -math.pi / 2 + 2.0 * math.pi * (t * 3.0 - trail * 0.015)
+            lx = cx + 0.044 * W * math.cos(ang)
+            ly = 0.385 * H + 0.075 * H * math.sin(ang)
+            add_glow_orb(canvas, lx, ly, 9.5 * (1 - 0.08 * trail), C_AMBER, intensity=0.95 * (1 - 0.10 * trail))
+        add_starburst(canvas, cx, cy, 42, C_AMBER, intensity=0.88, angle_rad=t * math.pi * 0.5)
+        # Pulsing red warning beacons on gray padding tiles
+        wp = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0))
+        add_iso_pulse_ellipse(canvas, 0.725 * W, 0.402 * H, (t * 2.0) % 1.0, 56, 32, C_RED, intensity=0.58 * wp, thickness=3)
+        add_iso_pulse_ellipse(canvas, 0.855 * W, 0.502 * H, (t * 2.0 + 0.5) % 1.0, 56, 32, C_RED, intensity=0.58 * wp, thickness=3)
 
-        # Self-loop orbital glow above center tile
-        ang = -math.pi / 2 + 2.0 * math.pi * t * 3.0
-        lx = cx + 0.044 * W * math.cos(ang)
-        ly = 0.385 * H + 0.075 * H * math.sin(ang)
-        add_glow_orb(canvas, lx, ly, 7.5, C_AMBER, intensity=0.92)
-        add_glow_orb(canvas, cx, cy, 15.0, C_AMBER, intensity=0.58)
-
-        # Gentle red warning shimmer on gray padding tiles (right side)
-        wp = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
-        add_glow_orb(canvas, 0.725 * W, 0.402 * H, 26, C_RED, intensity=0.22 * wp)
-        add_glow_orb(canvas, 0.855 * W, 0.502 * H, 26, C_RED, intensity=0.22 * wp)
-
-    _render("vid_10_grid_8neighbor.mp4", ASSETS_DIR / "ann_05_grid_8neighbor.png", 1040, draw)
+    _render("vid_10_grid_8neighbor.mp4", ASSETS_DIR / "ann_05_grid_8neighbor.png", 1280, draw)
 
 
 def make_11_pe_before_after() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # LEFT (M2: PE Before GAT -> blurred red/amber pulse)
-        add_traveling_pulse(canvas, (0.16 * W, 0.50 * H), (0.205 * W, 0.50 * H), (t * 2.0) % 1.0, C_RED, radius=6.5, trail_len=0.32)
-        add_traveling_pulse(canvas, (0.315 * W, 0.50 * H), (0.36 * W, 0.50 * H), (t * 2.0 + 0.45) % 1.0, C_RED, radius=6.5, trail_len=0.32)
-        # Scattered blurring shimmer on M2 blurred output
-        for k in range(4):
-            ang = 2.0 * math.pi * (t * 2.0 + k * 0.25)
-            bx = (0.415 + 0.025 * math.cos(ang)) * W
-            by = (0.50 + 0.055 * math.sin(ang * 2.0)) * H
-            add_glow_orb(canvas, bx, by, 14, C_RED if k % 2 == 0 else C_AMBER, intensity=0.30)
+        # Left M2 panel: red caution border + scattered red blurring sparks
+        lp = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
+        add_glow_box_border(canvas, (0.042, 0.252, 0.478, 0.752), C_RED, intensity=0.48 * lp, thickness=4, radius_px=22)
+        add_traveling_pulse(canvas, (0.16 * W, 0.50 * H), (0.205 * W, 0.50 * H), (t * 2.0) % 1.0, C_RED, radius=8.5, trail_steps=8, trail_len=0.34)
+        add_traveling_pulse(canvas, (0.315 * W, 0.50 * H), (0.36 * W, 0.50 * H), (t * 2.0 + 0.45) % 1.0, C_RED, radius=8.5, trail_steps=8, trail_len=0.34)
+        for k in range(5):
+            ang = 2.0 * math.pi * (t * 2.0 + k * 0.20)
+            bx = (0.415 + 0.030 * math.cos(ang)) * W
+            by = (0.50 + 0.068 * math.sin(ang * 2.0)) * H
+            add_glow_orb(canvas, bx, by, 18, C_RED if k % 2 == 0 else C_AMBER, intensity=0.42)
 
-        # RIGHT (M3: PE AFTER GAT -> crisp emerald flow + sparkling 2D PE grid)
-        add_traveling_pulse(canvas, (0.618 * W, 0.50 * H), (0.642 * W, 0.50 * H), (t * 2.0) % 1.0, C_BLUE, radius=6.5, trail_len=0.32)
-        add_traveling_pulse(canvas, (0.728 * W, 0.50 * H), (0.750 * W, 0.50 * H), (t * 2.0 + 0.30) % 1.0, C_TEAL, radius=6.5, trail_len=0.32)
-        add_traveling_pulse(canvas, (0.835 * W, 0.50 * H), (0.858 * W, 0.50 * H), (t * 2.0 + 0.60) % 1.0, C_GREEN, radius=7.0, trail_len=0.32)
-        # Crisp downward 2D PE overlay shimmer onto the M3 feature grid
-        p_down = (t * 2.0 + 0.15) % 1.0
-        add_traveling_pulse(canvas, (0.793 * W, 0.34 * H), (0.793 * W, 0.52 * H), p_down, C_GREEN, radius=6.5, trail_len=0.35)
-        add_light_sweep(canvas, t, (0.75, 0.29, 0.94, 0.68), C_GREEN, band_w=0.18, intensity=0.22)
-        add_pulse_ring(canvas, 0.896 * W, 0.50 * H, (t * 2.0) % 1.0, 56, C_GREEN, intensity=0.50, thickness=2)
+        # Right M3 panel: radiant emerald border + clean photon flow + starburst PE projection!
+        add_glow_box_border(canvas, (0.522, 0.252, 0.958, 0.752), C_GREEN, intensity=0.68 + 0.22 * lp, thickness=5, radius_px=22)
+        add_traveling_pulse(canvas, (0.618 * W, 0.50 * H), (0.642 * W, 0.50 * H), (t * 2.0) % 1.0, C_BLUE, radius=8.2, trail_steps=7, trail_len=0.34)
+        add_traveling_pulse(canvas, (0.728 * W, 0.50 * H), (0.750 * W, 0.50 * H), (t * 2.0 + 0.30) % 1.0, C_TEAL, radius=8.2, trail_steps=7, trail_len=0.34)
+        add_traveling_pulse(canvas, (0.835 * W, 0.50 * H), (0.858 * W, 0.50 * H), (t * 2.0 + 0.60) % 1.0, C_GREEN, radius=9.0, trail_steps=7, trail_len=0.34)
+        add_traveling_pulse(canvas, (0.793 * W, 0.33 * H), (0.793 * W, 0.52 * H), (t * 2.0 + 0.15) % 1.0, C_GREEN, radius=8.0, trail_steps=8, trail_len=0.38)
+        add_light_sweep(canvas, t, (0.74, 0.28, 0.94, 0.68), C_GREEN, band_w=0.18, intensity=0.28)
+        add_pulse_ring(canvas, 0.896 * W, 0.50 * H, (t * 2.0) % 1.0, 74, C_GREEN, intensity=0.72, thickness=4)
+        add_starburst(canvas, 0.896 * W, 0.50 * H, 32, C_GREEN, intensity=0.80 * lp, angle_rad=t * math.pi)
 
-    _render("vid_11_pe_before_after.mp4", ASSETS_DIR / "ann_06_pe_before_after.png", 1220, draw)
+    _render("vid_11_pe_before_after.mp4", ASSETS_DIR / "ann_06_pe_before_after.png", 1560, draw)
 
 
 def make_12_bias_oversmooth() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Left panel: exact center of orange tile (0.252, 0.492) & 8 exact compass arrows
         cx, cy = 0.252 * W, 0.492 * H
         dirs = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)]
         step_x, step_y = 0.118 * W, 0.195 * H
@@ -578,97 +655,137 @@ def make_12_bias_oversmooth() -> None:
         for idx, (dc, dr) in enumerate(dirs):
             p2 = (cx + dc * step_x, cy + dr * step_y)
             d = min((idx - active_idx) % 8.0, (active_idx - idx) % 8.0)
-            w_act = max(0.0, 1.0 - d / 1.4)
-            if w_act > 0.08:
-                add_glow_line(canvas, (cx, cy), p2, C_AMBER, thickness=2, intensity=0.55 * w_act)
-            add_traveling_pulse(canvas, (cx, cy), p2, (t * 1.0 + idx * 0.125) % 1.0, C_BLUE, radius=4.8, trail_steps=4, trail_len=0.22)
-        add_glow_orb(canvas, cx, cy, 12, C_AMBER, intensity=0.42 + 0.22 * math.sin(2.0 * math.pi * t * 2.0))
+            w_act = max(0.0, 1.0 - d / 1.35)
+            if w_act > 0.06:
+                add_glow_line(canvas, (cx, cy), p2, C_AMBER, thickness=4, intensity=0.82 * w_act)
+                # Glow ring around destination tile
+                bx0 = (0.252 + dc * 0.125 - 0.047)
+                by0 = (0.492 + dr * 0.200 - 0.082)
+                add_glow_box_border(canvas, (bx0, by0, bx0 + 0.094, by0 + 0.164), C_CYAN, intensity=0.72 * w_act, thickness=4, radius_px=14)
+            add_traveling_pulse(canvas, (cx, cy), p2, (t * 1.0 + idx * 0.125) % 1.0, C_BLUE, radius=6.4, trail_steps=7, trail_len=0.26)
+        add_starburst(canvas, cx, cy, 34, C_AMBER, intensity=0.85, angle_rad=t * math.pi)
 
-        # Right panel: feathered emerald/cyan shimmer on M4 top grid + isometric red ellipse ripples on M5 bottom grid!
-        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.315 * H, (t * 1.0) % 1.0, 0.14 * W, 0.09 * H, C_CYAN, intensity=0.50, thickness=3)
-        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.655 * H, (t * 2.0) % 1.0, 0.15 * W, 0.095 * H, C_RED, intensity=0.56, thickness=3)
-        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.655 * H, (t * 2.0 + 0.5) % 1.0, 0.15 * W, 0.095 * H, C_RED, intensity=0.42, thickness=2)
+        # Panel B: vivid cyan isometric ripples on M4 (top) + red ripples on M5 (bottom)
+        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.315 * H, (t * 1.5) % 1.0, 0.155 * W, 0.100 * H, C_CYAN, intensity=0.72, thickness=4)
+        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.315 * H, (t * 1.5 + 0.5) % 1.0, 0.155 * W, 0.100 * H, C_BLUE, intensity=0.52, thickness=3)
+        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.655 * H, (t * 2.0) % 1.0, 0.165 * W, 0.105 * H, C_RED, intensity=0.78, thickness=4)
+        add_iso_pulse_ellipse(canvas, 0.745 * W, 0.655 * H, (t * 2.0 + 0.5) % 1.0, 0.165 * W, 0.105 * H, C_RED, intensity=0.56, thickness=3)
+        # Twinkle sparkles on 4 bright gold nodes of M4
+        for k, (gx, gy) in enumerate([(0.695, 0.31), (0.745, 0.28), (0.790, 0.33), (0.735, 0.36)]):
+            tw = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 + k * 0.25)))
+            add_starburst(canvas, gx * W, gy * H, 18 * tw, C_AMBER, intensity=0.80 * tw, angle_rad=t * math.pi)
 
-    _render("vid_12_bias_oversmooth.mp4", ASSETS_DIR / "ann_07_bias_oversmooth.png", 1220, draw)
+    _render("vid_12_bias_oversmooth.mp4", ASSETS_DIR / "ann_07_bias_oversmooth.png", 1560, draw)
 
 
 def make_13_decoder_arm() -> None:
+    arm_boxes = [
+        (0.030, 0.153, 0.189, 0.383), (0.208, 0.153, 0.363, 0.383),
+        (0.382, 0.153, 0.524, 0.383), (0.543, 0.153, 0.714, 0.383),
+        (0.733, 0.153, 0.936, 0.383),
+    ]
+
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Row A ARM: exact pixel-measured 4 arrow gaps
-        y_a = 0.275 * H
+        # Row A: sequential neon borders on 5 ARM blocks + sharp pulses in 4 arrow gaps
+        for idx, bx in enumerate(arm_boxes):
+            act = _cyc_pulse((t * 2.0) % 1.0, idx, 5, width=0.15)
+            col = C_AMBER if idx == 3 else (C_CYAN if idx == 4 else C_BLUE)
+            add_glow_box_border(canvas, bx, col, intensity=0.90 * act, thickness=5, radius_px=16)
         for i, (x1, x2) in enumerate([(0.189, 0.208), (0.362, 0.381), (0.524, 0.543), (0.714, 0.733)]):
-            add_traveling_pulse(canvas, (x1 * W, y_a), (x2 * W, y_a), (t * 2.0 + i * 0.18) % 1.0, C_BLUE, radius=5.2, trail_steps=4, trail_len=0.35)
+            add_traveling_pulse(canvas, (x1 * W, 0.275 * H), (x2 * W, 0.275 * H), (t * 2.0 + i * 0.18) % 1.0, C_BLUE, radius=7.0, trail_steps=6, trail_len=0.35)
 
-        # Row B Bidirectional: strictly INSIDE the rounded L2R [0.552..0.679] & R2L [0.711..0.838] borders
-        add_traveling_pulse(canvas, (0.232 * W, 0.571 * H), (0.518 * W, 0.571 * H), (t * 2.0) % 1.0, C_GREEN, radius=4.8, trail_steps=5, trail_len=0.18)
-        add_traveling_pulse(canvas, (0.518 * W, 0.819 * H), (0.232 * W, 0.819 * H), (t * 2.0) % 1.0, C_VIOLET, radius=4.8, trail_steps=5, trail_len=0.18)
+        # Row B: vivid bidirectional LED comets strictly INSIDE L2R [0.552..0.679] & R2L [0.711..0.838]
+        add_traveling_pulse(canvas, (0.232 * W, 0.569 * H), (0.518 * W, 0.569 * H), (t * 2.0) % 1.0, C_GREEN, radius=6.4, trail_steps=10, trail_len=0.28)
+        add_traveling_pulse(canvas, (0.518 * W, 0.821 * H), (0.232 * W, 0.821 * H), (t * 2.0) % 1.0, C_VIOLET, radius=6.4, trail_steps=10, trail_len=0.28)
 
-        # Row C Loss & Beam Search: softly feathered inner sweep strictly inside each rounded box
-        add_light_sweep(canvas, (t * 1.0 + 0.25) % 1.0, (0.565, 0.555, 0.945, 0.675), C_AMBER, band_w=0.22, intensity=0.20)
-        add_light_sweep(canvas, (t * 1.0 + 0.65) % 1.0, (0.565, 0.745, 0.945, 0.865), C_BLUE, band_w=0.22, intensity=0.18)
+        # Row C: exact pixel-measured borders on Loss & Beam boxes (right edge = 0.936!)
+        p_loss = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0))
+        p_beam = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 + 0.5)))
+        add_glow_box_border(canvas, (0.536, 0.538, 0.936, 0.701), C_AMBER, intensity=0.84 * p_loss, thickness=4, radius_px=14)
+        add_glow_box_border(canvas, (0.536, 0.714, 0.936, 0.884), C_BLUE, intensity=0.84 * p_beam, thickness=4, radius_px=14)
+        add_light_sweep(canvas, (t * 1.0 + 0.25) % 1.0, (0.544, 0.546, 0.928, 0.693), C_AMBER, band_w=0.22, intensity=0.22)
+        add_light_sweep(canvas, (t * 1.0 + 0.65) % 1.0, (0.544, 0.722, 0.928, 0.876), C_BLUE, band_w=0.22, intensity=0.20)
 
-    _render("vid_13_decoder_arm.mp4", ASSETS_DIR / "chart_decoder_arm.png", 1220, draw)
+    _render("vid_13_decoder_arm.mp4", ASSETS_DIR / "chart_decoder_arm.png", 1560, draw)
 
 
 def make_23_demo_pipeline() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Step 1: OCR scanner bar sweeping smoothly over real paper photo anh04.jpg
-        add_scan_bar(canvas, t, (0.015, 0.315, 0.285, 0.665), C_CYAN, intensity=0.48)
+        # Step 1: exact photo border [0.318..0.664] so scanner NEVER touches caption below!
+        add_scan_bar(canvas, t, (0.014, 0.320, 0.275, 0.660), C_CYAN, intensity=0.78)
+        add_glow_box_border(canvas, (0.011, 0.318, 0.278, 0.664), C_BLUE, intensity=0.72 * _cyc_pulse(t, 0, 4, 0.22), thickness=4, radius_px=8)
         # Arrow 1 -> 2
-        add_traveling_pulse(canvas, (0.292 * W, 0.495 * H), (0.318 * W, 0.495 * H), (t * 2.0) % 1.0, C_AMBER, radius=6.8, trail_len=0.35)
-        # Step 2: crisp light sweep across real black-bg normalized CROHME bitmap
-        add_light_sweep(canvas, (t * 1.0 + 0.25) % 1.0, (0.326, 0.39, 0.608, 0.59), C_TEAL, band_w=0.18, intensity=0.28, dark_bg=True)
+        add_traveling_pulse(canvas, (0.285 * W, 0.495 * H), (0.314 * W, 0.495 * H), (t * 2.0) % 1.0, C_AMBER, radius=8.5, trail_steps=7, trail_len=0.35)
+        # Step 2: exact teal bitmap border [0.355..0.588]
+        add_light_sweep(canvas, (t * 1.5) % 1.0, (0.320, 0.362, 0.608, 0.582), C_TEAL, band_w=0.18, intensity=0.38, dark_bg=True)
+        add_glow_box_border(canvas, (0.315, 0.355, 0.613, 0.588), C_TEAL, intensity=0.84 * _cyc_pulse(t, 1, 4, 0.22), thickness=4, radius_px=8)
         # Arrow 2 -> 3
-        add_traveling_pulse(canvas, (0.618 * W, 0.495 * H), (0.648 * W, 0.495 * H), (t * 2.0 + 0.40) % 1.0, C_AMBER, radius=6.8, trail_len=0.35)
-        # Step 3: FastAPI server status indicator dot glowing green
-        st_pulse = 0.55 + 0.45 * math.sin(2.0 * math.pi * t * 3.0)
-        add_glow_orb(canvas, 0.680 * W, 0.325 * H, 8.5, C_GREEN, intensity=0.90 * st_pulse, dark_bg=True)
-        # Step 4: emerald sheen over rendered KaTeX output
-        add_light_sweep(canvas, (t * 1.0 + 0.55) % 1.0, (0.655, 0.52, 0.985, 0.76), C_GREEN, band_w=0.18, intensity=0.22)
+        add_traveling_pulse(canvas, (0.618 * W, 0.495 * H), (0.648 * W, 0.495 * H), (t * 2.0 + 0.40) % 1.0, C_AMBER, radius=8.5, trail_steps=7, trail_len=0.35)
+        # Step 3: FastAPI server green radar LED
+        add_pulse_ring(canvas, 0.684 * W, 0.340 * H, (t * 2.5) % 1.0, 26, C_GREEN, intensity=0.88, thickness=3, dark_bg=True)
+        add_glow_orb(canvas, 0.684 * W, 0.340 * H, 10.5, C_GREEN, intensity=1.0, dark_bg=True)
+        # Step 4: emerald border + starburst + sweep on rendered KaTeX formula
+        add_glow_box_border(canvas, (0.653, 0.510, 0.988, 0.761), C_GREEN, intensity=0.86 * (0.45 + 0.55 * _cyc_pulse(t, 3, 4, 0.24)), thickness=5, radius_px=18)
+        add_light_sweep(canvas, (t * 1.0 + 0.55) % 1.0, (0.660, 0.520, 0.980, 0.750), C_GREEN, band_w=0.20, intensity=0.26)
+        add_starburst(canvas, 0.955 * W, 0.545 * H, 24, C_GREEN, intensity=0.72 * (0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)), angle_rad=t * math.pi)
 
-    _render("vid_23_demo_pipeline.mp4", ASSETS_DIR / "chart_07b_demo_pipeline_real.png", 1220, draw)
+    _render("vid_23_demo_pipeline.mp4", ASSETS_DIR / "chart_07b_demo_pipeline_real.png", 1560, draw)
 
 
 def make_24_sparse_future() -> None:
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
-        # Left: Dense O(N^2) matrix breathing red glow (feathered softly)
         hp = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
-        add_light_sweep(canvas, (t * 1.5) % 1.0, (0.04, 0.21, 0.465, 0.79), C_RED, band_w=0.18, intensity=0.26)
-        add_glow_orb(canvas, 0.252 * W, 0.50 * H, 42, C_RED, intensity=0.24 * hp)
+        add_glow_box_border(canvas, (0.048, 0.232, 0.456, 0.768), C_RED, intensity=0.75 * hp + 0.18, thickness=5, radius_px=10)
+        add_light_sweep(canvas, (t * 1.5) % 1.0, (0.048, 0.232, 0.456, 0.768), C_RED, band_w=0.18, intensity=0.30)
 
-        # Right: Sparse GAT O(N) smooth teal/emerald particles strictly on outer arcs & central node line
         y_mid = 0.50 * H
         node_xs = [0.548, 0.592, 0.637, 0.681, 0.725, 0.770, 0.814, 0.858, 0.902, 0.946]
         top_arc = [((node_xs[0] + (node_xs[-1] - node_xs[0]) * u) * W,
-                    (0.50 - 0.165 * math.sin(math.pi * u)) * H) for u in np.linspace(0, 1, 29)]
+                    (0.50 - 0.165 * math.sin(math.pi * u)) * H) for u in np.linspace(0, 1, 33)]
         bot_arc = [((node_xs[0] + (node_xs[-1] - node_xs[0]) * u) * W,
-                    (0.50 + 0.165 * math.sin(math.pi * u)) * H) for u in np.linspace(0, 1, 29)]
-        add_polyline_pulse(canvas, top_arc, (t * 2.0) % 1.0, C_TEAL, radius=6.4, trail_len=0.14)
-        add_polyline_pulse(canvas, bot_arc, (t * 2.0 + 0.5) % 1.0, C_GREEN, radius=6.4, trail_len=0.14)
-        add_traveling_pulse(canvas, (node_xs[0] * W, y_mid), (node_xs[-1] * W, y_mid), (t * 2.0 + 0.25) % 1.0, C_TEAL, radius=6.2, trail_len=0.16)
-        # Subtle breathing glow on the 2 outer endpoints
-        add_pulse_ring(canvas, node_xs[0] * W, y_mid, (t * 2.0) % 1.0, 26, C_CYAN, intensity=0.45, thickness=2)
-        add_pulse_ring(canvas, node_xs[-1] * W, y_mid, (t * 2.0 + 0.5) % 1.0, 26, C_GREEN, intensity=0.45, thickness=2)
+                    (0.50 + 0.165 * math.sin(math.pi * u)) * H) for u in np.linspace(0, 1, 33)]
+        add_polyline_pulse(canvas, top_arc, (t * 2.0) % 1.0, C_TEAL, radius=9.2, trail_len=0.22, trail_steps=14)
+        add_polyline_pulse(canvas, bot_arc, (t * 2.0 + 0.5) % 1.0, C_GREEN, radius=9.2, trail_len=0.22, trail_steps=14)
+        add_traveling_pulse(canvas, (node_xs[0] * W, y_mid), (node_xs[-1] * W, y_mid), (t * 2.0 + 0.25) % 1.0, C_CYAN, radius=8.5, trail_steps=12, trail_len=0.24)
+        # Sequential glow ripple along nodes
+        for k, nx in enumerate(node_xs):
+            act = _cyc_pulse((t * 2.0) % 1.0, k, len(node_xs), width=0.16)
+            if act > 0.15:
+                add_glow_orb(canvas, nx * W, y_mid, 12.0, C_TEAL, intensity=0.72 * act)
+        add_pulse_ring(canvas, node_xs[0] * W, y_mid, (t * 2.0) % 1.0, 38, C_CYAN, intensity=0.72, thickness=3)
+        add_pulse_ring(canvas, node_xs[-1] * W, y_mid, (t * 2.0 + 0.5) % 1.0, 38, C_GREEN, intensity=0.72, thickness=3)
+        add_starburst(canvas, node_xs[0] * W, y_mid, 28, C_CYAN, intensity=0.80 * hp, angle_rad=t * math.pi)
+        add_starburst(canvas, node_xs[-1] * W, y_mid, 28, C_GREEN, intensity=0.80 * (1.0 - 0.5 * hp), angle_rad=-t * math.pi)
 
-    _render("vid_24_sparse_future.mp4", ASSETS_DIR / "ann_08_sparse_future.png", 1200, draw)
+    _render("vid_24_sparse_future.mp4", ASSETS_DIR / "ann_08_sparse_future.png", 1560, draw)
+
+
+JOBS = [
+    make_01_cover_right,
+    make_04_hmer_2d_to_1d,
+    make_05_grid_vs_symbol,
+    make_08_pipeline_hero,
+    make_09_densenet_flow,
+    make_10_grid_8neighbor,
+    make_11_pe_before_after,
+    make_12_bias_oversmooth,
+    make_13_decoder_arm,
+    make_23_demo_pipeline,
+    make_24_sparse_future,
+]
+
+
+def _run_job(fn):
+    fn()
 
 
 def main() -> None:
     MOTION_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Generating 11 seamless-loop 30 FPS MP4 motion visuals into {MOTION_DIR} ...")
-    make_01_cover_right()
-    make_04_hmer_2d_to_1d()
-    make_05_grid_vs_symbol()
-    make_08_pipeline_hero()
-    make_09_densenet_flow()
-    make_10_grid_8neighbor()
-    make_11_pe_before_after()
-    make_12_bias_oversmooth()
-    make_13_decoder_arm()
-    make_23_demo_pipeline()
-    make_24_sparse_future()
+    print(f"Rendering 11 ultra-sharp 60 FPS MP4 motion visuals ({NUM_FRAMES} frames each) with 6 workers...", flush=True)
+    with ProcessPoolExecutor(max_workers=6) as ex:
+        list(ex.map(_run_job, JOBS))
     total_mb = sum(p.stat().st_size for p in MOTION_DIR.glob("*.mp4")) / (1024 * 1024)
-    print(f"DONE! Total motion MP4 size: {total_mb:.2f} MB")
+    print(f"DONE! Total 60 FPS motion MP4 size: {total_mb:.2f} MB", flush=True)
 
 
 if __name__ == "__main__":
