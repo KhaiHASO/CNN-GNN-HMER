@@ -77,55 +77,53 @@ def build_densenet_tensor_diagram() -> None:
     ax.set_ylim(0, 4.6)
     ax.axis("off")
 
-    # Top: Macro DenseNet pipeline
-    ax.text(0.25, 4.25, "A. Khối trích xuất đặc trưng DenseNet (giảm mẫu ~16×, đồng bộ padding mask)", fontsize=12, fontweight="bold", color=NAVY)
+    # Top: Macro DenseNet pipeline (clean Vietnamese, exact same box coordinates for 60 FPS video!)
+    ax.text(0.25, 4.25, "A. Luồng trích xuất đặc trưng ảnh với DenseNet (thu gọn ~16 lần, giữ nét mảnh)", fontsize=12, fontweight="bold", color=NAVY)
     boxes = [
-        (0.25, 2.75, 1.45, 1.15, "#F1F5F9", BORDER, "Ảnh xám I\nB×1×H₀×W₀\n+ mask"),
-        (2.00, 2.75, 1.65, 1.15, SOFT_BLUE, BLUE, "Conv 7×7 (s=2)\nBN → ReLU\nMaxPool 2×2\n(↓ ~4×)"),
-        (3.95, 2.75, 1.55, 1.15, "#E0F2FE", BLUE, "DenseBlock 1\n16 Bottlenecks\nk = 24"),
-        (5.78, 2.75, 1.15, 1.15, SOFT_AMBER, AMBER, "Trans 1\n1×1 + Avg\n(↓ ~2×)"),
-        (7.20, 2.75, 1.55, 1.15, "#E0F2FE", BLUE, "DenseBlock 2\n16 Bottlenecks\n+ Trans 2 (↓ ~2×)"),
-        (9.02, 2.75, 1.25, 1.15, "#E0F2FE", BLUE, "DenseBlock 3\n16 layers\nPost-BN"),
-        (10.52, 2.75, 0.90, 1.15, NAVY, NAVY, "1×1 Conv\nd = 256"),
+        (0.25, 2.75, 1.45, 1.15, "#F1F5F9", BORDER, "Ảnh xám\nđầu vào\n+ mặt nạ"),
+        (2.00, 2.75, 1.65, 1.15, SOFT_BLUE, BLUE, "Tích chập 7×7\nGom đặc trưng\nban đầu\n(giảm ~4×)"),
+        (3.95, 2.75, 1.55, 1.15, "#E0F2FE", BLUE, "Khối dày đặc 1\n16 tầng liên tiếp\n(nét mảnh)"),
+        (5.78, 2.75, 1.15, 1.15, SOFT_AMBER, AMBER, "Chuyển tiếp\nThu gọn\n(giảm ~2×)"),
+        (7.20, 2.75, 1.55, 1.15, "#E0F2FE", BLUE, "Khối dày đặc 2\n16 tầng liên tiếp\n(giảm ~2×)"),
+        (9.02, 2.75, 1.25, 1.15, "#E0F2FE", BLUE, "Khối dày đặc 3\n16 tầng liên tiếp\n(vùng rộng)"),
+        (10.52, 2.75, 0.90, 1.15, NAVY, NAVY, "Chiếu\n1×1\n256 kênh"),
     ]
     for x, y, w, h, fc, ec, txt in boxes:
         patch = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=fc, edgecolor=ec, linewidth=1.6)
         ax.add_patch(patch)
         tc = "#FFFFFF" if fc == NAVY else NAVY
-        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=8.4, fontweight="bold", color=tc, linespacing=1.35)
+        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=7.6, fontweight="bold", color=tc, linespacing=1.35)
     for i in range(len(boxes) - 1):
         x1 = boxes[i][0] + boxes[i][2] + 0.04
         x2 = boxes[i + 1][0] - 0.04
         ax.add_patch(FancyArrowPatch((x1, 3.33), (x2, 3.33), arrowstyle="-|>", mutation_scale=12, color=NAVY_MID, linewidth=1.6))
 
-    # Tensor note strip
+    # Mask explanation strip
     strip = FancyBboxPatch((0.25, 2.13), 11.17, 0.44, boxstyle="round,pad=0.03,rounding_size=0.06", facecolor="#F8FAFC", edgecolor=BORDER, linewidth=1.0)
     ax.add_patch(strip)
-    ax.text(5.83, 2.35, "Padding mask giảm mẫu đồng bộ bằng out_mask[:, 0::2, 0::2] qua 4 bước (ceil_mode=True) → H ≈ ⌈H₀/16⌉, W ≈ ⌈W₀/16⌉",
-            ha="center", va="center", fontsize=7.6, color=SLATE, fontweight="bold")
+    ax.text(5.83, 2.35, "Mặt nạ vùng đệm thu gọn đồng bộ theo ảnh — giúp mô hình bỏ qua nền trống thừa khi ghép ảnh khác kích thước",
+            ha="center", va="center", fontsize=8.0, color=SLATE, fontweight="bold")
 
-    # Bottom: _Bottleneck exact code order vs Textbook
-    ax.text(0.25, 1.80, "B. Thứ tự cài đặt thực tế trong encoder.py (_Bottleneck, dòng 30–38) — ĐÃ HIỆU ĐÍNH ĐÚNG THEO CODE", fontsize=10.8, fontweight="bold", color=GREEN)
+    # Bottom: Conceptual dense block reuse (exact same box coordinates!)
+    ax.text(0.25, 1.80, "B. Cơ chế kết nối dày đặc bên trong mỗi khối DenseNet", fontsize=11.2, fontweight="bold", color=GREEN)
     bn_steps = [
-        (0.25, 0.68, 1.25, 0.88, "#F1F5F9", BORDER, "Đầu vào\nX"),
-        (1.85, 0.68, 1.65, 0.88, SOFT_GREEN, GREEN, "Conv 1×1 → BN₁\nReLU → Drop(0.2)\n(4k = 96 kênh)"),
-        (3.85, 0.68, 1.65, 0.88, SOFT_GREEN, GREEN, "Conv 3×3 → BN₂\nReLU → Drop(0.2)\n(k = 24 kênh)"),
-        (5.85, 0.68, 1.55, 0.88, NAVY, NAVY, "Concat\n[X ‖ V]"),
+        (0.25, 0.68, 1.25, 0.88, "#F1F5F9", BORDER, "Đặc trưng\nđầu vào"),
+        (1.85, 0.68, 1.65, 0.88, SOFT_GREEN, GREEN, "Nén kênh 1×1\nChuẩn hóa &\nKích hoạt (96)"),
+        (3.85, 0.68, 1.65, 0.88, SOFT_GREEN, GREEN, "Tích chập 3×3\nHọc nét lân cận\n(24 kênh mới)"),
+        (5.85, 0.68, 1.55, 0.88, NAVY, NAVY, "Ghép kênh\n(cũ + mới)"),
     ]
     for x, y, w, h, fc, ec, txt in bn_steps:
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=fc, edgecolor=ec, linewidth=1.5))
-        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=8.0, fontweight="bold", color="#FFFFFF" if fc == NAVY else SLATE, linespacing=1.35)
+        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=7.9, fontweight="bold", color="#FFFFFF" if fc == NAVY else SLATE, linespacing=1.32)
     for i in range(len(bn_steps) - 1):
         ax.add_patch(FancyArrowPatch((bn_steps[i][0] + bn_steps[i][2] + 0.04, 1.12), (bn_steps[i + 1][0] - 0.04, 1.12), arrowstyle="-|>", mutation_scale=12, color=GREEN, linewidth=1.6))
-    # Skip arc X -> Concat (cleanly above caption!)
     ax.add_patch(FancyArrowPatch((0.88, 0.63), (6.62, 0.63), connectionstyle="arc3,rad=0.11", arrowstyle="-|>", mutation_scale=12, color=AMBER, linewidth=1.8, linestyle="--"))
-    ax.text(3.75, 0.08, "Kết nối nối kênh dày đặc (giữ nét mảnh tầng nông + mở rộng trường tiếp nhận)", ha="center", fontsize=7.9, color=AMBER, fontweight="bold")
+    ax.text(3.75, 0.08, "Giữ lại đặc trưng nét mảnh tầng nông kết hợp vùng nhìn rộng tầng sâu", ha="center", fontsize=8.1, color=AMBER, fontweight="bold")
 
-    # Right callout box comparing Textbook vs Code
     note = FancyBboxPatch((7.85, 0.38), 3.57, 1.15, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=SOFT_AMBER, edgecolor=AMBER, linewidth=1.5)
     ax.add_patch(note)
-    ax.text(9.63, 1.25, "Lưu ý kiểm toán code", ha="center", fontsize=9.8, fontweight="bold", color=AMBER)
-    ax.text(9.63, 0.78, "DenseNet gốc: BN → ReLU → Conv\nMã TAMER/Đề án: Conv → BN → ReLU → Drop\n(Đã sửa đúng ở Phương trình 3.2–3.4)", ha="center", va="center", fontsize=8.4, color=SLATE, linespacing=1.45)
+    ax.text(9.63, 1.25, "Vì sao chọn DenseNet?", ha="center", fontsize=10.2, fontweight="bold", color=AMBER)
+    ax.text(9.63, 0.77, "Ký hiệu toán có nhiều nét mảnh (dấu chấm,\ndấu trừ, mũ nhỏ). Tái sử dụng đặc trưng\ngiúp giữ trọn chi tiết trước khi vào GAT.", ha="center", va="center", fontsize=8.5, color=SLATE, linespacing=1.42)
 
     _save(fig, "chart_densenet_tensor.png")
 
@@ -136,45 +134,45 @@ def build_decoder_arm_diagram() -> None:
     ax.set_ylim(0, 4.7)
     ax.axis("off")
 
-    ax.text(0.25, 4.35, "A. Attention Refinement Module (ARM) — Kiểm soát vùng đã đọc (Cross + Self Coverage)", fontsize=11.5, fontweight="bold", color=NAVY)
+    ax.text(0.25, 4.35, "A. Cơ chế đánh dấu vùng đã đọc (tránh đọc lặp hoặc bỏ sót ký tự)", fontsize=11.6, fontweight="bold", color=NAVY)
     arm_boxes = [
-        (0.25, 3.00, 1.85, 1.05, SOFT_BLUE, BLUE, "Cross + Self\nAttention\nBK × T × HW"),
-        (2.45, 3.00, 1.80, 1.05, "#E0F2FE", BLUE, "Tích lũy lịch sử\nCₜ = Σ(τ<t) Aτ\n(loại trừ bước t)"),
-        (4.60, 3.00, 1.65, 1.05, "#E0F2FE", TEAL, "Reshape về lưới\n2D không gian\nH × W"),
-        (6.60, 3.00, 2.00, 1.05, SOFT_AMBER, AMBER, "Conv 5×5 → ReLU\nMask 0 padding\nConv 1×1 → MaskBN"),
-        (8.95, 3.00, 2.40, 1.05, NAVY, NAVY, "Hiệu chỉnh Logits\nCross-Attention\nlớp Decoder kế tiếp"),
+        (0.25, 3.00, 1.85, 1.05, SOFT_BLUE, BLUE, "Chú ý ảnh\nở các bước\ntrước đó"),
+        (2.45, 3.00, 1.80, 1.05, "#E0F2FE", BLUE, "Cộng dồn\ncác vùng ảnh\nđã dịch qua"),
+        (4.60, 3.00, 1.65, 1.05, "#E0F2FE", TEAL, "Trải lại về\nbản đồ lưới\n2 chiều"),
+        (6.60, 3.00, 2.00, 1.05, SOFT_AMBER, AMBER, "Lọc lân cận 5×5\nChe vùng nền trống\n& cập nhật bản đồ"),
+        (8.95, 3.00, 2.40, 1.05, NAVY, NAVY, "Ưu tiên vùng\nchưa được đọc\nở bước kế tiếp"),
     ]
     for x, y, w, h, fc, ec, txt in arm_boxes:
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=fc, edgecolor=ec, linewidth=1.6))
-        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=8.8, fontweight="bold", color="#FFFFFF" if fc == NAVY else NAVY, linespacing=1.35)
+        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=8.9, fontweight="bold", color="#FFFFFF" if fc == NAVY else NAVY, linespacing=1.35)
     for i in range(len(arm_boxes) - 1):
         ax.add_patch(FancyArrowPatch((arm_boxes[i][0] + arm_boxes[i][2] + 0.04, 3.52), (arm_boxes[i + 1][0] - 0.04, 3.52), arrowstyle="-|>", mutation_scale=12, color=NAVY_MID, linewidth=1.6))
 
     # Bottom Left: Bidirectional Training
-    ax.text(0.25, 2.42, "B. Huấn luyện hai chiều (kế thừa TAMER)", fontsize=11.5, fontweight="bold", color=NAVY)
+    ax.text(0.25, 2.42, "B. Học đọc công thức hai chiều (tăng ổn định)", fontsize=11.5, fontweight="bold", color=NAVY)
     ax.add_patch(FancyBboxPatch((0.25, 0.72), 1.85, 1.25, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=SOFT_BLUE, edgecolor=NAVY, linewidth=1.5))
-    ax.text(1.175, 1.35, "Memory Z\n(nhân đôi\n2B × H × W × d)", ha="center", va="center", fontsize=8.8, fontweight="bold", color=NAVY)
+    ax.text(1.175, 1.35, "Đặc trưng ảnh\nđã gắn\ntọa độ 2D", ha="center", va="center", fontsize=9.1, fontweight="bold", color=NAVY)
 
-    ax.add_patch(FancyBboxPatch((2.60, 1.48), 3.60, 0.56, boxstyle="round,pad=0.03,rounding_size=0.08", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.4))
-    ax.text(4.40, 1.76, "L2R: <sos>, y₁, ..., yₜ, <eos>  (Trái→Phải)", ha="center", va="center", fontsize=7.1, fontweight="bold", color=GREEN)
+    ax.add_patch(FancyBboxPatch((2.60, 1.44), 3.55, 0.64, boxstyle="round,pad=0.03,rounding_size=0.08", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.4))
+    ax.text(4.375, 1.76, "Chiều xuôi:  Trái → Phải\n(dự đoán tuần tự)", ha="center", va="center", fontsize=8.1, fontweight="bold", color=GREEN, linespacing=1.28)
 
-    ax.add_patch(FancyBboxPatch((2.60, 0.68), 3.60, 0.56, boxstyle="round,pad=0.03,rounding_size=0.08", facecolor="#EDE9FE", edgecolor="#6D28D9", linewidth=1.4))
-    ax.text(4.40, 0.96, "R2L: <sos>, yₜ, ..., y₁, <eos>  (Phải→Trái)", ha="center", va="center", fontsize=7.1, fontweight="bold", color="#5B21B6")
+    ax.add_patch(FancyBboxPatch((2.60, 0.62), 3.55, 0.64, boxstyle="round,pad=0.03,rounding_size=0.08", facecolor="#EDE9FE", edgecolor="#6D28D9", linewidth=1.4))
+    ax.text(4.375, 0.94, "Chiều ngược:  Phải → Trái\n(kiểm chéo cấu trúc)", ha="center", va="center", fontsize=8.1, fontweight="bold", color="#5B21B6", linespacing=1.28)
 
     ax.add_patch(FancyArrowPatch((2.14, 1.50), (2.56, 1.76), arrowstyle="-|>", mutation_scale=12, color=GREEN, linewidth=1.5))
-    ax.add_patch(FancyArrowPatch((2.14, 1.20), (2.56, 0.96), arrowstyle="-|>", mutation_scale=12, color="#6D28D9", linewidth=1.5))
+    ax.add_patch(FancyArrowPatch((2.14, 1.20), (2.56, 0.94), arrowstyle="-|>", mutation_scale=12, color="#6D28D9", linewidth=1.5))
 
-    # Bottom Right: Dual Loss & Beam Search
-    ax.text(6.50, 2.42, "C. Hàm mục tiêu & Giải mã (giữ nguyên M1–M5)", fontsize=11.5, fontweight="bold", color=NAVY)
+    # Bottom Right: Fixed shared decoder
+    ax.text(6.50, 2.42, "C. Giữ cố định bộ giải mã cho cả M1–M5", fontsize=11.5, fontweight="bold", color=NAVY)
     loss_box = FancyBboxPatch((6.50, 1.38), 4.85, 0.72, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor=SOFT_AMBER, edgecolor=AMBER, linewidth=1.6)
     ax.add_patch(loss_box)
-    ax.text(8.925, 1.74, r"$\mathcal{L} = \mathcal{L}_{\mathrm{token}} + \mathcal{L}_{\mathrm{struct}}$  (1:1, bỏ qua −1)", ha="center", va="center", fontsize=9.6, fontweight="bold", color=NAVY)
+    ax.text(8.925, 1.74, "Học đồng thời:  Đúng ký tự  +  Đúng cấu trúc cây", ha="center", va="center", fontsize=8.6, fontweight="bold", color=NAVY)
 
     beam_box = FancyBboxPatch((6.50, 0.45), 4.85, 0.76, boxstyle="round,pad=0.04,rounding_size=0.1", facecolor="#F1F5F9", edgecolor=BLUE, linewidth=1.4)
     ax.add_patch(beam_box)
-    ax.text(8.925, 0.83, "Approximate Joint Beam Search khi suy luận:\nbeam=10  |  max_len=150  |  α=1.0  |  temp=1.0", ha="center", va="center", fontsize=8.0, fontweight="bold", color=SLATE, linespacing=1.45)
+    ax.text(8.925, 0.83, "So sánh công bằng tuyệt đối khi suy luận:\nTìm kiếm chùm (beam = 10)  |  Từ điển 113 ký hiệu", ha="center", va="center", fontsize=8.8, fontweight="bold", color=SLATE, linespacing=1.45)
 
-    ax.text(5.80, 0.14, "Dùng chung trọng số Decoder (3 lớp, 8 heads, FFN 1024, dropout 0,3, vocab 113)", ha="center", va="center", fontsize=8.8, color=MUTED, fontweight="bold")
+    ax.text(5.80, 0.14, "Dùng chung trọn vẹn bộ giải mã (3 lớp) cho cả 5 mô hình để mọi khác biệt chỉ đến từ bộ đọc ảnh phía trước", ha="center", va="center", fontsize=8.8, color=MUTED, fontweight="bold")
     _save(fig, "chart_decoder_arm.png")
 
 
@@ -226,13 +224,13 @@ def build_crohme_splits_and_samples(imgs19: dict) -> None:
 
 def build_exprate_all_years() -> None:
     fig, ax = plt.subplots(figsize=(11.4, 4.45), facecolor="#FFFFFF")
-    groups = ["CROHME 2014\n(986 | Val/Test)", "CROHME 2016\n(1.147 | Test độc lập)", "CROHME 2019\n(1.199 | Test độc lập)", "TB Macro\n(3 split)"]
+    groups = ["CROHME 2014\n(986 | Chọn mô hình)", "CROHME 2016\n(1.147 | Độc lập)", "CROHME 2019\n(1.199 | Độc lập)", "Trung bình\n(3 năm)"]
     data = {
-        "M1: Baseline": [51.12, 50.65, 48.54, 50.10],
-        "M2: Naive GAT (PE trước)": [49.39, 47.43, 46.71, 47.84],
-        "M3: Corrected GAT (Chính)": [48.88, 50.74, 47.87, 49.17],
-        "M4: Coord-Aware (1L/4H)": [49.90, 49.17, 47.87, 48.98],
-        "M5: Coord-Aware (2L/8H)": [46.65, 45.68, 37.70, 43.35],
+        "M1: Mô hình gốc": [51.12, 50.65, 48.54, 50.10],
+        "M2: GAT (tọa độ trước)": [49.39, 47.43, 46.71, 47.84],
+        "M3: GAT chính (tọa độ sau)": [48.88, 50.74, 47.87, 49.17],
+        "M4: Định hướng (1 lớp)": [49.90, 49.17, 47.87, 48.98],
+        "M5: Định hướng (2 lớp)": [46.65, 45.68, 37.70, 43.35],
     }
     colors = [NAVY, "#94A3B8", BLUE, TEAL, RED]
     x = np.arange(len(groups))
@@ -248,13 +246,13 @@ def build_exprate_all_years() -> None:
             ax.text(b.get_x() + b.get_width() / 2, v + dy, f"{v:.2f}".replace(".", ","),
                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=NAVY if idx in (0, 2) else SLATE, rotation=0)
 
-    # Callout on M3 winning 2016 (stops cleanly above 50,74 label!)
-    ax.annotate("M3 cao nhất 2016\n(+0,09 đpt vs M1)", xy=(1, 52.8), xytext=(1.0, 56.5),
+    # Callout on M3 slightly edging M1 on 2016
+    ax.annotate("M3 nhỉnh nhẹ 2016\n(50,74% vs 50,65%)", xy=(1, 52.8), xytext=(1.0, 56.5),
                 ha="center", fontsize=8.2, fontweight="bold", color=BLUE,
                 arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.4),
                 bbox=dict(boxstyle="round,pad=0.25", fc=SOFT_BLUE, ec=BLUE, lw=1))
-    # Callout on M5 2019 drop (placed cleanly in pure open sky!)
-    ax.annotate("Negative result\nM5 giảm mạnh (-10,8 đpt)", xy=(2 + 2 * w, 40.0), xytext=(2 + 2.0 * w, 54.5),
+    # Callout on M5 2019 drop
+    ax.annotate("Cấu hình sâu M5\nsuy giảm mạnh (−10,8 đpt)", xy=(2 + 2 * w, 40.0), xytext=(2 + 2.0 * w, 54.5),
                 ha="center", fontsize=7.9, fontweight="bold", color=RED,
                 arrowprops=dict(arrowstyle="->", color=RED, lw=1.3),
                 bbox=dict(boxstyle="round,pad=0.22", fc=SOFT_RED, ec=RED, lw=1))
@@ -336,7 +334,7 @@ def build_med_and_thresholds() -> None:
 
 def build_ablation_waterfall() -> None:
     fig, ax = plt.subplots(figsize=(11.4, 4.35), facecolor="#FFFFFF")
-    labels = ["M1\nBaseline\n(không GAT)", "M2 − M1\nThêm GAT\n(PE trước)", "M3 − M2\nChuyển PE\nSAU GAT", "M4 − M3\nĐổi 4 biến*\n(1L/4H+Bias)", "M5 − M4\nĐổi 2 biến\n(2L/8H+Bias)", "M5\nKết quả cuối\n(Negative)"]
+    labels = ["M1\nMô hình gốc\n(không GAT)", "M2 − M1\nThêm GAT\n(tọa độ trước)", "M3 − M2\nĐặt tọa độ\nSAU GAT", "M4 − M3\nĐổi tổ hợp*\n(1 lớp + hướng)", "M5 − M4\nTăng độ sâu\n(2 lớp + hướng)", "M5 (2 lớp)\nKết quả cuối\nSuy giảm"]
     bottoms = [0, 47.84, 47.84, 48.98, 43.35, 0]
     heights = [50.10, 2.26, 1.33, 0.19, 5.63, 43.35]
     colors = [NAVY, RED, GREEN, AMBER, RED, "#7F1D1D"]
@@ -349,18 +347,18 @@ def build_ablation_waterfall() -> None:
     for i, lv in enumerate(levels):
         ax.plot([i + 0.29, i + 0.71], [lv, lv], color="#475569", linestyle="--", linewidth=1.3, zorder=2)
 
-    texts = ["50,10%\n(MED 2,10)", "−2,26 đpt\n(MED +0,11)", "+1,33 đpt\n(MED −0,07)\n✓ Sạch 1 biến", "−0,19 đpt\n(MED −0,08)\n*Nhiễu 4 biến", "−5,63 đpt\n(MED +0,59)", "43,35%\n(MED 2,65)"]
+    texts = ["50,10%\n(MED 2,10)", "−2,26 đpt\n(MED +0,11)", "+1,33 đpt\n(MED −0,07)\n✓ Đổi đúng\n1 yếu tố", "−0,19 đpt\n(MED −0,08)\n*Đổi nhiều\nyếu tố", "−5,63 đpt\n(MED +0,59)", "43,35%\n(MED 2,65)"]
     for i, (b, t) in enumerate(zip(bars, texts)):
-        y_pos = bottoms[i] + heights[i] + 0.65
+        y_pos = bottoms[i] + heights[i] + 0.55
         ax.text(b.get_x() + b.get_width() / 2, y_pos, t, ha="center", va="bottom",
-                fontsize=8.6, fontweight="bold", color=colors[i] if i not in (0, 5) else NAVY)
+                fontsize=8.3, fontweight="bold", color=colors[i] if i not in (0, 5) else NAVY, linespacing=1.22)
 
-    # Highlight box around M3-M2 clean comparison
-    rect = FancyBboxPatch((1.58, 40.5), 0.84, 15.2, boxstyle="round,pad=0.05,rounding_size=0.12",
+    # Highlight box around M3-M2 clean comparison (generous padding around wrapped text)
+    rect = FancyBboxPatch((1.54, 40.5), 0.92, 15.8, boxstyle="round,pad=0.05,rounding_size=0.12",
                           facecolor="none", edgecolor=GREEN, linewidth=2.0, linestyle="--")
     ax.add_patch(rect)
 
-    ax.set_ylim(38, 58)
+    ax.set_ylim(38, 58.6)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=9.2, fontweight="bold", color=NAVY)
     ax.set_ylabel("ExpRate TB Macro (%)", fontsize=10.5, fontweight="bold", color=NAVY)
@@ -480,7 +478,7 @@ def build_real_m3_errors(imgs19: dict) -> None:
 
 def build_demo_pipeline_real() -> None:
     fig = plt.figure(figsize=(11.6, 3.85), facecolor="#FFFFFF")
-    fig.text(0.5, 0.94, "Luồng hoạt động THẬT của ứng dụng Expression Page Explorer (trên dữ liệu DataDemo/)",
+    fig.text(0.5, 0.94, "Quy trình 4 bước của ứng dụng số hóa công thức từ trang giấy",
              ha="center", fontsize=12, fontweight="bold", color=NAVY)
 
     # Step 1: Real photo anh04.jpg
@@ -490,21 +488,21 @@ def build_demo_pipeline_real() -> None:
     ax1.set_xticks([]); ax1.set_yticks([])
     for sp in ax1.spines.values():
         sp.set_edgecolor(BLUE); sp.set_linewidth(2.0)
-    ax1.set_title("1. Ảnh chụp trang giấy (anh04.jpg)", fontsize=9.2, fontweight="bold", color=NAVY, pad=6)
-    ax1.set_xlabel("OpenCV tách vùng biểu thức\n(cấp trang giấy, không phải ký hiệu)", fontsize=8.0, color=MUTED, labelpad=6)
+    ax1.set_title("1. Ảnh chụp trang giấy", fontsize=9.5, fontweight="bold", color=NAVY, pad=6)
+    ax1.set_xlabel("Tự động khoanh vùng từng công thức\ntrên trang (không khoanh từng ký tự)", fontsize=8.0, color=MUTED, labelpad=6)
 
     # Arrow 1
     fig.text(0.30, 0.52, "→", ha="center", va="center", fontsize=22, fontweight="bold", color=AMBER)
 
-    # Step 2: Real normalized black-bg CROHME-like bitmap
+    # Step 2: Real normalized black-bg bitmap
     ax2 = fig.add_axes([0.32, 0.24, 0.29, 0.56])
     norm_im = Image.open(DATADEMO_DIR / "anh04_crohme_h128_black.png")
     ax2.imshow(norm_im, cmap="gray", vmin=0, vmax=255)
     ax2.set_xticks([]); ax2.set_yticks([])
     for sp in ax2.spines.values():
         sp.set_edgecolor(TEAL); sp.set_linewidth(2.0)
-    ax2.set_title("2. Chuẩn hóa CROHME-like Bitmap", fontsize=9.2, fontweight="bold", color=TEAL, pad=6)
-    ax2.set_xlabel("Nền đen (0) / Nét trắng (255)\nScaleToLimitRange 16–1024 × 16–256", fontsize=8.0, color=MUTED, labelpad=6)
+    ax2.set_title("2. Tiền xử lý ảnh đầu vào", fontsize=9.5, fontweight="bold", color=TEAL, pad=6)
+    ax2.set_xlabel("Làm sạch nền, chuyển về định dạng\nnét trắng nền đen chuẩn", fontsize=8.0, color=MUTED, labelpad=6)
 
     # Arrow 2
     fig.text(0.63, 0.52, "→", ha="center", va="center", fontsize=22, fontweight="bold", color=AMBER)
@@ -513,15 +511,15 @@ def build_demo_pipeline_real() -> None:
     ax3 = fig.add_axes([0.65, 0.24, 0.33, 0.56])
     ax3.axis("off")
     ax3.add_patch(FancyBboxPatch((0.02, 0.56), 0.96, 0.40, boxstyle="round,pad=0.02,rounding_size=0.06", facecolor=NAVY, edgecolor=NAVY, linewidth=1.6))
-    ax3.text(0.50, 0.81, "3. FastAPI Server (port 7860)", ha="center", va="center", fontsize=9.4, fontweight="bold", color="#FDE68A")
-    ax3.text(0.50, 0.65, "M4 (MED 2,06) | Đổi M3 qua M4_CKPT_PATH", ha="center", va="center", fontsize=8.1, color="#FFFFFF")
+    ax3.text(0.50, 0.81, "3. Chạy mô hình nhận dạng", ha="center", va="center", fontsize=9.6, fontweight="bold", color="#FDE68A")
+    ax3.text(0.50, 0.65, "Mặc định M4 (nhẹ, MED 2,06) • Chuyển M3 linh hoạt", ha="center", va="center", fontsize=8.0, color="#FFFFFF")
 
     ax3.add_patch(FancyBboxPatch((0.02, 0.04), 0.96, 0.40, boxstyle="round,pad=0.02,rounding_size=0.06", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.8))
-    ax3.text(0.50, 0.33, "4. Render KaTeX & Hậu kiểm người dùng", ha="center", va="center", fontsize=8.8, fontweight="bold", color=GREEN)
+    ax3.text(0.50, 0.33, "4. Hiển thị trực quan & Sửa nhanh", ha="center", va="center", fontsize=9.1, fontweight="bold", color=GREEN)
     ax3.text(0.50, 0.16, r"$(a + b)^2 = a^2 + 2ab + b^2$", ha="center", va="center", fontsize=14.0, fontweight="bold", color=NAVY)
-    ax3.set_title("3–4. Suy luận & Giao diện KaTeX", fontsize=9.2, fontweight="bold", color=GREEN, pad=6)
+    ax3.set_title("3–4. Nhận dạng & Xem trước LaTeX", fontsize=9.5, fontweight="bold", color=GREEN, pad=6)
 
-    fig.text(0.5, 0.05, "Lưu ý: Demo sẵn sàng chạy cục bộ trên CPU Apple Silicon (0,5–2 s/công thức) + có kịch bản video dự phòng Plan B.",
+    fig.text(0.5, 0.05, "Chạy trực tiếp trên máy cá nhân (khoảng 0,5–2 giây cho mỗi công thức), xuất mã LaTeX để người dùng chỉnh ngay nếu lệch.",
              ha="center", fontsize=8.8, color=SLATE, fontweight="bold")
     _save(fig, "chart_07b_demo_pipeline_real.png")
 

@@ -1,4 +1,4 @@
-"""Keynote-grade 25-slide (+1 hidden Q&A appendix) PPTX builder with OOXML transitions & fade animations."""
+"""Keynote-grade 25-slide (+1 hidden Q&A appendix) PPTX builder following CapNhat.txt polish."""
 
 from __future__ import annotations
 
@@ -149,7 +149,6 @@ def _bullets(
 
 
 def _add_pic_fit(slide, path: Path, x: float, y: float, w: float, h: float, pad_border=False):
-    """Place image centered inside bounding box (x,y,w,h) preserving exact aspect ratio."""
     with Image.open(path) as im:
         iw, ih = im.size
     ratio_img = iw / ih
@@ -177,7 +176,6 @@ def _add_video_fit(
     h: float,
     pad_border: bool = False,
 ):
-    """Place an embedded H.264 MP4 centered inside (x,y,w,h) preserving exact aspect ratio."""
     with Image.open(poster_path) as im:
         iw, ih = im.size
     ratio_img = iw / ih
@@ -237,24 +235,23 @@ def _content_slide(prs, section_tag: str, title: str, subtitle: str, num: int, n
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _rect(s, 0, 0, 13.333, 7.5, BG)
     _rect(s, 0, 0, 13.333, 0.08, NAVY)
-    _rect(s, 0.50, 0.19, 1.98, 0.30, SOFT_BLUE, BLUE, rounded=True, adj=0.35, line_pt=1.0)
+    _rect(s, 0.50, 0.19, 2.02, 0.30, SOFT_BLUE, BLUE, rounded=True, adj=0.35, line_pt=1.0)
     _text(
-        s, 0.50, 0.19, 1.98, 0.30, section_tag,
+        s, 0.50, 0.19, 2.02, 0.30, section_tag,
         size=9.5, bold=True, color=BLUE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
         margin_lr=0.04, margin_tb=0.0,
     )
     _text(
-        s, 2.62, 0.13, 10.21, 0.44, title,
-        size=21.5, bold=True, color=NAVY, valign=MSO_ANCHOR.MIDDLE,
+        s, 2.66, 0.13, 10.17, 0.44, title,
+        size=21.0, bold=True, color=NAVY, valign=MSO_ANCHOR.MIDDLE,
         margin_lr=0.04, margin_tb=0.0,
     )
     _text(
         s, 0.50, 0.56, 12.33, 0.30, subtitle,
-        size=12.5, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
+        size=12.4, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
         margin_lr=0.02, margin_tb=0.0,
     )
     _rect(s, 0.50, 0.92, 12.33, 0.018, BORDER)
-    # Footer
     _rect(s, 0.50, 7.08, 12.33, 0.012, BORDER)
     _text(
         s, 0.50, 7.13, 10.4, 0.28,
@@ -300,7 +297,7 @@ def build_pptx(output_path: Path) -> None:
         return MOTION_DIR / name
 
     # =========================================================================
-    # SLIDE 1: Hero Cover (Bespoke cover artwork + Live 30 FPS right GNN panel + Official HCMUTE Logo)
+    # SLIDE 1: Hero Cover (Bespoke cover + live 60 FPS GNN panel + HCMUTE Logo)
     # =========================================================================
     s1 = prs.slides.add_slide(prs.slide_layouts[6])
     s1.shapes.add_picture(str(_pic("img_01_cover_bg.jpg")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
@@ -330,43 +327,43 @@ def build_pptx(output_path: Path) -> None:
         size=14, color=WHITE, line_spacing=1.45,
     )
     s1.notes_slide.notes_text_frame.text = _notes(
-        "[00:00–00:25 | 25s]",
+        "[00:00–00:20 | 20s]",
         "Click 1 hiện hộp thông tin học viên & GVHD.",
         "Kính thưa Chủ tịch Hội đồng và Quý Thầy Cô. Em là Phan Hoàng Khải, mã học viên 2531308, lớp KMT25A. "
-        "Hôm nay em xin trân trọng báo cáo đề án Thạc sĩ ngành Khoa học máy tính: Nghiên cứu mô hình lai CNN–GNN trong nhận dạng biểu thức toán học viết tay, "
+        "Hôm nay em xin phép trình bày đề án Thạc sĩ ngành Khoa học máy tính: Nghiên cứu mô hình lai CNN–GNN trong nhận dạng biểu thức toán học viết tay, "
         "dưới sự hướng dẫn của Tiến sĩ Bùi Mạnh Quân.",
-        "Mời Quý Thầy Cô xem ngay 5 thành quả nổi bật mà em đã hoàn thiện trong đề án."
+        "Chuyển nhanh sang tóm tắt 5 kết quả chính của đề án."
     )
     add_slide_transition(s1, kind="fade", speed="med")
     add_fade_entrance_animations(s1, [group_ids(s1_box, s1_l, s1_r)], autoplay_video_spids=[v1.shape_id])
 
     # =========================================================================
-    # SLIDE 2: Hero Achievements Showcase — 5 Thành quả Tự hào của Đề án
+    # SLIDE 2: Tóm tắt 5 kết quả chính của đề án (khiêm tốn, khách quan, dễ nhớ)
     # =========================================================================
     s2 = _content_slide(
-        prs, "THÀNH QUẢ NỔI BẬT", "5 Thành quả cốt lõi tôi tự hào nhất từ đề án",
-        "Từ thiết kế kiến trúc, huấn luyện 5 mô hình thực nghiệm, kiểm toán dữ liệu đến ứng dụng Demo chạy thật",
+        prs, "TÓM TẮT KẾT QUẢ", "Tóm tắt 5 kết quả chính của đề án",
+        "Từ thiết kế mô hình CNN–GAT, thực nghiệm trên dữ liệu CROHME đến ứng dụng hỗ trợ gõ LaTeX",
         2,
         _notes(
-            "[00:25–00:55 | 30s]",
-            "5 click mượt — mỗi click hiện 1 thành quả (5–6 giây/thẻ).",
-            "Trước khi đi vào chi tiết, em xin điểm 5 thành quả tâm đắc nhất. "
-            "(Click 1) Em đã xây dựng trọn bộ 5 cấu hình M1–M5 end-to-end trên 12.168 mẫu CROHME thật. "
-            "(Click 2) Phát hiện thực nghiệm sạch nhất M2→M3: đặt 2D PE sau GAT giúp phục hồi +1,33 điểm phần trăm. "
-            "(Click 3) Mô hình chính M3 dẫn đầu nhóm GAT, đạt 50,74% trên CROHME 2016 và dẫn đầu cả ExpRate ≤2 (77,98%) lẫn MED (2,02) trên CROHME 2019. "
-            "(Click 4) Cấu hình M4 giảm MED Macro xuống thấp nhất 2,06 trên 3.332 mẫu, rất hữu ích cho hậu kiểm thực tế. "
-            "(Click 5) Em đã hoàn thiện ứng dụng Demo Expression Page Explorer chạy checkpoint thật và khóa dấu vết Provenance 100% minh bạch.",
-            "Chuyển sang lộ trình 5 phần trình bày trong đúng 12 phút."
+            "[00:20–00:45 | 25s]",
+            "5 click mượt — điểm lướt nhanh 5 giây/thẻ, không sa đà.",
+            "Trước khi đi vào chi tiết, em xin tóm tắt 5 kết quả chính đạt được trong ngân sách thực nghiệm đồng nhất 100 epoch: "
+            "(1) Xây dựng trọn bộ 5 cấu hình M1–M5 trên 12.168 mẫu ảnh viết tay thật; "
+            "(2) Phát hiện nguyên tắc đặt mã hóa vị trí 2D sau GAT giúp phục hồi +1,33% (M2 → M3); "
+            "(3) M3 đạt kết quả tốt nhất trong nhóm có GAT và ổn định trên các tập kiểm thử độc lập; "
+            "(4) M4 đạt khoảng cách chỉnh sửa thấp nhất trung bình 3 năm (MED 2,06), hỗ trợ sửa tay nhanh; "
+            "(5) Xây dựng ứng dụng chạy thực tế từ ảnh chụp trang giấy.",
+            "Lưu ý giọng văn khiêm tốn, khách quan — lướt nhanh sang lộ trình trình bày."
         ),
     )
     top_cards = [
-        ("01", "5 Mô hình M1–M5", "Pipeline CNN–GAT hoàn chỉnh\ntrên 12.168 mẫu CROHME thật", NAVY, WHITE),
-        ("02", "+1,33 đpt", "Đặt 2D PE sau GAT (M2 → M3)\nĐối chứng 1 biến sạch nhất", BLUE, SOFT_BLUE),
-        ("03", "50,74% | 77,98%", "M3: 2016 ExpRate | 2019 ≤2 lỗi\nMED thấp nhất 2019: 2,02", TEAL, WHITE),
+        ("01", "5 Cấu hình M1–M5", "Xây dựng trọn quy trình CNN–GAT\ntrên 12.168 mẫu ảnh viết tay thật", NAVY, WHITE),
+        ("02", "+1,33 điểm %", "Đặt tọa độ 2D sau GAT (M2 → M3)\nphục hồi độ chính xác rõ rệt", BLUE, SOFT_BLUE),
+        ("03", "Nhất nhóm có GAT", "M3 hoạt động tốt nhất nhóm GAT,\nổn định trên tập kiểm thử độc lập", TEAL, WHITE),
     ]
     bot_cards = [
-        ("04", "MED 2,06 thấp nhất", "M4 dẫn đầu toàn bảng trên 3.332 mẫu test\nGiảm công sức sửa tay 1–2 token khi hậu kiểm", GREEN, SOFT_GREEN),
-        ("05", "Demo App + Provenance", "Expression Page Explorer chạy checkpoint thật\nKhóa run ID, commit, SHA-256 & negative results", AMBER, SOFT_AMBER),
+        ("04", "Giảm công sửa tay (MED 2,06)", "M4 đạt khoảng cách chỉnh sửa thấp nhất trung bình 3 năm\nGiúp người dùng sửa nhanh khi công thức chưa khớp 100%", GREEN, SOFT_GREEN),
+        ("05", "Ứng dụng chạy thực tế", "Công cụ Expression Page Explorer chạy trực tiếp mô hình đã huấn luyện\nLưu trữ đầy đủ kết quả đối chứng để kiểm tra lại", AMBER, SOFT_AMBER),
     ]
     s2_groups = []
     cx = 0.50
@@ -375,8 +372,8 @@ def build_pptx(output_path: Path) -> None:
         sh_bar = _rect(s2, cx, 1.38, 3.91, 0.14, col, col)
         sh_bg = _rect(s2, cx + 1.64, 1.68, 0.62, 0.38, col, col, rounded=True, adj=0.25)
         sh_no = _text(s2, cx + 1.64, 1.68, 0.62, 0.38, badge, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.0, margin_tb=0.0)
-        sh_hero = _text(s2, cx + 0.18, 2.16, 3.55, 0.62, hero, size=26.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        sh_desc = _text(s2, cx + 0.18, 2.86, 3.55, 0.78, desc, size=14.8, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
+        sh_hero = _text(s2, cx + 0.16, 2.16, 3.59, 0.62, hero, size=25.0, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        sh_desc = _text(s2, cx + 0.16, 2.86, 3.59, 0.78, desc, size=14.4, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
         s2_groups.append(group_ids(sh_card, sh_bar, sh_bg, sh_no, sh_hero, sh_desc))
         cx += 4.21
 
@@ -386,36 +383,32 @@ def build_pptx(output_path: Path) -> None:
         sh_bar = _rect(s2, bx, 4.14, 5.86, 0.14, col, col)
         sh_bg = _rect(s2, bx + 2.62, 4.44, 0.62, 0.38, col, col, rounded=True, adj=0.25)
         sh_no = _text(s2, bx + 2.62, 4.44, 0.62, 0.38, badge, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.0, margin_tb=0.0)
-        sh_hero = _text(s2, bx + 0.24, 4.92, 5.38, 0.60, hero, size=26.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        sh_desc = _text(s2, bx + 0.24, 5.60, 5.38, 0.80, desc, size=15.0, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
+        sh_hero = _text(s2, bx + 0.22, 4.92, 5.42, 0.60, hero, size=24.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        sh_desc = _text(s2, bx + 0.22, 5.60, 5.42, 0.80, desc, size=14.4, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
         s2_groups.append(group_ids(sh_card, sh_bar, sh_bg, sh_no, sh_hero, sh_desc))
         bx += 6.23
     add_fade_entrance_animations(s2, s2_groups)
 
     # =========================================================================
-    # SLIDE 3: Visual Agenda (5-chapter roadmap, 12m00 budget)
+    # SLIDE 3: Lộ trình trình bày (5 phần — Việt hóa dễ theo dõi)
     # =========================================================================
     s3 = _content_slide(
         prs, "LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo",
-        "Từ bài toán không gian 2D → Kiến trúc CNN–GAT → Giao thức kiểm toán → Kết quả & Demo → Tầm nhìn",
+        "Từ bài toán 2D → Kiến trúc đề xuất → Dữ liệu & Thử nghiệm → Kết quả & Demo → Kết luận",
         3,
         _notes(
-            "[00:55–01:10 | 15s]",
-            "2 click: Click 1 hiện Phần 01–03; Click 2 hiện Phần 04–05.",
-            "Bài trình bày gồm 5 phần ngắn gọn. Phần 1 nêu bài toán HMER 2D→1D và 4 câu hỏi nghiên cứu. "
-            "Phần 2 đi sâu vào kiến trúc DenseNet + Feature-Grid GAT và vị trí 2D PE. "
-            "Phần 3 trình bày dữ liệu CROHME và hồ sơ kiểm toán. "
-            "(Click 2) Phần 4 là trọng tâm thực nghiệm, phân tích lỗi thật và Demo ứng dụng. "
-            "Phần 5 khép lại bằng đóng góp, hạn chế minh bạch và hướng Sparse GAT.",
-            "Bắt đầu ngay vào Phần 1: bài toán HMER đòi hỏi hiểu cấu trúc không gian 2D."
+            "[00:45–00:55 | 10s]",
+            "2 click nhanh: Phần 01–03, rồi Phần 04–05.",
+            "Bài trình bày gồm 5 phần ngắn gọn; em sẽ đi nhanh các phần mở đầu và chuyển tiếp để dành hơn 5 phút rưỡi cho trọng tâm kiến trúc (Slide 10–11) và phần kết quả, demo (Slide 18–23).",
+            "Vào ngay Phần 1: thách thức của bài toán HMER."
         ),
     )
     agenda = [
-        ("01", "Bối cảnh &\nMục tiêu", "Slide 4–6\n~1m 25s", "HMER 2D → 1D\nGrid vs Symbol\n4 câu hỏi RQ1–4", BLUE),
-        ("02", "Kiến trúc\nCNN–GAT", "Slide 7–13\n~3m 35s", "Pipeline 5 khối\nGrid 8 hướng\nPE trước vs sau", NAVY),
-        ("03", "Dữ liệu &\nGiao thức", "Slide 14–16\n~1m 20s", "12.168 mẫu thật\nCấu hình M1–M5\nHồ sơ Provenance", TEAL),
-        ("04", "Kết quả,\nLỗi & Demo", "Slide 17–23\n~4m 05s", "ExpRate & MED\nẢnh thật M3 thắng\nDemo Expression", AMBER),
-        ("05", "Kết luận &\nLộ trình", "Slide 24–25\n~1m 25s", "Đóng góp cốt lõi\nHạn chế minh bạch\nSparse GAT O(N)", GREEN),
+        ("01", "Bài toán &\nMục tiêu", "Slide 4–6\n~1m 20s", "Thách thức 2D\nHướng tiếp cận\n4 câu hỏi nghiên cứu", BLUE),
+        ("02", "Kiến trúc\nđề xuất", "Slide 7–13\n~3m 25s", "Quy trình 5 bước\nĐồ thị lưới 8 hướng\nVị trí tọa độ 2D", NAVY),
+        ("03", "Dữ liệu &\nThử nghiệm", "Slide 14–16\n~1m 15s", "12.168 mẫu CROHME\n5 mô hình M1–M5\nĐiều kiện chạy", TEAL),
+        ("04", "Kết quả,\nLỗi & Demo", "Slide 17–23\n~4m 30s", "Độ chính xác & MED\nLỗi thường gặp\nChạy thử ứng dụng", AMBER),
+        ("05", "Kết luận &\nMở rộng", "Slide 24–25\n~1m 15s", "Đóng góp chính\nHạn chế & bài học\nTối ưu bộ nhớ", GREEN),
     ]
     ax = 0.50
     col_groups = []
@@ -426,121 +419,116 @@ def build_pptx(output_path: Path) -> None:
         c_ti = _text(s3, ax + 0.12, 2.76, 2.00, 0.80, tit, size=16, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         c_mb = _rect(s3, ax + 0.20, 3.70, 1.84, 0.68, BG, BORDER, rounded=True, adj=0.16, line_pt=1.0)
         c_mt = _text(s3, ax + 0.20, 3.72, 1.84, 0.64, meta, size=12.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        c_ds = _text(s3, ax + 0.10, 4.56, 2.04, 1.44, desc, size=14.2, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
+        c_ds = _text(s3, ax + 0.10, 4.56, 2.04, 1.44, desc, size=13.8, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
         col_groups.append(group_ids(c_bg, c_hd, c_no, c_ti, c_mb, c_mt, c_ds))
         ax += 2.52
     add_fade_entrance_animations(s3, [sum(col_groups[:3], []), sum(col_groups[3:], [])])
 
     # =========================================================================
-    # SLIDE 4: HMER 2D -> 1D (Annotated Nano Banana visual)
+    # SLIDE 4: HMER 2D -> 1D (60 FPS motion video)
     # =========================================================================
     s4 = _content_slide(
         prs, "PHẦN 01 • BỐI CẢNH", "HMER phải hiểu cấu trúc 2D, không chỉ đọc từng ký tự",
-        "Chỉ sai một dấu ngoặc nhọn hay chỉ số là cả công thức LaTeX mất điểm tuyệt đối (ExpRate = 0%)",
+        "Chỉ cần sai một dấu ngoặc hay chỉ số, toàn bộ công thức LaTeX sẽ bị tính là sai hoàn toàn",
         4,
         _notes(
-            "[01:10–01:40 | 30s]",
-            "3 click hiện lần lượt 3 thẻ thách thức bên dưới sau khi chỉ hình.",
-            "Khác với OCR văn bản 1 dòng, nhận dạng công thức toán phải chuyển nét viết tay 2D thành cây quan hệ rồi mới sinh chuỗi LaTeX 1D. "
-            "(Click 1) Nét viết rất biến thiên về kích thước và độ nghiêng. "
-            "(Click 2) Các quan hệ phân số, mũ, căn, tích phân lồng sâu nhiều tầng. "
-            "(Click 3) Vì ExpRate chỉ tính khớp 100%, em đo thêm MED để thấy rõ độ bảo toàn cấu trúc.",
-            "Từ đó đặt câu hỏi: đưa cấu trúc đồ thị vào như thế nào cho gọn và thực tế?"
+            "[00:55–01:20 | 25s]",
+            "3 click hiện 3 thẻ thách thức sau khi chỉ hình động.",
+            "Khác với đọc chữ một dòng, nhận dạng công thức toán phải biến nét viết tay 2D thành cây quan hệ rồi mới sinh chuỗi LaTeX 1D. "
+            "Chỉ cần thiếu một dấu ngoặc là cả công thức bị tính 0 điểm. Vì vậy em đo cả tỷ lệ đúng tuyệt đối (ExpRate) lẫn số bước cần sửa (MED).",
+            "Chuyển sang câu hỏi: vì sao chọn Đồ thị lưới thay vì Đồ thị ký tự?"
         ),
     )
     v4 = _add_video_fit(s4, _vid("vid_04_hmer_2d_to_1d.mp4"), _pic("ann_02_hmer_2d_to_1d.png"), 0.50, 1.08, 12.33, 4.44, pad_border=True)
     chips = [
         ("Biến thiên nét viết", "Cỡ chữ, độ nghiêng,\nkhoảng cách rất đa dạng.", BLUE),
         ("Quan hệ lồng ghép 2D", "Phân số, mũ, căn thức\ntạo cây cấu trúc sâu.", TEAL),
-        ("Đánh giá khắt khe", "ExpRate đòi khớp 100%\n→ Cần đo thêm MED.", AMBER),
+        ("Thước đo toàn diện", "Đo cả tỷ lệ đúng 100% (ExpRate)\nlẫn số bước cần sửa (MED).", AMBER),
     ]
     cx = 0.50
     s4_groups = []
     for ct, cd, cc in chips:
         sh_r = _rect(s4, cx, 5.76, 3.91, 1.12, WHITE, cc, rounded=True, adj=0.09, line_pt=1.5)
         sh_t = _text(s4, cx + 0.18, 5.86, 3.55, 0.34, ct, size=14.5, bold=True, color=cc)
-        sh_d = _text(s4, cx + 0.18, 6.22, 3.55, 0.58, cd, size=13.5, color=SLATE, line_spacing=1.18)
+        sh_d = _text(s4, cx + 0.18, 6.22, 3.55, 0.58, cd, size=13.1, color=SLATE, line_spacing=1.18)
         s4_groups.append(group_ids(sh_r, sh_t, sh_d))
         cx += 4.21
     add_fade_entrance_animations(s4, s4_groups, autoplay_video_spids=[v4.shape_id])
 
     # =========================================================================
-    # SLIDE 5: Research Gap (Annotated visual + concise comparison strip)
+    # SLIDE 5: Vì sao chọn Đồ thị lưới thay cho Đồ thị ký tự?
     # =========================================================================
     s5 = _content_slide(
-        prs, "PHẦN 01 • KHOẢNG TRỐNG", "Symbol Layout Graph vs Feature-Grid Graph (Hướng đề xuất)",
-        "Cầu nối gọn nhẹ giữa CNN–Transformer học ngầm và Symbol Graph phụ thuộc nhãn bounding box",
+        prs, "PHẦN 01 • KHOẢNG TRỐNG", "Vì sao chọn Đồ thị lưới thay cho Đồ thị ký tự?",
+        "Tận dụng cấu trúc không gian ngay trên ảnh đặc trưng mà không cần khoanh khung từng chữ cái",
         5,
         _notes(
-            "[01:40–02:10 | 30s]",
-            "Click 1 hiện dải định vị đóng góp màu hổ phách bên dưới.",
-            "Bên trái là hướng Symbol Layout Graph rất mạnh nhưng thường cần phân đoạn ký hiệu hoặc nhãn bounding box. "
-            "Bên phải là hướng em chọn: Feature-Grid Graph xây thẳng trên lưới feature map CNN 8 hướng, không cần nhãn ký hiệu phụ. "
-            "(Click 1) Em định vị rất minh bạch trên nền TAMER (AAAI 2025): đề án kiểm chứng hiệu quả và thứ tự 2D PE của Feature-Grid GAT, không thay thế Symbol Graph.",
-            "Cụ thể hóa thành 4 câu hỏi nghiên cứu RQ1–RQ4 ngay sau đây."
+            "[01:20–01:50 | 30s]",
+            "Click 1 hiện dải định vị đề tài bên dưới.",
+            "Trên cùng 1 ảnh công thức CROHME thật: hướng bên trái phải cắt và khoanh khung từng ký tự riêng lẻ, chỉ cần cắt sai 1 chữ là lỗi dây chuyền. "
+            "Hướng em chọn bên phải chia thẳng ảnh đặc trưng thành lưới ô vuông nối 8 hướng xung quanh — hoàn toàn không cần khoanh khung từng ký tự. "
+            "Nếu Hội đồng hỏi vì sao cần GAT sau DenseNet: DenseNet gom nét cục bộ cố định, còn GAT cho phép các ô tự học trọng số chú ý linh hoạt giữa các vùng liên quan.",
+            "Chuyển sang 4 câu hỏi nghiên cứu và phạm vi đề án."
         ),
     )
     v5 = _add_video_fit(s5, _vid("vid_05_grid_vs_symbol.mp4"), _pic("ann_03_grid_vs_symbol.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
     b5 = _rect(s5, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t5 = _text(
         s5, 0.78, 6.02, 11.77, 0.78,
-        "Định vị trung thực (Mục 2.4):  Kế thừa TAMER (AAAI 2025) để khảo sát Feature-Grid GAT + 2D PE — không đòi hỏi nhãn BBox ký hiệu phụ.",
+        "Định vị đề tài:  Kế thừa nền tảng TAMER (2025) để khảo sát việc kết hợp đồ thị lưới GAT và tọa độ 2D mà không cần nhãn khung ký tự.",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s5, [group_ids(b5, t5)], autoplay_video_spids=[v5.shape_id])
 
     # =========================================================================
-    # SLIDE 6: Objectives, RQ1-RQ4 & Scope
+    # SLIDE 6: 4 câu hỏi nghiên cứu & Phạm vi
     # =========================================================================
     s6 = _content_slide(
-        prs, "PHẦN 01 • MỤC TIÊU", "Bốn câu hỏi nghiên cứu (RQ1–RQ4) & Phạm vi đề án",
-        "Mỗi câu hỏi đều gắn trực tiếp với cặp đối chứng M1–M5 và dữ liệu đo lường rõ ràng",
+        prs, "PHẦN 01 • MỤC TIÊU", "Bốn câu hỏi nghiên cứu & Phạm vi đề án",
+        "Mỗi câu hỏi đều gắn trực tiếp với cặp mô hình đối chứng từ M1 đến M5",
         6,
         _notes(
-            "[02:10–02:40 | 30s]",
+            "[01:50–02:15 | 25s]",
             "3 click: Trong phạm vi → Ngoài phạm vi → Mục tiêu cốt lõi.",
-            "Đề án thiết kế 4 câu hỏi rõ ràng. Trong đó RQ2 (M2 so với M3) là đối chứng sạch nhất vì chỉ đổi vị trí 2D PE. "
-            "RQ3 và RQ4 là so sánh cấp cấu hình giúp khám phá cả điểm mạnh M4 lẫn kết quả âm M5. "
-            "(Click 1) Trong phạm vi: HMER ngoại tuyến, Feature-Grid GAT, kiểm toán Provenance. "
-            "(Click 2) Ngoài phạm vi: online stroke, BBox ký hiệu, kiểm tra ngữ nghĩa CAS. "
-            "(Click 3) Mục tiêu lớn nhất là báo cáo trung thực cả thành công lẫn bài học thất bại.",
-            "Bây giờ em bước sang Phần 2: chi tiết kiến trúc đề xuất."
+            "Đề án trả lời 4 câu hỏi ngắn gọn. Đặc biệt câu hỏi 2 (M2 so với M3) là thử nghiệm thay đổi duy nhất 1 yếu tố về vị trí tọa độ 2D. "
+            "Các câu 3 và 4 là thử nghiệm tổ hợp để kiểm chứng giới hạn khi thêm trọng số định hướng và tăng độ sâu.",
+            "Bước sang Phần 2: Kiến trúc đề xuất."
         ),
     )
     tbl = s6.shapes.add_table(5, 4, Inches(0.50), Inches(1.18), Inches(7.92), Inches(4.56)).table
     rows6 = [
-        ["Câu hỏi nghiên cứu", "Cặp đo", "Chỉ số", "Thiết kế"],
-        ["RQ1: GAT vượt baseline?", "M1 vs M3", "ExpRate, MED", "Giữ M1 làm mốc"],
-        ["RQ2: PE trước hay sau GAT?", "M2 vs M3", "ExpRate", "SẠCH NHẤT (1 biến)"],
-        ["RQ3: M4 giảm MED?", "M3 vs M4", "MED, ≤2", "Đổi 4 biến cùng lúc"],
-        ["RQ4: 2L/8H có tốt hơn?", "M4 vs M5", "ExpRate, MED", "Negative result M5"],
+        ["Câu hỏi nghiên cứu", "So sánh", "Thước đo", "Thiết kế thử nghiệm"],
+        ["1. Thêm GAT có vượt mô hình gốc?", "M1 vs M3", "ExpRate, MED", "Dùng M1 làm mốc gốc"],
+        ["2. Tọa độ 2D đặt trước hay sau GAT?", "M2 vs M3", "ExpRate", "Đổi duy nhất 1 yếu tố"],
+        ["3. Thêm trọng số hướng giảm lỗi sửa?", "M3 vs M4", "MED, ≤2 lỗi", "Đổi tổ hợp cấu hình"],
+        ["4. Tăng 2 lớp định hướng tốt hơn?", "M4 vs M5", "ExpRate, MED", "Kiểm chứng giới hạn"],
     ]
     for r, row in enumerate(rows6):
         for c, val in enumerate(row):
             tbl.cell(r, c).text = val
-    _style_table(tbl, [2.72, 1.32, 1.48, 2.40], fs=12.5, highlight_row=2, pad_tb=0.07)
+    _style_table(tbl, [2.92, 1.24, 1.44, 2.32], fs=12.3, highlight_row=2, pad_tb=0.07)
 
     r_in = _rect(s6, 8.74, 1.18, 4.09, 2.14, SOFT_BLUE, BLUE, rounded=True, adj=0.06, line_pt=1.5)
     t_in = _text(s6, 8.98, 1.32, 3.61, 0.36, "✓  Trong phạm vi", size=15, bold=True, color=BLUE)
     b_in = _bullets(s6, 8.98, 1.76, 3.61, 1.46, [
-        ("", "HMER ngoại tuyến ảnh 1 kênh."),
-        ("", "DenseNet + Grid 8 hướng + GAT."),
-        ("", "Kiểm toán Provenance & lỗi JSON."),
-    ], size=14.2, space_after=10)
+        ("", "Ảnh công thức viết tay tĩnh (1 kênh)."),
+        ("", "Kết hợp DenseNet và đồ thị lưới GAT."),
+        ("", "Đánh giá lỗi & làm ứng dụng demo."),
+    ], size=13.8, space_after=10)
 
     r_out = _rect(s6, 8.74, 3.60, 4.09, 2.14, SOFT_RED, RED, rounded=True, adj=0.06, line_pt=1.5)
     t_out = _text(s6, 8.98, 3.74, 3.61, 0.36, "✕  Ngoài phạm vi", size=15, bold=True, color=RED)
     b_out = _bullets(s6, 8.98, 4.18, 3.61, 1.46, [
-        ("", "Không nhận nét bút online."),
-        ("", "Không BBox ký hiệu / SLG."),
-        ("", "Không giải toán bằng CAS."),
-    ], size=14.2, space_after=10)
+        ("", "Không nhận nét vẽ thời gian thực."),
+        ("", "Không khoanh khung từng ký tự."),
+        ("", "Không giải kết quả phép toán."),
+    ], size=13.8, space_after=10)
 
     r_goal = _rect(s6, 0.50, 6.02, 12.33, 0.84, NAVY, NAVY, rounded=True, adj=0.09)
     t_goal = _text(
         s6, 0.78, 6.10, 11.77, 0.68,
-        "Mục tiêu cốt lõi:  Thiết lập pipeline Feature-Grid GAT minh bạch — tôn vinh phát hiện đúng, giữ nguyên kết quả âm.",
-        size=14.5, bold=True, color=GOLD_TEXT, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        "Mục tiêu cốt lõi:  Xây dựng quy trình đồ thị lưới GAT minh bạch — báo cáo trung thực cả kết quả tốt lẫn cấu hình suy giảm.",
+        size=14.3, bold=True, color=GOLD_TEXT, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s6, [
         group_ids(r_in, t_in, b_in),
@@ -552,41 +540,41 @@ def build_pptx(output_path: Path) -> None:
     # SLIDE 7: Section Divider 02
     # =========================================================================
     _section_divider(
-        prs, "02", "Kiến trúc đề xuất:\nCNN–Grid Graph/GAT\nTransformer Decoder",
-        "Hành trình từ ảnh xám viết tay qua DenseNet,\nđồ thị 8 hướng, 2D PE đến chuỗi LaTeX",
-        "• Pipeline 5 khối\n• DenseNet (theo mã nguồn)\n• Grid Graph 8 hướng\n• PE trước vs sau GAT\n• Relative Bias & ARM",
+        prs, "02", "Kiến trúc đề xuất:\nCNN–Đồ thị lưới GAT\n& Bộ giải mã LaTeX",
+        "Từ ảnh xám viết tay qua mạng đọc ảnh DenseNet,\nđồ thị lưới 8 hướng, tọa độ 2D đến chuỗi LaTeX",
+        "• Quy trình 5 bước\n• Bộ đọc ảnh DenseNet\n• Đồ thị lưới 8 hướng\n• Vị trí tọa độ 2D\n• Hướng định vị & Giải mã",
         7,
         _notes(
-            "[02:40–02:45 | 5s]",
-            "Hiệu ứng trượt sang ngang; Click 1 hiện danh mục bên phải.",
-            "Phần 2 trình bày toàn bộ kiến trúc hệ thống và các điểm kiểm toán sát mã nguồn.",
-            "Xem bức tranh tổng thể 5 khối ở Slide 8."
+            "[02:15–02:20 | 5s]",
+            "Lướt nhanh 5 giây chuyển phần.",
+            "Phần 2 trình bày kiến trúc 5 bước, trong đó trọng tâm là Slide 10 và Slide 11.",
+            "Đi vào bức tranh tổng thể."
         ),
     )
 
     # =========================================================================
-    # SLIDE 8: Full Pipeline Hero (Annotated Nano Banana 5-module visual)
+    # SLIDE 8: Pipeline 5 bước (60 FPS motion video + mô tả bằng lời)
     # =========================================================================
     s8 = _content_slide(
-        prs, "PHẦN 02 • KIẾN TRÚC", "Pipeline 5 khối: DenseNet → Grid GAT → 2D PE → Decoder",
-        "Điểm nhấn thiết kế nằm ở khối ④: cộng 2D Positional Encoding sau khi GAT hoàn tất truyền tin",
+        prs, "PHẦN 02 • KIẾN TRÚC", "Quy trình 5 bước: Ảnh xám → DenseNet → Đồ thị → Tọa độ 2D → LaTeX",
+        "Điểm nhấn thiết kế nằm ở bước ④: gắn thông tin tọa độ 2D sau khi đồ thị GAT hoàn tất truyền tin",
         8,
         _notes(
-            "[02:45–03:25 | 40s]",
-            "2 click: hiện dòng tensor khối 1–3, rồi khối 4–5 (khối 4 viền xanh lá).",
-            "Hệ thống chạy hoàn toàn end-to-end từ ảnh xám sang LaTeX. "
-            "(Click 1) Ảnh được DenseNet rút xuống 1/16 kích thước với 256 kênh, rồi trải phẳng thành N=H×W nút đồ thị. "
-            "(Click 2) Điểm nhấn của M3 là GAT tổng hợp lân cận 8 hướng trước, sau đó mới cộng 2D PE để đưa vào Transformer Decoder sinh logits hai chiều L2R và R2L.",
-            "Đi sâu vào khối đầu tiên: DenseNet Encoder khớp 100% mã nguồn."
+            "[02:20–02:55 | 35s]",
+            "2 click: hiện 3 bước đầu rồi 2 bước sau.",
+            "Quy trình chạy xuyên suốt từ ảnh viết tay đến mã LaTeX: "
+            "ảnh xám vào DenseNet rút thành lưới đặc trưng 256 kênh, sau đó các ô nối nhau thành đồ thị 8 hướng để hiểu liên kết. "
+            "Điểm quan trọng nhất nằm ở bước 4: gắn tọa độ 2D ngay sau GAT rồi mới đưa vào bộ giải mã xuất chuỗi LaTeX.",
+            "Đi lướt nhanh Bước 1: DenseNet (Slide 9)."
         ),
     )
     v8 = _add_video_fit(s8, _vid("vid_08_pipeline_hero.mp4"), _pic("ann_04_pipeline_hero.png"), 0.50, 1.08, 12.33, 4.30, pad_border=True)
     flow = [
-        ("B×1×H₀×W₀", "Ảnh xám + mask"),
-        ("B×256×H×W", "H≈⌈H₀/16⌉"),
-        ("B×HW×256", "Trải N nút"),
-        ("B×H×W×256", "GAT → cộng 2D PE"),
-        ("2B×T×113", "Logits L2R/R2L"),
+        ("Bước 1", "Ảnh xám đầu vào\n+ mặt nạ nền trống"),
+        ("Bước 2", "Trích xuất lưới\nđặc trưng 256 kênh"),
+        ("Bước 3", "Truyền tin đồ thị\n8 hướng lân cận"),
+        ("Bước 4", "Gắn tọa độ 2D\n(SAU bước GAT)"),
+        ("Bước 5", "Giải mã ra\nchuỗi mã LaTeX"),
     ]
     fx = 0.50
     f_groups = []
@@ -594,8 +582,8 @@ def build_pptx(output_path: Path) -> None:
         col = GREEN if idx == 3 else BLUE
         bg = SOFT_GREEN if idx == 3 else WHITE
         sh_r = _rect(s8, fx, 5.66, 2.22, 1.18, bg, col, rounded=True, adj=0.10, line_pt=1.8 if idx == 3 else 1.4)
-        sh_t = _text(s8, fx + 0.06, 5.82, 2.10, 0.38, ft, size=12, bold=True, color=NAVY, font=MONO_FONT, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        sh_s = _text(s8, fx + 0.06, 6.26, 2.10, 0.44, fs, size=12.5, bold=(idx == 3), color=col if idx == 3 else MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        sh_t = _text(s8, fx + 0.08, 5.78, 2.06, 0.34, ft, size=13.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        sh_s = _text(s8, fx + 0.08, 6.14, 2.06, 0.58, fs, size=12.6, bold=(idx == 3), color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.20)
         ids = group_ids(sh_r, sh_t, sh_s)
         if idx < 4:
             sh_arr = _text(s8, fx + 2.22, 6.02, 0.30, 0.42, "→", size=18, bold=True, color=AMBER, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.0)
@@ -605,151 +593,131 @@ def build_pptx(output_path: Path) -> None:
     add_fade_entrance_animations(s8, [sum(f_groups[:3], []), sum(f_groups[3:], [])], autoplay_video_spids=[v8.shape_id])
 
     # =========================================================================
-    # SLIDE 9: DenseNet Encoder (300-DPI Matplotlib diagram)
+    # SLIDE 9: Bước 1 — DenseNet (rút gọn dễ nói, xóa hết vết kiểm toán code)
     # =========================================================================
     s9 = _content_slide(
-        prs, "PHẦN 02 • ENCODER CNN", "Bộ mã hóa DenseNet — Khớp 100% mã nguồn encoder.py",
-        "Khai thác kết nối dày đặc (k=24, 3 blocks × 16 layers) kèm mặt nạ giảm mẫu đồng bộ",
+        prs, "PHẦN 02 • ĐỌC ẢNH CNN", "Bước 2: Trích xuất đặc trưng ảnh với DenseNet",
+        "Đọc trọn vẹn cả nét mảnh (dấu chấm, dấu trừ) lẫn ngữ cảnh vùng rộng xung quanh ký hiệu",
         9,
         _notes(
-            "[03:25–03:55 | 30s]",
-            "Click 1 hiện dải chốt vai trò chiếu 1×1 và mặt nạ padding.",
-            "DenseNet trong encoder.py thực thi chuỗi Conv → BN → ReLU → Dropout(0,2) qua 3 dense block. "
-            "Em đã kiểm toán trực tiếp và hiệu đính chính xác công thức này trong Chương 3 đề án. "
-            "(Click 1) Cuối cùng Conv 1×1 chiếu về 256 kênh, mặt nạ out_mask khóa sạch các ô padding để đồ thị không bị nhiễu.",
-            "Sang khối cốt lõi thứ hai: Grid Graph 8 hướng và lớp GAT."
+            "[02:55–03:15 | 20s]",
+            "Click 1 hiện dải chốt 2 ý ngắn.",
+            "Slide này chỉ cần nhớ đúng 2 ý: thứ nhất, kết nối dày đặc của DenseNet giúp giữ lại nét mảnh như dấu chấm, dấu trừ hay mũ nhỏ trước khi vào đồ thị; "
+            "thứ hai, mặt nạ vùng đệm giúp mô hình bỏ qua hoàn toàn phần nền trống thừa khi ghép các ảnh khác kích thước.",
+            "Chuyển vào trọng tâm: Đồ thị lưới 8 hướng & cơ chế chú ý GAT."
         ),
     )
     v9 = _add_video_fit(s9, _vid("vid_09_densenet_flow.mp4"), _pic("chart_densenet_tensor.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
     b9 = _rect(s9, 0.50, 5.96, 12.33, 0.90, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
     t9 = _text(
         s9, 0.78, 6.02, 11.77, 0.78,
-        "Chiếu 1×1 về d = 256 kênh  •  Mặt nạ out_mask chặn tuyệt đối ô padding khỏi truyền tin GAT & Cross-Attention.",
+        "Vai trò kép:  Giữ nét mảnh tầng nông + hiểu vùng rộng tầng sâu  •  Mặt nạ vùng đệm giúp bỏ qua phần nền trống thừa.",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s9, [group_ids(b9, t9)], autoplay_video_spids=[v9.shape_id])
 
     # =========================================================================
-    # SLIDE 10: 8-Neighbor Grid Graph & GAT (Annotated artwork + Code box)
+    # SLIDE 10: Đồ thị lưới 8 hướng & GAT (XÓA HẲN HỘP CODE ĐEN!)
     # =========================================================================
     s10 = _content_slide(
-        prs, "PHẦN 02 • GRID GRAPH & GAT", "Grid Graph 8 hướng & Vector Attention dùng chung",
-        "Mỗi ô feature map là một nút; nối 8 hướng + self-loop; ngắt toàn bộ cạnh tới vùng padding",
+        prs, "PHẦN 02 • ĐỒ THỊ LƯỚI", "Đồ thị lưới 8 hướng & Cơ chế chú ý GAT",
+        "Mỗi ô trên bản đồ đặc trưng tự học cách ưu tiên thông tin từ những ô hàng xóm liên quan nhất",
         10,
         _notes(
-            "[03:55–04:35 | 40s]",
-            "2 click: Click 1 hiện thẻ tóm tắt thiết kế; Click 2 hiện khung mã nguồn thực tế.",
-            "Bên trái minh họa trực quan 1 ô tâm nhìn 8 hướng lân cận cộng chính nó, và cắt sạch liên kết với ô padding xám. "
-            "(Click 1) Đầu ra GAT cộng residual và chuẩn hóa LayerNorm; vector chú ý self.a dùng chung giữa các head giúp tiết kiệm tham số. "
-            "(Click 2) Dưới đây là đúng các dòng code trong gat.py và encoder.py chứng minh triển khai minh bạch.",
-            "Tiếp theo là phát hiện kiến trúc thú vị nhất của đề án: đặt 2D PE ở đâu?"
+            "[03:15–04:00 | 45s]",
+            "3 click hiện lần lượt 3 thẻ giải thích trực quan bên phải.",
+            "Đây là một trong hai slide trọng tâm của Phần 2. "
+            "(Click 1) Mỗi ô đặc trưng là 1 nút, nối với 8 ô xung quanh và chính nó để giữ thông tin tự thân. "
+            "(Click 2) Với các ô nền trống thừa ở mép ảnh, hệ thống ngắt toàn bộ liên kết để không làm nhiễu. "
+            "(Click 3) Nhờ cơ chế chú ý GAT, các ô tự học trọng số linh hoạt — ví dụ ô tử số sẽ ưu tiên liên kết với gạch phân số và mẫu số thay vì gom đều mọi hướng như tích chập cố định.",
+            "Chuyển sang slide đắt giá nhất đề án: tọa độ 2D đặt trước hay sau GAT?"
         ),
     )
     v10 = _add_video_fit(s10, _vid("vid_10_grid_8neighbor.mp4"), _pic("ann_05_grid_8neighbor.png"), 0.50, 1.12, 6.95, 5.74, pad_border=True)
-    r10 = _rect(s10, 7.76, 1.12, 5.07, 2.86, WHITE, BORDER, rounded=True, adj=0.05, line_pt=1.4)
-    t10 = _text(s10, 8.04, 1.28, 4.52, 0.38, "Thiết kế thực tế (encoder.py & gat.py)", size=15.5, bold=True, color=NAVY)
-    b10 = _bullets(s10, 8.04, 1.76, 4.52, 2.08, [
-        ("Chỉ số nút:", "i = r·W + c, tổng N = H·W."),
-        ("Residual + LN:", "X_G = LN(X + GAT(X, A))."),
-        ("Shared self.a:", "Cộng e₁ + e₂, gọn nhẹ bộ nhớ."),
-        ("ELU + Dropout:", "Giữa 2 lớp GAT (M3, M5)."),
-    ], size=14.2, space_after=10)
 
-    c10_box = _rect(s10, 7.76, 4.24, 5.07, 2.62, RGBColor(15, 23, 42), CYAN, rounded=True, adj=0.05, line_pt=1.8)
-    c10_txt = s10.shapes.add_textbox(Inches(7.98), Inches(4.42), Inches(4.64), Inches(2.26))
-    tf10 = c10_txt.text_frame
-    tf10.word_wrap = True
-    tf10.vertical_anchor = MSO_ANCHOR.MIDDLE
-    code_lines = [
-        ("# gat.py:28, 117-125", RGBColor(148, 163, 184), False),
-        ("self.a = Param(2*d_k, 1)", RGBColor(241, 245, 249), True),
-        ("e = (Wh@a1) + (Wh@a2).T", RGBColor(241, 245, 249), True),
-        ("# encoder.py:242-247", RGBColor(148, 163, 184), False),
-        ("adj.masked_fill_(pad, 0)", RGBColor(241, 245, 249), True),
-        ("adj[:, idx, idx] = 1", RGBColor(186, 230, 253), True),
+    c10_cards = [
+        ("1. Cấu trúc đồ thị", "Mỗi ô đặc trưng là 1 nút, nối với 8 ô xung quanh và chính nó để giữ lại đặc trưng gốc.", AMBER, SOFT_AMBER),
+        ("2. Xử lý vùng nền trống", "Ngắt hoàn toàn mọi kết nối tới vùng đệm để tránh lan truyền thông tin nhiễu.", RED, SOFT_RED),
+        ("3. Cơ chế chú ý (GAT)", "Tự học trọng số ưu tiên hàng xóm liên quan nhất (vd: tử số nối gạch phân số & mẫu số).", BLUE, SOFT_BLUE),
     ]
-    for ci, (ln_txt, ln_col, ln_bold) in enumerate(code_lines):
-        p = tf10.paragraphs[0] if ci == 0 else tf10.add_paragraph()
-        p.line_spacing = 1.32
-        r = p.add_run()
-        r.text = ln_txt
-        r.font.name = MONO_FONT
-        r.font.size = Pt(13.2)
-        r.font.bold = ln_bold
-        r.font.color.rgb = ln_col
-    add_fade_entrance_animations(s10, [group_ids(r10, t10, b10), group_ids(c10_box, c10_txt)], autoplay_video_spids=[v10.shape_id])
+    y10 = 1.24
+    s10_groups = []
+    for title10, body10, col10, bg10 in c10_cards:
+        rc = _rect(s10, 7.78, y10, 5.05, 1.62, bg10, col10, rounded=True, adj=0.07, line_pt=1.6)
+        rt = _text(s10, 8.08, y10 + 0.18, 4.46, 0.36, title10, size=15.5, bold=True, color=col10)
+        rb = _text(s10, 8.08, y10 + 0.60, 4.46, 0.86, body10, size=14.0, color=SLATE, line_spacing=1.28)
+        s10_groups.append(group_ids(rc, rt, rb))
+        y10 += 1.92
+    add_fade_entrance_animations(s10, s10_groups, autoplay_video_spids=[v10.shape_id])
 
     # =========================================================================
-    # SLIDE 11: PE Order Before vs After (Annotated artwork)
+    # SLIDE 11: Phát hiện cốt lõi — Tọa độ 2D trước hay sau GAT?
     # =========================================================================
     s11 = _content_slide(
-        prs, "PHẦN 02 • PHÁT HIỆN CỐT LÕI", "Đặt 2D PE trước GAT (M2) hay sau GAT (M3)?",
-        "Đối chứng 1 biến sạch nhất (cùng 2L/8H) giải thích vì sao M3 phục hồi +1,33 điểm phần trăm",
+        prs, "PHẦN 02 • PHÁT HIỆN CHÍNH", "Tọa độ 2D nên đặt trước GAT (M2) hay sau GAT (M3)?",
+        "Thử nghiệm thay đổi duy nhất 1 yếu tố (cùng 2 lớp, 8 heads) làm rõ chênh lệch +1,33 điểm %",
         11,
         _notes(
-            "[04:35–05:15 | 40s]",
-            "Click 1 hiện bài học kiến trúc màu xanh lá bên dưới.",
-            "Đây là phát hiện em tâm đắc nhất. Khi đặt 2D PE trước GAT (M2), tín hiệu tọa độ bị hòa trộn qua các tầng tổng hợp lân cận làm nhòe ranh giới không gian. "
-            "Khi chuyển 2D PE ra sau GAT (M3), đồ thị chỉ trao đổi đặc trưng thị giác thuần túy rồi mới gắn lưới tọa độ sắc nét trước Decoder. "
-            "(Click 1) Kết quả: M3 phục hồi +1,33 đpt Macro ExpRate so với M2.",
-            "Bước tiếp theo: thử bổ sung thiên kiến vị trí tương đối 9 hướng (M4/M5)."
+            "[04:00–04:50 | 50s]",
+            "Click 1 hiện kết luận thiết kế màu xanh lá bên dưới.",
+            "Đây là phát hiện đắt giá nhất của đề án. Ở mô hình M2, cộng tọa độ 2D ngay trước GAT khiến phép truyền tin làm trộn lẫn thông tin vị trí (ExpRate tụt còn 47,84%). "
+            "Khi chuyển tọa độ 2D ra ngay sau GAT ở M3, mạng đồ thị tập trung hiểu nét hình ảnh thuần túy trước rồi mới gắn tọa độ sắc nét trước khi giải mã — phục hồi +1,33 điểm % lên 49,17%.",
+            "Tiếp theo em lướt nhanh thử nghiệm mở rộng M4 & M5."
         ),
     )
     v11 = _add_video_fit(s11, _vid("vid_11_pe_before_after.mp4"), _pic("ann_06_pe_before_after.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b11 = _rect(s11, 0.50, 5.96, 12.33, 0.90, SOFT_GREEN, GREEN, rounded=True, adj=0.10, line_pt=1.8)
     t11 = _text(
         s11, 0.78, 6.02, 11.77, 0.78,
-        "Bài học vàng:  GAT tổng hợp thị giác thuần túy trước → Cộng 2D PE ngay trước Decoder giữ tọa độ sắc nét (+1,33 đpt).",
-        size=14.2, bold=True, color=GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        "Kết luận thiết kế:  Để GAT tổng hợp đặc trưng hình ảnh thuần túy trước, sau đó mới cộng tọa độ 2D ngay trước bước giải mã (+1,33 điểm %).",
+        size=14.0, bold=True, color=GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s11, [group_ids(b11, t11)], autoplay_video_spids=[v11.shape_id])
 
     # =========================================================================
-    # SLIDE 12: Relative Bias & Over-smoothing Hypothesis (Annotated artwork)
+    # SLIDE 12: Thử nghiệm mở rộng — Trọng số định hướng 9 chiều (M4 & M5)
     # =========================================================================
     s12 = _content_slide(
-        prs, "PHẦN 02 • COORD-AWARE GAT", "Relative Bias 9 hướng (M4/M5) & Giả thuyết Over-smoothing",
-        "Bổ sung thiên kiến hướng tương đối cục bộ (Δr, Δc) ∈ {−1, 0, +1}² trước LeakyReLU(0,2)",
+        prs, "PHẦN 02 • MỞ RỘNG", "Thử nghiệm mở rộng: Thêm trọng số định hướng 9 chiều (M4 & M5)",
+        "Gắn thêm 9 trọng số nhỏ để mô hình phân biệt rõ ô bên trên, bên dưới, trái, phải hay đường chéo",
         12,
         _notes(
-            "[05:15–05:50 | 35s]",
-            "Click 1 hiện dải lưu ý thiết kế khoa học màu hổ phách.",
-            "M4 và M5 thêm bảng tham số bias cho 9 hướng lân cận để phân biệt rõ trên/dưới/trái/phải ngay khi tính trọng số chú ý. "
-            "Tuy nhiên khi mở rộng lên 2 lớp 8 head ở M5, độ chính xác sụt mạnh — em đề xuất giả thuyết over-smoothing cần kiểm chứng. "
-            "(Click 1) Em nhấn mạnh minh bạch: M3→M4 đổi đồng thời 4 yếu tố nên chưa quy riêng hiệu quả cho bias.",
-            "Khối cuối cùng của kiến trúc là Transformer Decoder được giữ cố định."
+            "[04:50–05:15 | 25s]",
+            "Click 1 hiện nhận xét thận trọng (bịt kín câu hỏi M3 vs M5!).",
+            "Em thử gắn thêm 9 trọng số định hướng nhỏ quanh mỗi ô. Bản nhẹ 1 lớp M4 đạt MED thấp nhất (2,06), nhưng khi tăng lên 2 lớp ở M5 hiệu năng tụt còn 43,35%. "
+            "Lưu ý nếu Hội đồng hỏi sao M3 cũng 2 lớp mà không tụt: M5 thay đổi đồng thời trọng số hướng + tăng dropout 0,1→0,2 nên nhiều khả năng là tương tác khó hội tụ trong 100 epoch không giảm tốc độ học.",
+            "Chuyển nhanh qua bộ giải mã dùng chung ở Slide 13."
         ),
     )
     v12 = _add_video_fit(s12, _vid("vid_12_bias_oversmooth.mp4"), _pic("ann_07_bias_oversmooth.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b12 = _rect(s12, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t12 = _text(
         s12, 0.78, 6.02, 11.77, 0.78,
-        "Thận trọng khoa học:  M3→M4 đổi 4 biến (bias, 2L→1L, 8H→4H, drop 0,1→0,2); Over-smoothing là giả thuyết cần kiểm chứng.",
-        size=13.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        "Nhận xét thận trọng:  M4 (1 lớp) giảm lỗi cần sửa (MED 2,06); M5 (2 lớp + hướng + dropout cao) khó hội tụ trong 100 epoch — cần tách thử nghiệm từng yếu tố.",
+        size=13.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s12, [group_ids(b12, t12)], autoplay_video_spids=[v12.shape_id])
 
     # =========================================================================
-    # SLIDE 13: Transformer Decoder + ARM + Bidirectional (Matplotlib diagram)
+    # SLIDE 13: Bộ giải mã dùng chung (đơn giản, dễ lướt 25s)
     # =========================================================================
     s13 = _content_slide(
-        prs, "PHẦN 02 • DECODER & LOSS", "Transformer Decoder, Coverage ARM & Huấn luyện hai chiều",
-        "Giữ cố định Decoder từ CoMER & TAMER để so sánh hoàn toàn công bằng giữa M1 và M2–M5",
+        prs, "PHẦN 02 • GIẢI MÃ", "Bộ giải mã Transformer: Giữ cố định để so sánh công bằng",
+        "Kế thừa trọn vẹn cơ chế giải mã từ mô hình gốc cho cả 5 cấu hình từ M1 đến M5",
         13,
         _notes(
-            "[05:50–06:15 | 25s]",
-            "Click 1 hiện dải kiểm toán vocab_size = 113.",
-            "Để bảo đảm công bằng tuyệt đối, cả 5 mô hình đều dùng chung Transformer Decoder 3 lớp 8 head, module ARM 5×5 và học hai chiều L2R + R2L. "
-            "Mọi khác biệt đo được đều đến từ bộ mã hóa phía trước. "
-            "(Click 1) Một chi tiết kiểm toán nhỏ: crohme.yaml cấu hình vocab_size = 113, ghi đè mặc định 114 trong chữ ký hàm.",
-            "Chuyển sang Phần 3: bộ dữ liệu CROHME và giao thức thực nghiệm."
+            "[05:15–05:40 | 25s]",
+            "Click 1 hiện dải chốt 3 ý đơn giản.",
+            "Bộ giải mã giữ nguyên cho cả 5 mô hình gồm 3 ý: nhớ vùng đã đọc để tránh lặp/sót ký tự; học đọc cả 2 chiều Trái→Phải và Phải→Trái cho ổn định; "
+            "và dùng chung từ điển 113 ký hiệu toán học để mọi khác biệt đo được chỉ đến từ bộ đọc ảnh phía trước.",
+            "Chuyển sang Phần 3: dữ liệu CROHME và bảng 5 cấu hình M1–M5."
         ),
     )
     v13 = _add_video_fit(s13, _vid("vid_13_decoder_arm.mp4"), _pic("chart_decoder_arm.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b13 = _rect(s13, 0.50, 5.96, 12.33, 0.90, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
     t13 = _text(
         s13, 0.78, 6.02, 11.77, 0.78,
-        "Kiểm toán config:  vocab_size = 113 (110 ký hiệu + <pad>, <sos>, <eos>) trong crohme.yaml  •  Beam size = 10.",
+        "3 điểm chính:  Nhớ vùng đã đọc (tránh lặp/sót)  •  Học đọc 2 chiều  •  Giữ cố định cho cả M1–M5 (từ điển 113 ký hiệu).",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s13, [group_ids(b13, t13)], autoplay_video_spids=[v13.shape_id])
@@ -758,93 +726,90 @@ def build_pptx(output_path: Path) -> None:
     # SLIDE 14: Section Divider 03
     # =========================================================================
     _section_divider(
-        prs, "03", "Dữ liệu CROHME &\nGiao thức thực nghiệm",
-        "12.168 mẫu viết tay thật, 5 cấu hình M1–M5\nvà hồ sơ kiểm toán Provenance toàn diện",
-        "• 12.168 mẫu CROHME\n• 4 ảnh thật 2019\n• Bảng M1–M5 & Commit\n• 2×Tesla T4, 100 ep\n• Selection bias 2014",
+        prs, "03", "Dữ liệu CROHME &\nCách thức thử nghiệm",
+        "12.168 mẫu viết tay thật, bảng so sánh 5 mô hình M1–M5\nvà thiết lập huấn luyện đồng nhất",
+        "• 12.168 mẫu CROHME\n• Ví dụ ảnh viết tay thật\n• Bảng 5 mô hình M1–M5\n• Thiết lập đồng nhất",
         14,
         _notes(
-            "[06:15–06:20 | 5s]",
-            "Hiệu ứng trượt ngang; Click 1 hiện danh mục bên phải.",
-            "Phần 3 giúp Hội đồng kiểm tra tính chặt chẽ và khả năng tái lập của toàn bộ thực nghiệm.",
-            "Xem phân bố dữ liệu CROHME ở Slide 15."
+            "[05:40–05:45 | 5s]",
+            "Lướt nhanh 5 giây chuyển phần.",
+            "Phần 3 giới thiệu dữ liệu và thiết lập thực nghiệm công bằng cho cả 5 cấu hình.",
+            "Xem phân bố dữ liệu ở Slide 15."
         ),
     )
 
     # =========================================================================
-    # SLIDE 15: CROHME Splits + Real Handwritten Samples
+    # SLIDE 15: Bộ dữ liệu CROHME (bỏ SHA-256 khỏi mặt slide)
     # =========================================================================
     s15 = _content_slide(
         prs, "PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật",
-        "Ảnh raster 1 kênh nền đen nét trắng (hiển thị đảo màu rõ nét trên slide)",
+        "Sử dụng bộ dữ liệu chuẩn quốc tế với ảnh nét viết tay thực tế ở nhiều mức độ phức tạp",
         15,
         _notes(
-            "[06:20–06:50 | 30s]",
-            "Click 1 hiện dải minh bạch SHA-256 và lưu ý tập 2014.",
-            "Em huấn luyện trên 8.836 mẫu Train và đánh giá trên 3.332 mẫu Test qua 3 kỳ thi 2014, 2016 và 2019. "
-            "Bên phải là 4 ảnh thật trích từ tập CROHME 2019 với đủ độ phức tạp phân số, mũ, căn. "
-            "(Click 1) Em công bố minh bạch mã băm SHA-256 và điểm cần cải thiện: datamodule gán 2014 cho cả val và test, riêng 2016 và 2019 độc lập.",
-            "Chi tiết 5 cấu hình M1–M5 và môi trường huấn luyện ở Slide 16."
+            "[05:45–06:15 | 30s]",
+            "Click 1 hiện dải phân chia tập dữ liệu.",
+            "Em huấn luyện trên 8.836 mẫu và kiểm tra trên 3 kỳ thi CROHME với tổng cộng 3.332 mẫu thử. "
+            "Em nêu rõ tập 2014 được dùng để chọn mô hình tốt nhất; còn hai tập 2016 (1.147 mẫu) và 2019 (1.199 mẫu) hoàn toàn độc lập.",
+            "Sang bảng tổng hợp 5 cấu hình M1–M5."
         ),
     )
     _add_pic_fit(s15, _pic("chart_01_crohme_splits.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b15 = _rect(s15, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t15 = _text(
         s15, 0.78, 6.02, 11.77, 0.78,
-        "Minh bạch dữ liệu:  CROHME.zip SHA-256 bc456695...  •  2014 dùng chung val/test; 2016 (1.147) & 2019 (1.199) hoàn toàn độc lập.",
+        "Phân chia minh bạch:  Tập 2014 dùng để chọn mô hình; hai tập 2016 (1.147 mẫu) và 2019 (1.199 mẫu) dùng để kiểm thử hoàn toàn độc lập.",
         size=13.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s15, [group_ids(b15, t15)])
 
     # =========================================================================
-    # SLIDE 16: 5 Configs M1-M5 & Provenance KPI Strip
+    # SLIDE 16: Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5) — Sạch đẹp!
     # =========================================================================
     s16 = _content_slide(
-        prs, "PHẦN 03 • PROVENANCE", "5 Cấu hình M1–M5 & Giao thức huấn luyện đã kiểm toán",
-        "Đóng băng Run ID, commit huấn luyện, checkpoint và toàn bộ pred_YYYY.json / errors_YYYY.json",
+        prs, "PHẦN 03 • CẤU HÌNH THỬ NGHIỆM", "Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5)",
+        "Cố định cùng ngân sách huấn luyện 100 epochs để so sánh công bằng trên cùng điểm dừng",
         16,
         _notes(
-            "[06:50–07:35 | 45s]",
-            "2 click: Click 1 hiện 4 thẻ KPI cấu hình; Click 2 hiện dải kiểm toán callback.",
-            "Em khóa chặt dấu vết cho cả 5 lần chạy trên Kaggle 2×Tesla T4 FP16, 100 epoch, seed=7. "
-            "Bảng dưới liệt kê rõ M1 đến M5 kèm commit và run name (M3 chính là defiant-mole-974). "
-            "(Click 1) Lưu ý nhỏ từ kiểm toán: milestones [300,350] không kích hoạt trong 100 epoch nên LR Adadelta giữ ở 1,0. "
-            "(Click 2) Tham số early_stopping=false chỉ dành cho beam search; checkpoint tốt nhất được chọn theo val_ExpRate.",
-            "Bây giờ là phần hấp dẫn nhất: kết quả thực nghiệm, ảnh thật và Demo!"
+            "[06:15–06:55 | 40s]",
+            "2 click: 4 thẻ điều kiện chạy → dòng lưu trữ đối chiếu.",
+            "Chủ động đón đầu điểm yếu: do giới hạn thời gian và tài nguyên GPU Kaggle 2×T4, em cố định đồng nhất 100 epoch (1 lượt chạy, seed=7, tốc độ học cố định 1,0) cho cả 5 mô hình M1–M5 để so sánh công bằng trên cùng điểm dừng, thay vì so chép số liệu từ bài báo khác. "
+            "Nếu Hội đồng hỏi chi tiết commit, mã hash hay tên run gốc, em có sẵn ở sổ tay đối chiếu.",
+            "Chuyển sang Phần 4 — kết quả, phân tích lỗi và Demo."
         ),
     )
     kpis = [
-        ("2 × T4 GPU", "Kaggle FP16\n(local: 1 GPU)", NAVY),
-        ("100 Epochs", "Seed = 7 (1 run)\nCheck mỗi 2 ep", BLUE),
-        ("Adadelta 1,0", "Milestones [300,350]\n→ LR giữ 1,0", TEAL),
-        ("Max 320.000", "Dynamic batch ≤8\nBeam = 10", AMBER),
+        ("2 × T4 GPU", "Phần cứng huấn luyện\n(Kaggle)", NAVY),
+        ("100 Epochs", "Ngân sách đồng nhất\n(1 lượt, seed = 7)", BLUE),
+        ("Adadelta 1,0", "Tối ưu hóa cố định\ntốc độ học 1,0", TEAL),
+        ("Chọn tốt nhất", "Theo độ chính xác\ntrên tập đánh giá", AMBER),
     ]
     kx = 0.50
     kpi_ids = []
     for kv, kd, kc in kpis:
         kr = _rect(s16, kx, 1.12, 2.86, 1.16, kc, kc, rounded=True, adj=0.09)
-        kt = _text(s16, kx + 0.10, 1.22, 2.66, 0.44, kv, size=19, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        kt = _text(s16, kx + 0.10, 1.22, 2.66, 0.44, kv, size=18.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         ks = _text(s16, kx + 0.10, 1.66, 2.66, 0.52, kd, size=11.5, color=RGBColor(241, 245, 249), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         kpi_ids.extend(group_ids(kr, kt, ks))
         kx += 3.15
 
-    t16 = s16.shapes.add_table(6, 6, Inches(0.50), Inches(2.54), Inches(12.33), Inches(3.22)).table
+    t16 = s16.shapes.add_table(6, 5, Inches(0.50), Inches(2.54), Inches(12.33), Inches(3.22)).table
     rows16 = [
-        ["Mã", "Vai trò", "Lớp/Head", "Vị trí PE", "Bias / Drop", "Run Name / Commit"],
-        ["M1", "Baseline (Mốc gốc)", "Không GAT", "Sau CNN", "—", "W&B 8ivyzmlm / 26318be"],
-        ["M2", "Naive PE Before", "2L / 8H", "TRƯỚC GAT", "Không / 0,1", "colorful-moose-173 / c367169"],
-        ["M3", "Corrected (Chính)", "2L / 8H", "SAU GAT", "Không / 0,1", "defiant-mole-974 / fd40fe7"],
-        ["M4", "Coord-Aware 1L/4H", "1L / 4H", "SAU GAT", "9 hướng / 0,2", "skittish-worm-90 / 8f2af9e"],
-        ["M5", "Coord-Aware (Negative)", "2L / 8H", "SAU GAT", "9 hướng / 0,2", "welcoming-dog-350 / 29aa18b"],
+        ["Mã", "Vai trò cấu hình", "Độ sâu GAT", "Vị trí tọa độ 2D", "Trọng số hướng & Dropout"],
+        ["M1", "Mô hình gốc (không GAT)", "Không dùng", "Sau DenseNet", "—"],
+        ["M2", "GAT cơ bản (tọa độ đặt trước)", "2 lớp / 8 heads", "TRƯỚC GAT", "Không / 0,1"],
+        ["M3", "GAT chính (tọa độ đặt sau)", "2 lớp / 8 heads", "SAU GAT", "Không / 0,1"],
+        ["M4", "GAT định hướng nhẹ (1 lớp)", "1 lớp / 4 heads", "SAU GAT", "9 hướng / 0,2"],
+        ["M5", "GAT định hướng sâu (2 lớp)", "2 lớp / 8 heads", "SAU GAT", "9 hướng / 0,2"],
     ]
     for r, row in enumerate(rows16):
         for c, val in enumerate(row):
             t16.cell(r, c).text = val
-    _style_table(t16, [0.76, 2.95, 1.32, 1.46, 1.64, 4.20], fs=12.0, highlight_row=3, pad_tb=0.06)
+    _style_table(t16, [0.95, 3.85, 2.30, 2.45, 2.78], fs=12.6, highlight_row=3, pad_tb=0.06)
 
     b16 = _rect(s16, 0.50, 6.02, 12.33, 0.84, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
     t16n = _text(
         s16, 0.78, 6.08, 11.77, 0.72,
-        "Kiểm toán mã nguồn:  early_stopping: false chỉ điều khiển beam search  •  Lưu best_model.ckpt theo val_ExpRate cao nhất.",
+        "Toàn bộ mã nguồn, trọng số và tệp dự đoán của cả 5 mô hình đều được lưu trữ đầy đủ để đối chiếu khi Hội đồng yêu cầu.",
         size=13.8, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s16, [kpi_ids, group_ids(b16, t16n)])
@@ -854,156 +819,154 @@ def build_pptx(output_path: Path) -> None:
     # =========================================================================
     _section_divider(
         prs, "04", "Kết quả thực nghiệm,\nPhân tích lỗi &\nDemo ứng dụng",
-        "Bằng chứng định lượng trên 3.332 mẫu, ảnh thật CROHME 2019 và Expression Page Explorer",
-        "• ExpRate 3 năm\n• MED & Dung sai ≤2\n• Waterfall M1→M5\n• 4 mẫu M3 thắng thật\n• 625 lỗi & Demo App",
+        "Đánh giá trên 3.332 mẫu thật CROHME và chạy thử ứng dụng\nsố hóa công thức từ trang giấy",
+        "• Tỷ lệ đúng (ExpRate)\n• Số bước sửa (MED)\n• Thay đổi từng bước M1→M5\n• 4 mẫu M3 đúng thật\n• 625 lỗi & Demo ứng dụng",
         17,
         _notes(
-            "[07:35–07:40 | 5s]",
-            "Hiệu ứng trượt ngang; Click 1 hiện danh mục bên phải.",
-            "Chuyển sang Phần 4 — nơi thể hiện toàn bộ kết quả thực nghiệm và ứng dụng chạy thật.",
-            "Xem bảng so sánh ExpRate qua 3 kỳ CROHME."
+            "[06:55–07:00 | 5s]",
+            "Lướt nhanh 5 giây chuyển phần.",
+            "Chuyển sang Phần 4 — kết quả định lượng, phân tích lỗi và ứng dụng thực tế.",
+            "Xem biểu đồ tỷ lệ đúng hoàn toàn (ExpRate) ở Slide 18."
         ),
     )
 
     # =========================================================================
-    # SLIDE 18: ExpRate Across 3 Years (300-DPI Grouped Bar Chart)
+    # SLIDE 18: Tỷ lệ đúng hoàn toàn (ExpRate) qua 3 tập CROHME
     # =========================================================================
     s18 = _content_slide(
-        prs, "PHẦN 04 • EXPRATE", "ExpRate 3 năm CROHME: M1 dẫn đầu Macro, M3 nhất nhóm GAT",
-        "Tất cả con số được tính lại trực tiếp từ pred_YYYY.json (3.332 mẫu test mỗi mô hình)",
+        prs, "PHẦN 04 • KẾT QUẢ", "Tỷ lệ đúng hoàn toàn (ExpRate) qua 3 tập CROHME",
+        "Đánh giá đồng bộ trên 3.332 mẫu kiểm thử với cùng ngân sách huấn luyện 100 epochs",
         18,
         _notes(
-            "[07:40–08:25 | 45s]",
-            "3 click hiện lần lượt 3 thẻ nhận định M1, M3, M5.",
-            "Trên biểu đồ cột, mỗi mô hình đo trên đúng 3.332 mẫu test. "
-            "(Click 1) M1 Baseline đạt Macro cao nhất 50,10% (2014: 51,12% | 2019: 48,54%). "
-            "(Click 2) M3 mô hình chính dẫn đầu nhóm GAT với 49,17% và nhỉnh hơn M1 trên tập độc lập 2016 (50,74% so với 50,65%, 1 seed). "
-            "(Click 3) M5 là kết quả âm rõ ràng khi tụt còn 43,35% (2019: 37,70%).",
-            "Tuy nhiên ExpRate chưa kể hết câu chuyện — hãy xem MED và ngưỡng dung sai ≤2."
+            "[07:00–07:45 | 45s]",
+            "3 click hiện lần lượt 3 thẻ M1, M3, M5.",
+            "Nói thẳng thắn, tự tin ngay từ đầu: trong giới hạn 100 epoch, mô hình gốc M1 vẫn dẫn đầu trung bình 3 năm (50,10%). "
+            "M3 đứng đầu nhóm có GAT với 49,17% và nhỉnh nhẹ hơn M1 trên tập độc lập 2016 (50,74% so với 50,65% — chênh 1 mẫu trên 1 seed nên em không tuyên bố vượt trội thống kê). "
+            "M5 tụt mạnh ở cả 3 tập (43,35%), đặc biệt năm 2019 còn 37,70%.",
+            "Xem thêm thước đo thực tế hơn cho người dùng: số bước cần sửa tay MED."
         ),
     )
     _add_pic_fit(s18, _pic("chart_02_exprate_all_years.png"), 0.50, 1.08, 12.33, 4.44, pad_border=True)
     takeaways18 = [
-        ("M1 Baseline: 50,10%", "Cao nhất trung bình macro\n2014: 51,12% | 2019: 48,54%", NAVY),
-        ("M3 Chính: 49,17%", "Nhất nhóm GAT; 2016: 50,74%\n(+0,09 đpt so với M1, 1 seed)", BLUE),
-        ("M5 Negative: 43,35%", "Tụt sâu cả 3 tập dữ liệu\n2019 giảm mạnh còn 37,70%", RED),
+        ("M1 (Gốc): 50,10%", "Dẫn đầu trung bình 3 năm\ntrong giới hạn 100 epoch", NAVY),
+        ("M3 (GAT chính): 49,17%", "Tốt nhất nhóm có GAT; nhỉnh nhẹ\ntrên tập độc lập 2016 (50,74%)", BLUE),
+        ("M5 (2 lớp hướng): 43,35%", "Suy giảm rõ rệt cả 3 tập\n(đặc biệt tập 2019 còn 37,70%)", RED),
     ]
     tx = 0.50
     s18_groups = []
     for tt, td, tc in takeaways18:
         sh_r = _rect(s18, tx, 5.76, 3.91, 1.12, WHITE, tc, rounded=True, adj=0.09, line_pt=1.5)
-        sh_t = _text(s18, tx + 0.18, 5.86, 3.55, 0.34, tt, size=14.5, bold=True, color=tc)
-        sh_d = _text(s18, tx + 0.18, 6.22, 3.55, 0.58, td, size=13, color=SLATE, line_spacing=1.18)
+        sh_t = _text(s18, tx + 0.16, 5.86, 3.59, 0.34, tt, size=14.2, bold=True, color=tc)
+        sh_d = _text(s18, tx + 0.16, 6.22, 3.59, 0.58, td, size=12.8, color=SLATE, line_spacing=1.18)
         s18_groups.append(group_ids(sh_r, sh_t, sh_d))
         tx += 4.21
     add_fade_entrance_animations(s18, s18_groups)
 
     # =========================================================================
-    # SLIDE 19: MED & Tolerance Staircase (Dual 300-DPI chart)
+    # SLIDE 19: Số bước cần sửa tay (MED) & Tỷ lệ gần đúng
     # =========================================================================
     s19 = _content_slide(
-        prs, "PHẦN 04 • MED & DUNG SAI", "M4 dẫn đầu MED Macro (2,06); M3 tốt nhất 2019 (MED 2,02)",
-        "Khi công thức chưa khớp 100%, MED và ngưỡng ≤1, ≤2 phản ánh sát công sức hậu kiểm của người dùng",
+        prs, "PHẦN 04 • SỐ BƯỚC SỬA", "Số bước cần sửa tay (MED) & Tỷ lệ gần đúng (≤1, ≤2 lỗi)",
+        "Khi công thức chưa khớp 100%, khoảng cách chỉnh sửa phản ánh sát công sức hậu kiểm thực tế",
         19,
         _notes(
-            "[08:25–09:00 | 35s]",
-            "Click 1 hiện dải đối chiếu Macro vs Pooled MED.",
-            "Nhìn sang thước đo khoảng cách chỉnh sửa MED, câu chuyện rất đáng tự hào: "
-            "M4 đạt MED Macro thấp nhất 2,06 (vượt cả M1 = 2,10); còn trên tập khó nhất CROHME 2019, M3 dẫn đầu cả MED (2,02) lẫn ExpRate ≤2 (77,98%). "
-            "(Click 1) Kiểm toán giữa trung bình Macro và Pooled trên 3.332 mẫu cho thứ hạng giống hệt nhau.",
-            "Cùng xem biểu đồ Waterfall để nhìn rõ từng bước chuyển M1 → M5."
+            "[07:45–08:25 | 40s]",
+            "Click 1 hiện dải nhận xét theo góc nhìn người dùng.",
+            "Nhìn sang số bước sửa tay: M4 đạt trung bình thấp nhất cả 3 năm (2,06 bước), thấp hơn cả M1 (2,10). "
+            "Nếu Hội đồng hỏi 'M1 cao hơn ở ≤1, ≤2 lỗi sao MED lại cao hơn M4?': vì ở nhóm lỗi nặng (≥3 lỗi), M4 ít bị sai kéo dài dây chuyền hơn (trung bình lỗi nặng năm 2019 là 7,33 so với 7,73 của M1!). "
+            "Còn riêng tập mới nhất 2019, M3 có MED tốt nhất là 2,02.",
+            "Xem biểu đồ thay đổi từng bước M1 → M5 ở Slide 20."
         ),
     )
     _add_pic_fit(s19, _pic("chart_03_med_and_thresholds.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b19 = _rect(s19, 0.50, 5.96, 12.33, 0.90, SOFT_GREEN, GREEN, rounded=True, adj=0.10, line_pt=1.5)
     t19 = _text(
         s19, 0.78, 6.02, 11.77, 0.78,
-        "Kiểm toán Macro / Pooled MED (3.332 mẫu):  M4 (2,06/2,06) < M1 (2,10/2,10) < M3 (2,14/2,13) < M2 (2,21/2,21) < M5 (2,65/2,66).",
+        "Góc nhìn người dùng:  Khi công thức chưa khớp 100%, M4 đạt trung bình lỗi thấp nhất (2,06 bước sửa) và M3 tốt nhất trên tập mới nhất 2019 (2,02 bước sửa).",
         size=13.5, bold=True, color=GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s19, [group_ids(b19, t19)])
 
     # =========================================================================
-    # SLIDE 20: Ablation Waterfall M1 -> M5
+    # SLIDE 20: Biểu đồ thay đổi từng bước M1 -> M5
     # =========================================================================
     s20 = _content_slide(
-        prs, "PHẦN 04 • WATERFALL", "Biểu đồ Waterfall: Diễn biến ExpRate từ M1 đến M5",
-        "Chỉ cặp M2 → M3 là đối chứng 1 biến sạch nhất; các bước còn lại đánh giá ở cấp cấu hình",
+        prs, "PHẦN 04 • SO SÁNH BƯỚC", "Mức tăng giảm độ chính xác khi chuyển đổi giữa các cấu hình",
+        "Chỉ bước M2 → M3 thay đổi duy nhất 1 yếu tố; các bước còn lại thay đổi đồng thời nhiều yếu tố",
         20,
         _notes(
-            "[09:00–09:30 | 30s]",
-            "Click 1 hiện dải kết luận khoa học màu hổ phách.",
-            "Biểu đồ Waterfall tóm gọn toàn bộ hành trình: M1 50,10% → M2 tụt -2,26 đpt khi đặt PE trước GAT → M3 bật lại +1,33 đpt (đối chứng sạch nhất) → M4 giữ ổn định 48,98% nhưng giảm MED tốt nhất → M5 tụt -5,63 đpt. "
-            "(Click 1) Kết luận trung thực: không có 1 mô hình thắng mọi metric; bước chuyển vị trí PE là tín hiệu rõ nhất cần lặp đa seed.",
-            "Tiếp theo là bằng chứng sống: 4 biểu thức thật M3 đoán đúng 100%."
+            "[08:25–08:55 | 30s]",
+            "Click 1 hiện dải thông điệp chính duy nhất.",
+            "Bậc thang tổng kết rõ ràng: thêm GAT với tọa độ đặt trước làm tụt −2,26%, chuyển tọa độ ra sau GAT bật lại +1,33% — đây là bằng chứng sạch nhất. "
+            "Từ M3 sang M4 đổi tổ hợp nên chỉ đọc ở mức cấu hình; M5 suy giảm mạnh khi tăng lên 2 lớp định hướng.",
+            "Xem 4 ví dụ ảnh viết tay thật M3 xử lý đúng 100%."
         ),
     )
     _add_pic_fit(s20, _pic("chart_04_ablation_waterfall.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b20 = _rect(s20, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t20 = _text(
         s20, 0.78, 6.02, 11.77, 0.78,
-        "Kết luận then chốt:  M2 → M3 (+1,33 đpt) là tín hiệu kiến trúc sạch nhất  •  Cần lặp 3–5 seed để kiểm định ý nghĩa thống kê.",
-        size=14, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        "Thông điệp chính:  Bước chuyển M2 → M3 (+1,33%) là bằng chứng rõ ràng nhất vì chỉ đổi đúng vị trí tọa độ 2D; cần lặp 3–5 lượt để kiểm định thống kê.",
+        size=13.6, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_fade_entrance_animations(s20, [group_ids(b20, t20)])
 
     # =========================================================================
-    # SLIDE 21: Real CROHME 2019 Qualitative Success Gallery (M3 Wins!)
+    # SLIDE 21: 4 mẫu thật M3 thắng (giữ nguyên hình, cập nhật note đối ứng M1/M3!)
     # =========================================================================
     s21 = _content_slide(
-        prs, "PHẦN 04 • M3 THẮNG THẬT", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai",
-        "Trích nguyên bản từ tập CROHME 2019 & JSON dự đoán — minh họa định tính sức mạnh cấu trúc 2D",
+        prs, "PHẦN 04 • VÍ DỤ THỰC TẾ", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai",
+        "Ví dụ điển hình cho thấy khi đặt tọa độ sau GAT, M3 xử lý tốt các cấu trúc lồng nhau",
         21,
         _notes(
-            "[09:30–10:05 | 35s]",
-            "Không có click phụ — để Hội đồng quan sát trực tiếp 4 ảnh thật.",
-            "Đây là bằng chứng trực quan em rất thích: cả 4 mẫu viết tay thật có cấu trúc khó như căn thức lồng nhau, chỉ số trên/dưới, tổng Σ và phân số kép. "
-            "Cả M1 Baseline lẫn M2 đều sai từ 3 đến 5 thao tác sửa, riêng M3 đặt 2D PE sau GAT đoán đúng tuyệt đối 100%.",
-            "Để công bằng, em cũng mổ xẻ 625 mẫu sai của M3 trên tập 2019 ngay ở Slide 22."
+            "[08:55–09:25 | 30s]",
+            "Không click phụ — để Hội đồng nhìn trực tiếp 4 ảnh viết tay thật.",
+            "Đây là 4 ví dụ điển hình trên tập 2019 với căn trong phân số, chỉ số trên/dưới, tổng sigma và phân số kép — M3 khớp đúng 100% còn M1 và M2 đều sai 3–5 bước. "
+            "Số liệu đối ứng đầy đủ trên tập 2019 (1.199 mẫu) để sẵn nếu Hội đồng hỏi: hai mô hình cùng đúng 434 mẫu, chỉ M3 đúng 140 mẫu, chỉ M1 đúng 148 mẫu (tổng 574 vs 582).",
+            "Để công bằng, em phân tích ngay 625 mẫu sai của M3 ở Slide 22."
         ),
     )
     _add_pic_fit(s21, _pic("chart_05_real_m3_wins.png"), 0.50, 1.08, 12.33, 5.76, pad_border=True)
 
     # =========================================================================
-    # SLIDE 22: M3 Error Analysis + Real Error Gallery (2019)
+    # SLIDE 22: Phân tích 625 lỗi của M3 (2019)
     # =========================================================================
     s22 = _content_slide(
-        prs, "PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (edit ≤ 2)",
-        "239 lỗi edit = 1 (38,2%) + 122 lỗi edit = 2 (19,5%)  •  MED trung bình trên riêng nhóm sai chỉ là 3,88",
+        prs, "PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (chỉ sửa 1–2 ký tự)",
+        "239 mẫu sai 1 ký tự (38,2%) + 122 mẫu sai 2 ký tự (19,5%)  •  Trung bình nhóm sai chỉ 3,88 bước",
         22,
         _notes(
-            "[10:05–10:45 | 40s]",
-            "Không có click phụ — chỉ vào biểu đồ phân bố phía trên rồi 4 ảnh thật phía dưới.",
-            "Phân tích 625 mẫu sai của M3 trên CROHME 2019 cho thấy hơn một nửa (57,8%) chỉ sai nhẹ từ 1 đến 2 token. "
-            "Nhìn xuống 4 ảnh thật: đa phần là nhầm ký tự rất giống nhau như ΔA vs A A, H vs M, hoặc chữ hoa/thường F vs f — hoàn toàn phù hợp để người dùng sửa nhanh trong ứng dụng thực tế.",
-            "Đó cũng chính là lý do em xây dựng ứng dụng Expression Page Explorer ở Slide 23!"
+            "[09:25–09:55 | 30s]",
+            "Không click phụ — chỉ vào biểu đồ trên rồi 4 ảnh lỗi thật dưới.",
+            "Khi mổ xẻ 625 lỗi của M3 trên tập 2019, hơn một nửa (57,8%) chỉ sai nhẹ 1–2 ký tự do nhầm chữ giống nhau như tam giác ΔA vs AA, H vs M, hay chữ hoa/thường F vs f. "
+            "Chính vì đa phần là lỗi nhỏ dễ sửa, em mới thiết kế ứng dụng hỗ trợ rà soát nhanh ở slide tiếp theo.",
+            "Chuyển sang Demo ứng dụng số hóa công thức từ trang giấy."
         ),
     )
     _add_pic_fit(s22, _pic("chart_06_m3_error_profile.png"), 0.50, 1.06, 12.33, 2.86, pad_border=True)
     _add_pic_fit(s22, _pic("chart_07a_real_m3_errors.png"), 0.50, 4.18, 12.33, 2.70, pad_border=True)
 
     # =========================================================================
-    # SLIDE 23: Live Demo Showcase (Real DataDemo images!)
+    # SLIDE 23: Ứng dụng thử nghiệm: Trợ lý số hóa công thức từ trang giấy
     # =========================================================================
     s23 = _content_slide(
-        prs, "PHẦN 04 • ỨNG DỤNG DEMO", "Demo thực tế: Expression Page Explorer (Human-in-the-loop)",
-        "Tách biểu thức cấp trang → Chuẩn hóa nét trắng nền đen → LitTAMER (M4/M3) → Hậu kiểm KaTeX",
+        prs, "PHẦN 04 • ỨNG DỤNG DEMO", "Ứng dụng thử nghiệm: Trợ lý số hóa công thức từ trang giấy",
+        "Chụp trang giấy → Làm sạch ảnh → Nhận dạng bằng M4/M3 → Xem trước LaTeX & sửa nhanh",
         23,
         _notes(
-            "[10:45–11:10 | 25s]",
-            "3 click hiện lần lượt 3 thẻ giải thích dưới pipeline ảnh thật.",
-            "Em đóng gói toàn bộ kết quả vào ứng dụng web FastAPI + React/KaTeX chạy checkpoint thật. "
-            "(Click 1) Lưu ý phân biệt rõ: OpenCV chỉ cắt từng biểu thức cấp trang giấy, mô hình bên trong không dùng BBox ký hiệu. "
-            "(Click 2) Mặc định dùng M4 vì MED thấp nhất (2,06), có thể đổi sang M3 qua biến M4_CKPT_PATH. "
-            "(Click 3) Định vị sản phẩm làm trợ lý nhập liệu LaTeX có hậu kiểm nhanh.",
-            "Em xin tổng kết đóng góp, hạn chế và lộ trình phát triển ở Slide 24."
+            "[09:55–11:00 | 65s (kể cả Demo nhanh nếu trình diễn trực tiếp)]",
+            "3 click hiện 3 thẻ giải thích — chuẩn bị sẵn 1 ảnh phân số/căn thức trong DataDemo/ phòng Hội đồng muốn test khó hơn!",
+            "Đây là ứng dụng thực tế em xây dựng. Lưu ý giải thích rõ 2 điểm để không bị hỏi vặn: "
+            "(1) Bước tự khoanh vùng chỉ tách từng công thức trên trang giấy, bên trong mô hình hoàn toàn không khoanh từng ký tự; "
+            "(2) Ứng dụng mặc định dùng M4 vì nhẹ hơn (1 lớp/4 heads), chạy CPU nhanh và có MED thấp nhất (2,06), đồng thời vẫn có thể chuyển sang M3 linh hoạt.",
+            "Bấm dừng Demo đúng giờ để chuyển sang Slide 24 tổng kết!"
         ),
     )
     v23 = _add_video_fit(s23, _vid("vid_23_demo_pipeline.mp4"), _pic("chart_07b_demo_pipeline_real.png"), 0.50, 1.08, 12.33, 4.18, pad_border=True)
     demo_cards = [
-        ("Cấp trang ≠ Cấp ký hiệu", "OpenCV chỉ cắt công thức\ntừ trang; HMER không BBox.", BLUE),
-        ("Mặc định dùng M4", "MED thấp nhất (2,06); đổi M3\nqua biến M4_CKPT_PATH.", TEAL),
-        ("Giá trị thực tiễn", "Trợ lý gõ LaTeX hậu kiểm\n(ExpRate ~50%, sửa tay nhanh).", AMBER),
+        ("Tách trang ≠ Tách ký tự", "Chỉ tự khoanh vùng công thức\ntrên trang giấy, không cắt chữ.", BLUE),
+        ("Vì sao mặc định M4?", "Nhẹ hơn (1 lớp), chạy nhanh\nvà ít lỗi cần sửa nhất (2,06).", TEAL),
+        ("Hỗ trợ sửa nhanh", "Trợ lý nhập liệu LaTeX kèm\nkhung xem trước trực quan.", AMBER),
     ]
     dx = 0.50
     s23_groups = []
@@ -1016,50 +979,49 @@ def build_pptx(output_path: Path) -> None:
     add_fade_entrance_animations(s23, s23_groups, autoplay_video_spids=[v23.shape_id])
 
     # =========================================================================
-    # SLIDE 24: Contributions, Limitations & Sparse Future Roadmap
+    # SLIDE 24: Tổng kết đóng góp, Hạn chế & Hướng phát triển
     # =========================================================================
     s24 = _content_slide(
-        prs, "PHẦN 05 • TỔNG KẾT", "Đóng góp, Hạn chế minh bạch & Lộ trình Sparse GAT",
-        "Khóa vững độ tin cậy khoa học trước khi mở rộng lên đồ thị thưa O(N) và kết nối tầm xa",
+        prs, "PHẦN 05 • TỔNG KẾT", "Tổng kết đóng góp, Hạn chế & Hướng phát triển",
+        "Hoàn thiện độ tin cậy thực nghiệm trước khi mở rộng sang đồ thị thưa tiết kiệm bộ nhớ",
         24,
         _notes(
-            "[11:10–11:45 | 35s]",
-            "3 click: Đóng góp tự hào → Hạn chế minh bạch → Lộ trình 4 bước Sparse GAT.",
-            "Nhìn lại toàn bộ hành trình, em tự tin tổng kết 3 điểm. "
-            "(Click 1) 4 đóng góp thực chất: pipeline Feature-Grid GAT + App Demo, bằng chứng PE sau GAT (+1,33 đpt), đánh giá đa metric kèm ảnh thật, và hồ sơ Provenance minh bạch. "
-            "(Click 2) 4 hạn chế công bố thẳng thắn: mới chạy 1 seed, nhiễu biến M4/M5, selection bias tập 2014 và chi phí O(N²). "
-            "(Click 3) Lộ trình 4 bước ưu tiên tách val độc lập + đa seed trước khi tiến lên Sparse GAT O(N).",
-            "Chuyển sang slide cảm ơn và sẵn sàng mở Demo trực tiếp cho Hội đồng."
+            "[11:00–11:45 | 45s]",
+            "3 click: 4 Đóng góp → 4 Hạn chế → Hướng phát triển.",
+            "Em xin tổng kết thẳng thắn và gọn gàng: đề án mang lại 4 đóng góp thực chất về quy trình CNN–GAT, nguyên tắc đặt tọa độ 2D sau GAT (+1,33%), đánh giá cả độ đúng lẫn công sức sửa tay và công bố minh bạch cả kết quả chưa đạt kỳ vọng. "
+            "Bốn hạn chế hiện tại gồm giới hạn 1 lượt chạy 100 epoch, một số cấu hình đổi nhiều yếu tố, dùng chung tập 2014 và chi phí bộ nhớ. "
+            "Hướng tiếp theo là chạy lặp nhiều lượt, tách thử nghiệm độc lập và chuyển sang đồ thị thưa nối các cặp ngoặc ở xa.",
+            "Chuyển sang lời cảm ơn Hội đồng."
         ),
     )
     v24 = _add_video_fit(s24, _vid("vid_24_sparse_future.mp4"), _pic("ann_08_sparse_future.png"), 0.50, 1.12, 6.02, 3.16, pad_border=True)
 
     r_road = _rect(s24, 0.50, 4.56, 6.02, 2.30, WHITE, AMBER, rounded=True, adj=0.06, line_pt=1.5)
-    t_road = _text(s24, 0.76, 4.70, 5.50, 0.36, "Lộ trình 4 bước ưu tiên", size=15, bold=True, color=AMBER)
+    t_road = _text(s24, 0.76, 4.70, 5.50, 0.36, "Hướng phát triển ưu tiên", size=15, bold=True, color=AMBER)
     b_road = _bullets(s24, 0.76, 5.10, 5.50, 1.62, [
-        ("1. Giao thức:", "Tách val khỏi train, chạy 3–5 seed."),
-        ("2. Ablation sạch:", "Chỉ bật/tắt bias trên cùng lớp/head."),
-        ("3. Sparse GAT:", "Top-K & cạnh nối ngoặc tầm xa."),
-        ("4. Hậu xử lý:", "Loss cấu trúc & chuẩn hóa LaTeX."),
-    ], size=13.2, space_after=6, lead_color=AMBER)
+        ("1. Đáng tin cậy hơn:", "Tách tập chọn mô hình, chạy lặp 3–5 lượt."),
+        ("2. Tách lẻ yếu tố:", "Thử nghiệm riêng từng thay đổi nhỏ."),
+        ("3. Đồ thị thưa:", "Giảm bộ nhớ, nối cặp ngoặc ở xa."),
+        ("4. Huấn luyện dài:", "Tăng epoch kèm giảm tốc độ học."),
+    ], size=13.0, space_after=6, lead_color=AMBER)
 
     r_con = _rect(s24, 6.86, 1.12, 5.97, 2.74, SOFT_GREEN, GREEN, rounded=True, adj=0.06, line_pt=1.6)
-    t_con = _text(s24, 7.12, 1.26, 5.45, 0.38, "✓  4 Đóng góp nổi bật", size=15.5, bold=True, color=GREEN)
+    t_con = _text(s24, 7.12, 1.26, 5.45, 0.38, "✓  4 Đóng góp chính", size=15.5, bold=True, color=GREEN)
     b_con = _bullets(s24, 7.12, 1.72, 5.45, 1.98, [
-        ("Hệ thống:", "Feature-Grid GAT + App Demo thật."),
-        ("Kiến trúc:", "PE sau GAT phục hồi +1,33 đpt."),
-        ("Đánh giá:", "Đa metric & 57,8% lỗi nhẹ (2019)."),
-        ("Minh bạch:", "Provenance đầy đủ & negative results."),
-    ], size=13.8, space_after=8, lead_color=GREEN)
+        ("Hệ thống:", "Quy trình CNN–GAT + ứng dụng thực tế."),
+        ("Thiết kế:", "Đặt tọa độ 2D sau GAT (+1,33%)."),
+        ("Đánh giá:", "Đo cả độ đúng lẫn công sức sửa tay."),
+        ("Minh bạch:", "Báo cáo cả cấu hình chưa đạt kỳ vọng."),
+    ], size=13.4, space_after=8, lead_color=GREEN)
 
     r_lim = _rect(s24, 6.86, 4.14, 5.97, 2.72, SOFT_RED, RED, rounded=True, adj=0.06, line_pt=1.5)
-    t_lim = _text(s24, 7.12, 4.28, 5.45, 0.38, "⚠  4 Hạn chế công bố minh bạch", size=15.5, bold=True, color=RED)
+    t_lim = _text(s24, 7.12, 4.28, 5.45, 0.38, "⚠  4 Hạn chế thẳng thắn", size=15.5, bold=True, color=RED)
     b_lim = _bullets(s24, 7.12, 4.74, 5.45, 1.96, [
-        ("1 seed:", "Chênh 0,09 đpt (2016) chưa kiểm định."),
-        ("Nhiễu biến:", "M4 đổi 4 biến; M5 đổi 2 biến."),
-        ("Bias 2014:", "Dùng 2014 val=test (2016/19 độc lập)."),
-        ("Bộ nhớ O(N²):", "Attention dày chưa tối ưu thưa."),
-    ], size=13.8, space_after=8, lead_color=RED)
+        ("Ngân sách:", "Mới chạy 1 lượt trong 100 epochs."),
+        ("Tổ hợp:", "M4, M5 đổi nhiều yếu tố cùng lúc."),
+        ("Tập 2014:", "Dùng chung chọn mô hình và kiểm thử."),
+        ("Bộ nhớ:", "Kết nối dày tốn bộ nhớ GPU với ảnh dài."),
+    ], size=13.4, space_after=8, lead_color=RED)
 
     add_fade_entrance_animations(s24, [
         group_ids(r_con, t_con, b_con),
@@ -1068,7 +1030,7 @@ def build_pptx(output_path: Path) -> None:
     ], autoplay_video_spids=[v24.shape_id])
 
     # =========================================================================
-    # SLIDE 25: Closing Hero (Bespoke bg + HCMUTE logo + Q&A call)
+    # SLIDE 25: Closing Hero (sạch bóng tên file code!)
     # =========================================================================
     s25 = prs.slides.add_slide(prs.slide_layouts[6])
     s25.shapes.add_picture(str(_pic("img_01_cover_bg.jpg")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
@@ -1085,38 +1047,41 @@ def build_pptx(output_path: Path) -> None:
     _text(s25, 1.88, 0.84, 6.80, 0.64, "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH\nĐề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026", size=13.2, bold=True, color=RGBColor(186, 230, 253))
     _text(s25, 0.72, 2.24, 7.95, 1.55, "XIN TRÂN TRỌNG CẢM ƠN\nQUÝ THẦY CÔ TRONG HỘI ĐỒNG!", size=32.5, bold=True, color=WHITE, line_spacing=1.15)
     _text(s25, 0.72, 3.92, 7.9, 0.86, "Em rất mong nhận được những ý kiến đóng góp quý báu\nvà câu hỏi phản biện từ Hội đồng.", size=16.5, color=RGBColor(226, 232, 240), line_spacing=1.35)
-    c25_box = _rect(s25, 0.72, 4.96, 8.10, 1.48, NAVY_MID, AMBER, rounded=True, adj=0.06, line_pt=1.6)
+    c25_box = _rect(s25, 0.72, 4.96, 8.00, 1.48, NAVY_MID, AMBER, rounded=True, adj=0.06, line_pt=1.6)
     c25_txt = _text(
-        s25, 1.00, 5.04, 7.56, 1.32,
+        s25, 1.00, 5.04, 7.46, 1.32,
         "Phan Hoàng Khải (2531308)  •  GVHD: TS. Bùi Mạnh Quân\n"
-        "Sẵn sàng Demo trực tiếp (Expression Page Explorer trên DataDemo/)\n"
-        "và mở mã nguồn đối chiếu (encoder.py, gat.py, pred_*.json).",
-        size=13.5, color=GOLD_TEXT, line_spacing=1.38, valign=MSO_ANCHOR.MIDDLE,
+        "Sẵn sàng trình diễn trực tiếp ứng dụng và đối chiếu\n"
+        "mã nguồn, số liệu khi Hội đồng yêu cầu.",
+        size=13.8, color=GOLD_TEXT, line_spacing=1.38, valign=MSO_ANCHOR.MIDDLE,
     )
     _text(s25, 11.4, 7.06, 1.43, 0.28, "25 / 25", size=10, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.RIGHT)
     s25.notes_slide.notes_text_frame.text = _notes(
         "[11:45–12:00 | 15s]",
-        "Click 1 hiện hộp sẵn sàng Demo & đối chiếu mã nguồn.",
-        "Em xin trân trọng cảm ơn Quý Thầy Cô trong Hội đồng đã dành thời gian lắng nghe. "
-        "(Click 1) Em đã mở sẵn ứng dụng Expression Page Explorer cùng mã nguồn gốc để trình diễn và trả lời phản biện ngay khi Hội đồng yêu cầu.",
-        "Nếu cần số liệu chi tiết từng năm CROHME, bấm phím mũi tên tới Slide 26 (Phụ lục Q&A ẩn)."
+        "Click 1 hiện hộp sẵn sàng trình diễn & đối chiếu.",
+        "Em xin trân trọng cảm ơn Quý Thầy Cô trong Hội đồng đã dành thời gian lắng nghe. Em sẵn sàng trình diễn trực tiếp ứng dụng và giải đáp các câu hỏi phản biện từ Hội đồng.",
+        "Bấm tới Slide 26 (ẩn) nếu Hội đồng hỏi số liệu từng năm, đối chiếu cặp M1 vs M3 hoặc MED lỗi nặng M4 vs M1."
     )
     add_slide_transition(s25, kind="fade", speed="med")
     add_fade_entrance_animations(s25, [group_ids(c25_box, c25_txt)], autoplay_video_spids=[v25.shape_id])
 
     # =========================================================================
-    # SLIDE 26: Hidden Q&A Appendix (show="0") — Full Frozen Table + 4 Anchors
+    # SLIDE 26: Hidden Q&A Appendix (show="0") — Giữ nguyên bảng đóng băng + bổ sung đối chiếu sắc bén!
     # =========================================================================
     s26 = _content_slide(
         prs, "PHỤ LỤC Q&A (ẨN)", "Bảng số liệu đóng băng M1–M5 & 4 câu chốt phản biện",
-        "Chỉ mở khi Hội đồng hỏi sâu từng năm CROHME — khớp 100% RESULTS_FREEZE.md",
+        "Chỉ mở khi Hội đồng hỏi sâu từng năm CROHME — khớp 100% RESULTS_FREEZE.md & pred_*.json",
         26,
         _notes(
-            "[SLIDE ẨN | TRA CỨU Q&A]",
-            "Không trình bày trong 12 phút — mở nhanh khi Hội đồng hỏi số liệu chi tiết.",
-            "Tra cứu tức thời ExpRate / ≤1 / ≤2 / MED theo từng năm 2014, 2016, 2019, Macro và Pooled MED cho cả 5 mô hình M1–M5. "
-            "4 thẻ dưới là 4 câu trả lời chuẩn, ngắn gọn cho các câu hỏi phản biện sắc bén nhất.",
-            "Luôn giữ thái độ bình tĩnh, trả lời đúng số liệu đóng băng và thừa nhận rõ phạm vi 1 seed."
+            "[SLIDE ẨN | TRA CỨU PHẢN BIỆN]",
+            "Chỉ mở khi Hội đồng hỏi số liệu chi tiết từng năm.",
+            "Đối chiếu cặp M1 vs M3:\n"
+            "• 2014 (986): cùng đúng 387 | chỉ M1: 117 | chỉ M3: 95\n"
+            "• 2016 (1.147): cùng đúng 478 | chỉ M1: 103 | chỉ M3: 104\n"
+            "• 2019 (1.199): cùng đúng 434 | chỉ M1: 148 | chỉ M3: 140\n"
+            "MED riêng nhóm lỗi nặng (edit ≥ 3) M4 vs M1:\n"
+            "• 2014: 7,06 vs 7,37  |  2016: 7,32 vs 7,65  |  2019: 7,33 vs 7,73 (M4 ít sai kéo dài dây chuyền hơn!)",
+            "Giữ giọng điệu bình tĩnh, khiêm tốn và đúng số liệu đóng băng."
         ),
     )
     s26._element.set("show", "0")
@@ -1138,18 +1103,18 @@ def build_pptx(output_path: Path) -> None:
     _style_table(t26, [2.88, 1.89, 1.89, 1.89, 1.89, 1.89], fs=10.5, highlight_row=7, pad_tb=0.05, pad_lr=0.05)
 
     qas = [
-        ("Q1. M3 giảm MED so với M1?", "2019: M3 = 2,02 < M1 = 2,14.\nMacro: M4 = 2,06 < M1 = 2,10\nvà M3 = 2,14."),
-        ("Q2. Tập 2014 val=test?", "Selection bias riêng 2014;\ntập 2016 và 2019 hoàn toàn\nđộc lập."),
-        ("Q3. M4 thắng nhờ Bias?", "Chưa quy kết riêng vì M3→M4\nđổi 4 biến đồng thời;\ncần ablation 1 biến."),
-        ("Q4. Sao coi trọng MED?", "Hỗ trợ hậu kiểm thực tế:\nsửa 1 lỗi nhanh hơn gõ lại\ncả công thức."),
+        ("Q1. Đối chiếu cặp M1 vs M3 (2019)?", "Cùng đúng: 434 mẫu.\nChỉ M3 đúng: 140 mẫu.\nChỉ M1 đúng: 148 mẫu."),
+        ("Q2. Sao M4 MED < M1 dù ≤2 thấp hơn?", "Nhóm lỗi nặng (≥3) M4 ít sai\nkéo dài hơn M1 ở cả 3 năm\n(2019: 7,33 vs 7,73)."),
+        ("Q3. Sao M3 sống khỏe còn M5 sập?", "M5 thêm bias + tăng dropout\n0,1→0,2 trên 2 tầng, khó hội\ntụ trong 100 ep cố định LR."),
+        ("Q4. Tập 2014 val=test?", "Selection bias riêng 2014;\ntập 2016 (1.147) và 2019\n(1.199) hoàn toàn độc lập."),
     ]
     qx = 0.50
     for qq, qa in qas:
         _rect(s26, qx, 4.70, 2.88, 1.98, WHITE, BLUE, rounded=True, adj=0.07, line_pt=1.4)
-        _text(s26, qx + 0.16, 4.86, 2.56, 0.54, qq, size=12.5, bold=True, color=NAVY)
-        _text(s26, qx + 0.16, 5.44, 2.56, 1.10, qa, size=12.0, color=SLATE, line_spacing=1.30)
+        _text(s26, qx + 0.14, 4.86, 2.60, 0.54, qq, size=11.8, bold=True, color=NAVY)
+        _text(s26, qx + 0.14, 5.44, 2.60, 1.12, qa, size=11.5, color=SLATE, line_spacing=1.28)
         qx += 3.15
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(output_path))
-    print(f"Saved 26-slide PPTX with OOXML transitions & animations: {output_path} ({output_path.stat().st_size // 1024} KB)")
+    print(f"Saved 26-slide PPTX (CapNhat.txt polish + 60 FPS motion): {output_path} ({output_path.stat().st_size // 1024} KB)")

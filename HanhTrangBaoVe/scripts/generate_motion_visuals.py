@@ -679,10 +679,11 @@ def make_12_bias_oversmooth() -> None:
 
 
 def make_13_decoder_arm() -> None:
+    # Exact pixel-measured borders matching chart_decoder_arm.png
     arm_boxes = [
-        (0.030, 0.153, 0.189, 0.383), (0.208, 0.153, 0.363, 0.383),
-        (0.382, 0.153, 0.524, 0.383), (0.543, 0.153, 0.714, 0.383),
-        (0.733, 0.153, 0.936, 0.383),
+        (0.031, 0.152, 0.195, 0.382), (0.215, 0.152, 0.375, 0.382),
+        (0.395, 0.152, 0.542, 0.382), (0.562, 0.152, 0.739, 0.382),
+        (0.759, 0.152, 0.969, 0.382),
     ]
 
     def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
@@ -691,20 +692,20 @@ def make_13_decoder_arm() -> None:
             act = _cyc_pulse((t * 2.0) % 1.0, idx, 5, width=0.15)
             col = C_AMBER if idx == 3 else (C_CYAN if idx == 4 else C_BLUE)
             add_glow_box_border(canvas, bx, col, intensity=0.90 * act, thickness=5, radius_px=16)
-        for i, (x1, x2) in enumerate([(0.189, 0.208), (0.362, 0.381), (0.524, 0.543), (0.714, 0.733)]):
-            add_traveling_pulse(canvas, (x1 * W, 0.275 * H), (x2 * W, 0.275 * H), (t * 2.0 + i * 0.18) % 1.0, C_BLUE, radius=7.0, trail_steps=6, trail_len=0.35)
+        for i, (x1, x2) in enumerate([(0.195, 0.215), (0.375, 0.395), (0.542, 0.562), (0.739, 0.759)]):
+            add_traveling_pulse(canvas, (x1 * W, 0.267 * H), (x2 * W, 0.267 * H), (t * 2.0 + i * 0.18) % 1.0, C_BLUE, radius=7.0, trail_steps=6, trail_len=0.35)
 
-        # Row B: vivid bidirectional LED comets strictly INSIDE L2R [0.552..0.679] & R2L [0.711..0.838]
-        add_traveling_pulse(canvas, (0.232 * W, 0.569 * H), (0.518 * W, 0.569 * H), (t * 2.0) % 1.0, C_GREEN, radius=6.4, trail_steps=10, trail_len=0.28)
-        add_traveling_pulse(canvas, (0.518 * W, 0.821 * H), (0.232 * W, 0.821 * H), (t * 2.0) % 1.0, C_VIOLET, radius=6.4, trail_steps=10, trail_len=0.28)
+        # Row B: clean bidirectional LED comets hugging bottom inner edge (never crossing text!)
+        add_traveling_pulse(canvas, (0.245 * W, 0.674 * H), (0.517 * W, 0.674 * H), (t * 2.0) % 1.0, C_GREEN, radius=5.6, trail_steps=10, trail_len=0.28)
+        add_traveling_pulse(canvas, (0.517 * W, 0.836 * H), (0.245 * W, 0.836 * H), (t * 2.0) % 1.0, C_VIOLET, radius=5.6, trail_steps=10, trail_len=0.28)
 
-        # Row C: exact pixel-measured borders on Loss & Beam boxes (right edge = 0.936!)
+        # Row C: exact pixel-measured borders on fixed-decoder boxes (x: 0.554..0.969)
         p_loss = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0))
         p_beam = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2.0 + 0.5)))
-        add_glow_box_border(canvas, (0.536, 0.538, 0.936, 0.701), C_AMBER, intensity=0.84 * p_loss, thickness=4, radius_px=14)
-        add_glow_box_border(canvas, (0.536, 0.714, 0.936, 0.884), C_BLUE, intensity=0.84 * p_beam, thickness=4, radius_px=14)
-        add_light_sweep(canvas, (t * 1.0 + 0.25) % 1.0, (0.544, 0.546, 0.928, 0.693), C_AMBER, band_w=0.22, intensity=0.22)
-        add_light_sweep(canvas, (t * 1.0 + 0.65) % 1.0, (0.544, 0.722, 0.928, 0.876), C_BLUE, band_w=0.22, intensity=0.20)
+        add_glow_box_border(canvas, (0.554, 0.538, 0.969, 0.701), C_AMBER, intensity=0.84 * p_loss, thickness=4, radius_px=14)
+        add_glow_box_border(canvas, (0.554, 0.714, 0.969, 0.884), C_BLUE, intensity=0.84 * p_beam, thickness=4, radius_px=14)
+        add_light_sweep(canvas, (t * 1.0 + 0.25) % 1.0, (0.562, 0.546, 0.961, 0.693), C_AMBER, band_w=0.22, intensity=0.20)
+        add_light_sweep(canvas, (t * 1.0 + 0.65) % 1.0, (0.562, 0.722, 0.961, 0.876), C_BLUE, band_w=0.22, intensity=0.18)
 
     _render("vid_13_decoder_arm.mp4", ASSETS_DIR / "chart_decoder_arm.png", 1560, draw)
 

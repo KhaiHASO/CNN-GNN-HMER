@@ -4,6 +4,33 @@
 
 ---
 
+## Bảng tra nhanh phản biện sắc bén (Cập nhật theo `CapNhat.txt`)
+
+### A. Đối chiếu cặp M1 vs M3 (tính trực tiếp từ `pred_YYYY.json`)
+| Tập CROHME | Số mẫu | Cùng đúng | Chỉ M1 đúng | Chỉ M3 đúng | Cùng sai | Tổng đúng M1 / M3 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 2014 (`val=test`) | 986 | 387 | 117 | 95 | 387 | 504 / 482 |
+| 2016 (độc lập) | 1.147 | 478 | 103 | 104 | 462 | 581 / 582 |
+| 2019 (độc lập) | 1.199 | 434 | 148 | 140 | 477 | 582 / 574 |
+
+### B. Nhóm lỗi nặng (`edit ≥ 3`): Vì sao MED của M4 (2,06) thấp hơn M1 (2,10)?
+| Tập CROHME | M1: số mẫu `edit ≥ 3` | M1: MED nhóm lỗi nặng | M4: số mẫu `edit ≥ 3` | M4: MED nhóm lỗi nặng | Chênh (M4 − M1) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 2014 | 220 | **7,37** | 225 | **7,06** | −0,31 |
+| 2016 | 275 | **7,65** | 278 | **7,32** | −0,33 |
+| 2019 | 273 | **7,73** | 277 | **7,33** | −0,40 |
+
+> **Ý nghĩa:** M1 nhỉnh nhẹ ở nhóm đúng tuyệt đối và `≤2` lỗi, nhưng ở nhóm lỗi nặng (`edit ≥ 3`), M4 ít bị "vỡ cấu trúc dây chuyền" hơn M1 trên cả 3 tập (−0,31 đến −0,40 bước sửa), kéo MED trung bình của M4 xuống thấp nhất (**2,06**).
+
+### C. Top 5 câu hỏi "xương" nhất Hội đồng dễ hỏi & Chốt hạ 15 giây
+1. **"Thêm GAT mà ExpRate thấp hơn M1 (49,17% < 50,10%), đóng góp ở đâu?"** — Thừa nhận thẳng M1 cao nhất trong 100 epoch; chốt 3 giá trị: (i) phát hiện vị trí tọa độ 2D đặt sau GAT (+1,33 đpt sạch 1 biến); (ii) góc nhìn giảm lỗi nặng / công sức sửa tay (M4 MED 2,06; M3 MED 2019 2,02); (iii) hệ thống hoàn chỉnh + ứng dụng hậu kiểm chạy thật.
+2. **"Tại sao chỉ train 100 epoch mà mốc giảm tốc độ học lại để [300, 350]?"** — Trung thực giới hạn GPU (Kaggle 2×T4); cố định **ngân sách 100 epoch đồng nhất** cho cả M1–M5 để so sánh công bằng trên cùng điểm dừng, không lấy số bài báo khác so trực tiếp.
+3. **"Cùng 2 lớp / 8 head sao M3 đạt 49,17% còn M5 tụt còn 43,35%? Sao gọi là over-smoothing?"** — Không khăng khăng chỉ do *over-smoothing*. Nêu rõ M3 cũng 2L/8H nhưng không tụt; khả năng cao là **tương tác bất lợi giữa dropout tăng 0,1→0,2 + trọng số định hướng 9 chiều trên 2 tầng** dưới điều kiện 100 epoch tốc độ học cố định.
+4. **"M1 vẫn thắng M4 ở cả 0 lỗi, ≤1 lỗi và ≤2 lỗi, sao MED của M4 lại thấp hơn M1?"** — Vì MED tính trên toàn bộ 3.332 mẫu: ở **nhóm lỗi nặng (`edit ≥ 3`)**, M4 trung bình thấp hơn M1 từ **0,31 đến 0,40 bước sửa** trên cả 3 năm (xem Bảng B ở trên).
+5. **"Tại sao chưa dùng đồ thị thưa (Sparse GAT) ngay từ đầu?"** — Mã nguồn nền xử lý ảnh theo batch 4D kèm mặt nạ đệm động; dùng ma trận kề có mask trên PyTorch thuần giúp tích hợp gọn, tránh xung đột thư viện và dễ tái lập. Hướng Sparse `edge_index` đã đưa vào lộ trình phát triển khi mở rộng sang ảnh lớn.
+
+---
+
 ## NHÓM A — Động Cơ, Đóng Góp & Lựa Chọn Mô Hình (Câu 1–6)
 
 ### Câu 1: Tại sao Baseline M1 (50,10%) cao hơn mô hình chính M3 (49,17%) về ExpRate trung bình? Vậy thêm GAT có giá trị gì?
@@ -25,10 +52,10 @@
 - **Bẫy cần né:** Không hạ thấp M4 và không gán thành tích MED 2,06 của M4 cho M3.
 
 ### Câu 4: Tại sao M5 (Coordinate-Aware 2L/8H) lại tụt thê thảm xuống 43,35% ExpRate? Đưa kết quả âm vào đề án có làm yếu đề án không?
-- **Chốt nhanh:** Ngược lại, giữ M5 là điểm mạnh về liêm chính khoa học. Từ M4 (1L/4H) nâng lên M5 (2L/8H), ExpRate giảm 5,63 đpt và MED tăng +0,59. Giả thuyết kỹ thuật là khi xếp chồng 2 lớp GAT có relative bias cộng trước LeakyReLU trên đồ thị lưới hẹp với 8 head và dropout 0,2, đặc trưng dễ bị làm mịn quá mức (*over-smoothing*) hoặc khó tối ưu trong 100 epoch.
-- **Trả lời đầy đủ:** Về mặt khoa học thực nghiệm, M5 bác bỏ trực tiếp giả định ngây thơ rằng "cứ tăng số lớp và số head GAT thì mô hình sẽ mạnh hơn". Tuy nhiên, vì M4$\rightarrow$M5 thay đổi đồng thời cả `num_layers` (1$\to$2) và `num_heads` (4$\to$8), đề án chỉ kết luận M5 là negative result của cấu hình 2L/8H cụ thể chứ chưa tách được lỗi do độ sâu hay do số head.
+- **Chốt nhanh:** Ngược lại, giữ M5 là điểm mạnh về liêm chính khoa học. Từ M4 (1L/4H) nâng lên M5 (2L/8H), ExpRate giảm 5,63 đpt và MED tăng +0,59. **Lưu ý quan trọng:** M3 cũng dùng 2L/8H nhưng vẫn đạt **49,17%**, nên không thể đổ lỗi duy nhất cho *over-smoothing*. Khả năng cao là sự tương tác bất lợi giữa **dropout tăng 0,1→0,2 + relative bias 9 hướng trên 2 tầng** trong điều kiện 100 epoch tốc độ học cố định.
+- **Trả lời đầy đủ:** Về mặt khoa học thực nghiệm, M5 bác bỏ trực tiếp giả định ngây thơ rằng "cứ tăng số lớp và số head GAT thì mô hình sẽ mạnh hơn". Vì M4$\rightarrow$M5 đổi đồng thời `num_layers` (1$\to$2) và `num_heads` (4$\to$8), còn M3$\rightarrow$M5 đổi cả `rel_bias` lẫn `dropout` (0,1$\to$0,2), đề án kết luận thận trọng đây là kết quả âm của cấu hình 2L/8H cụ thể và cần tách thử nghiệm từng biến độc lập để kiểm chứng.
 - **Bằng chứng:** `DeAn.pdf` Bảng 5.3, Mục 5.4 và Mục 6.1.
-- **Bẫy cần né:** Không khẳng định chắc chắn 100% nguyên nhân duy nhất là *over-smoothing* mà phải nói đây là giả thuyết kỹ thuật cần kiểm chứng bằng ablation 1 biến.
+- **Bẫy cần né:** Không khẳng định chắc chắn 100% nguyên nhân duy nhất là *over-smoothing* mà phải đối chiếu ngay với M3 (cũng 2L/8H).
 
 ### Câu 5: M3 chỉ hơn M1 có 0,09 điểm % trên CROHME 2016 (50,74% vs 50,65%), liệu đó có phải là ngẫu nhiên?
 - **Chốt nhanh:** Đúng ạ, với 1 seed (`seed=7`), chênh lệch 0,09 đpt trên 1.147 mẫu (tương đương đúng 1 mẫu) **không có ý nghĩa thống kê** và hoàn toàn có thể nằm trong dao động ngẫu nhiên. Vì vậy đề án không dùng con số này để tuyên bố M3 thắng M1.
