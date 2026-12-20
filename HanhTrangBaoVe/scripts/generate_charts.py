@@ -174,7 +174,7 @@ def build_decoder_arm_diagram() -> None:
     ax.add_patch(beam_box)
     ax.text(8.925, 0.83, "Approximate Joint Beam Search khi suy luận:\nbeam=10  |  max_len=150  |  α=1.0  |  temp=1.0", ha="center", va="center", fontsize=8.0, fontweight="bold", color=SLATE, linespacing=1.45)
 
-    ax.text(3.1, 0.25, "Dùng chung trọng số Decoder (3 lớp, 8 heads, FFN 1024, dropout 0,3, vocab 113)", ha="center", fontsize=8.5, color=MUTED, fontweight="bold")
+    ax.text(5.80, 0.14, "Dùng chung trọng số Decoder (3 lớp, 8 heads, FFN 1024, dropout 0,3, vocab 113)", ha="center", va="center", fontsize=8.8, color=MUTED, fontweight="bold")
     _save(fig, "chart_decoder_arm.png")
 
 
@@ -278,11 +278,11 @@ def build_med_and_thresholds() -> None:
     meds = {
         "M1": [1.99, 2.17, 2.14, 2.10],
         "M2": [2.22, 2.31, 2.11, 2.21],
-        "M3*": [2.19, 2.19, 2.02, 2.14],
+        "M3": [2.19, 2.19, 2.02, 2.14],
         "M4": [1.98, 2.13, 2.08, 2.06],
         "M5": [2.48, 2.53, 2.93, 2.65],
     }
-    colors = [NAVY, "#94A3B8", BLUE, GREEN, RED]
+    colors = [NAVY, "#94A3B8", BLUE, TEAL, RED]
     x = np.arange(len(groups))
     w = 0.165
     for idx, (lbl, vals) in enumerate(meds.items()):
@@ -310,7 +310,7 @@ def build_med_and_thresholds() -> None:
     series = [
         ("M1 Baseline", [50.10, 68.68, 76.98], NAVY, "o"),
         ("M3 Chính (PE sau)", [49.17, 67.17, 76.40], BLUE, "s"),
-        ("M4 Coord 1L/4H", [48.98, 67.43, 76.61], GREEN, "^"),
+        ("M4 Coord 1L/4H", [48.98, 67.43, 76.61], TEAL, "^"),
         ("M2 PE trước", [47.84, 66.12, 75.29], "#94A3B8", "d"),
         ("M5 Coord 2L/8H", [43.35, 62.00, 72.27], RED, "v"),
     ]
@@ -349,7 +349,7 @@ def build_ablation_waterfall() -> None:
     for i, lv in enumerate(levels):
         ax.plot([i + 0.29, i + 0.71], [lv, lv], color="#475569", linestyle="--", linewidth=1.3, zorder=2)
 
-    texts = ["50,10%\n(MED 2,10)", "−2,26 đpt\n(MED +0,11)", "+1,33 đpt\n(MED −0,07)\n✓ Sạch 1 biến", "−0,19 đpt\n(MED −0,08*)\n*Nhiễu 4 biến", "−5,63 đpt\n(MED +0,59)", "43,35%\n(MED 2,65)"]
+    texts = ["50,10%\n(MED 2,10)", "−2,26 đpt\n(MED +0,11)", "+1,33 đpt\n(MED −0,07)\n✓ Sạch 1 biến", "−0,19 đpt\n(MED −0,08)\n*Nhiễu 4 biến", "−5,63 đpt\n(MED +0,59)", "43,35%\n(MED 2,65)"]
     for i, (b, t) in enumerate(zip(bars, texts)):
         y_pos = bottoms[i] + heights[i] + 0.65
         ax.text(b.get_x() + b.get_width() / 2, y_pos, t, ha="center", va="bottom",
@@ -521,7 +521,7 @@ def build_demo_pipeline_real() -> None:
     ax3.text(0.50, 0.16, r"$(a + b)^2 = a^2 + 2ab + b^2$", ha="center", va="center", fontsize=14.0, fontweight="bold", color=NAVY)
     ax3.set_title("3–4. Suy luận & Giao diện KaTeX", fontsize=9.2, fontweight="bold", color=GREEN, pad=6)
 
-    fig.text(0.5, 0.05, "Lưu ý: Demo sẵn sàng chạy cục bộ trên CPU Apple Silicon (0.5–2s/công thức) + có kịch bản video dự phòng Plan B.",
+    fig.text(0.5, 0.05, "Lưu ý: Demo sẵn sàng chạy cục bộ trên CPU Apple Silicon (0,5–2 s/công thức) + có kịch bản video dự phòng Plan B.",
              ha="center", fontsize=8.8, color=SLATE, fontweight="bold")
     _save(fig, "chart_07b_demo_pipeline_real.png")
 

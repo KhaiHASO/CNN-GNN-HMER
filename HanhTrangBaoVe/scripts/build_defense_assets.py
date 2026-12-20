@@ -28,11 +28,11 @@ def main() -> None:
     qa_pdf_out = pdf_dir / "03_Cam_Nang_Top_30_Cau_Hoi_Va_Truy_Vet_Code.pdf"
     thesis_pdf_out = pdf_dir / "04_DeAn_BanNop_ChinhThuc.pdf"
 
-    print("1/5 Building editable 16-slide PPTX...")
+    print("1/5 Building editable 25-slide (+1 Q&A) PPTX with OOXML animations...")
     build_pptx(pptx_out)
     print(f"    -> {pptx_out} ({pptx_out.stat().st_size} bytes)")
 
-    print("2/5 Building 16-slide presentation PDF...")
+    print("2/5 Building 25-slide (+1 Q&A) presentation PDF...")
     build_presentation_pdf(slide_pdf_out)
     print(f"    -> {slide_pdf_out} ({slide_pdf_out.stat().st_size} bytes)")
 

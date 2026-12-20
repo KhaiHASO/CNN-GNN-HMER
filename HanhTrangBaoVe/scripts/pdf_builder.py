@@ -96,61 +96,69 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   .slide:last-child {{ page-break-after: auto; }}
   .topbar {{ position: absolute; top: 0; left: 0; right: 0; height: 0.08in; background: #0B1F3A; }}
   .accent-bar {{ position: absolute; left: 0; top: 0; bottom: 0; width: 0.24in; background: #D97706; }}
-  .sh {{ padding-top: 0.19in; padding-bottom: 0.08in; border-bottom: 1.5px solid #CBD5E1; }}
-  .tag-row {{ display: flex; align-items: center; gap: 12px; }}
+  .sh {{ padding-top: 0.16in; padding-bottom: 0.08in; border-bottom: 1.5px solid #CBD5E1; }}
+  .tag-row {{ display: flex; align-items: center; gap: 14px; }}
   .stag {{
     background: #EFF6FF; color: #1D6FA5; border: 1px solid #1D6FA5;
-    padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
   }}
-  .sh h2 {{ margin: 0; font-size: 21px; color: #0B1F3A; line-height: 1.2; }}
-  .sh .sub {{ margin-top: 4px; font-size: 12px; color: #64748B; }}
+  .sh h2 {{ margin: 0; font-size: 24px; color: #0B1F3A; line-height: 1.18; }}
+  .sh .sub {{ margin-top: 5px; font-size: 14px; color: #64748B; }}
   .sf {{
-    position: absolute; left: 0.50in; right: 0.50in; bottom: 0.13in;
-    border-top: 1px solid #CBD5E1; padding-top: 5px;
-    display: flex; justify-content: space-between; font-size: 10px; color: #64748B;
+    position: absolute; left: 0.50in; right: 0.50in; bottom: 0.14in;
+    border-top: 1px solid #CBD5E1; padding-top: 6px;
+    display: flex; justify-content: space-between; font-size: 10.5px; color: #64748B;
   }}
   .sf strong {{ color: #0B1F3A; }}
   .pic-frame {{
     background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    overflow: hidden; padding: 4px; margin-top: 10px;
+    overflow: hidden; padding: 4px; margin-top: 16px;
   }}
   .pic-frame img {{ max-width: 100%; max-height: 100%; object-fit: contain; display: block; }}
-  .card {{ background: #FFFFFF; border: 1.2px solid #CBD5E1; border-radius: 10px; padding: 11px 14px; }}
+  .card {{ background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px 18px; }}
   .soft-blue {{ background: #EFF6FF; border-color: #1D6FA5; }}
   .soft-amber {{ background: #FFFBEB; border-color: #D97706; }}
   .soft-green {{ background: #F0FDF4; border-color: #15803D; }}
   .soft-red {{ background: #FEF2F2; border-color: #B91C1C; }}
-  .navy-bar {{ background: #0B1F3A; color: #FDE68A; border-radius: 10px; padding: 11px 16px; text-align: center; font-weight: 700; font-size: 13.5px; margin-top: 10px; }}
-  .chips3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }}
-  .kpi4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 12px; }}
-  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }}
-  .agenda5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 26px; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }}
-  th, td {{ border: 1px solid #CBD5E1; padding: 7px 9px; text-align: center; }}
+  .navy-bar {{ background: #0B1F3A; color: #FDE68A; border-radius: 12px; padding: 14px 20px; text-align: center; font-weight: 700; font-size: 16px; margin-top: 20px; }}
+  .chips3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 18px; }}
+  .kpi4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 16px; }}
+  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; }}
+  .agenda5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 34px; }}
+  .ach-top {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }}
+  .ach-bot {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin: 24px 0.12in 0; }}
+  .ach-card {{ border-radius: 12px; border: 2px solid #0B1F3A; overflow: hidden; background: #FFFFFF; }}
+  .ach-bar {{ height: 12px; }}
+  .ach-body {{ padding: 16px 20px 20px; }}
+  .ach-badge {{ display: inline-block; color: #FFFFFF; font-size: 14px; font-weight: 800; padding: 4px 12px; border-radius: 8px; }}
+  .ach-hero {{ font-size: 30px; font-weight: 800; margin-top: 12px; line-height: 1.15; }}
+  .ach-desc {{ font-size: 16px; color: #1E293B; margin-top: 10px; line-height: 1.38; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 16px; }}
+  th, td {{ border: 1px solid #CBD5E1; padding: 9px 11px; text-align: center; }}
   th {{ background: #0B1F3A; color: #FFFFFF; }}
   td:first-child, th:first-child {{ text-align: left; font-weight: 700; }}
   tr.hl td {{ background: #EFF6FF; font-weight: 700; }}
-  ul {{ margin: 5px 0 0; padding-left: 17px; }}
-  li {{ margin-bottom: 5px; font-size: 12.2px; line-height: 1.4; }}
+  ul {{ margin: 8px 0 0; padding-left: 19px; }}
+  li {{ margin-bottom: 8px; font-size: 15px; line-height: 1.35; }}
   .mono {{ font-family: "Courier New", monospace; }}
   /* Hero Cover / Closing */
   .hero {{ background: #0B1F3A; color: #FFFFFF; padding: 0; }}
   .hero .bg {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }}
-  .hero .content {{ position: relative; z-index: 2; padding: 0.55in 0.72in; width: 8.6in; }}
-  .logo-wrap {{ display: flex; align-items: center; gap: 14px; }}
-  .logo-circle {{ width: 0.86in; height: 0.86in; border-radius: 50%; background: #FFFFFF; border: 2px solid #38BDF8; display: flex; align-items: center; justify-content: center; padding: 5px; }}
+  .hero .content {{ position: relative; z-index: 2; padding: 0.50in 0.72in; width: 9.0in; }}
+  .logo-wrap {{ display: flex; align-items: center; gap: 16px; }}
+  .logo-circle {{ width: 0.92in; height: 0.92in; border-radius: 50%; background: #FFFFFF; border: 2px solid #38BDF8; display: flex; align-items: center; justify-content: center; padding: 6px; }}
   .logo-circle img {{ width: 100%; height: 100%; object-fit: contain; }}
-  .meta-box {{ margin-top: 34px; background: rgba(21,50,91,0.92); border: 1.5px solid #38BDF8; border-radius: 12px; padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 14px; line-height: 1.65; }}
+  .meta-box {{ margin-top: 34px; background: rgba(21,50,91,0.92); border: 1.8px solid #38BDF8; border-radius: 12px; padding: 20px 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: 16px; line-height: 1.75; }}
   /* Divider */
   .divider {{ background: #0B1F3A; color: #FFFFFF; padding: 0; display: flex; align-items: center; justify-content: space-between; }}
-  .div-left {{ padding-left: 0.90in; width: 7.9in; }}
-  .div-kicker {{ font-size: 13px; font-weight: 800; color: #FDE68A; letter-spacing: 0.5px; }}
-  .div-left h1 {{ margin: 14px 0; font-size: 38px; line-height: 1.22; }}
-  .div-left p {{ font-size: 16.5px; color: #CBD5E1; line-height: 1.5; }}
-  .div-right {{ width: 3.85in; height: 4.75in; margin-right: 0.65in; background: #15325B; border: 1.5px solid #38BDF8; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; }}
-  .big-no {{ font-size: 102px; font-weight: 800; color: #25639B; line-height: 1; }}
-  .div-bullets {{ margin-top: 18px; font-size: 14.5px; color: #E2E8F0; line-height: 1.8; }}
+  .div-left {{ padding-left: 0.88in; width: 7.9in; }}
+  .div-kicker {{ font-size: 15px; font-weight: 800; color: #FDE68A; letter-spacing: 0.5px; }}
+  .div-left h1 {{ margin: 16px 0; font-size: 40px; line-height: 1.18; }}
+  .div-left p {{ font-size: 18px; color: #CBD5E1; line-height: 1.5; }}
+  .div-right {{ width: 3.95in; height: 4.90in; margin-right: 0.60in; background: #15325B; border: 1.8px solid #38BDF8; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; }}
+  .big-no {{ font-size: 108px; font-weight: 800; color: #60AFE8; line-height: 1; }}
+  .div-bullets {{ margin-top: 20px; font-size: 16.5px; color: #F1F5F9; line-height: 1.85; }}
   .div-pg {{ position: absolute; right: 0.50in; bottom: 0.22in; font-size: 11px; color: #94A3B8; font-weight: 700; }}
 </style>
 </head>
@@ -159,17 +167,18 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 1: Hero Cover -->
 <div class="slide hero">
   <img class="bg" src="{u('img_01_cover_bg.jpg')}" />
+  <img class="bg" src="{u('cover_scrim_left.png')}" />
   <div class="accent-bar"></div>
   <div class="content">
     <div class="logo-wrap">
       <div class="logo-circle"><img src="{u('logo_hcmute.png')}" /></div>
       <div>
-        <div style="font-size:14.5px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH (HCMUTE)</div>
-        <div style="font-size:12px;font-weight:700;color:#FDE68A;margin-top:4px;">VIỆN SAU ĐẠI HỌC &nbsp;•&nbsp; NGÀNH KHOA HỌC MÁY TÍNH (8480101)</div>
+        <div style="font-size:15.5px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH (HCMUTE)</div>
+        <div style="font-size:13px;font-weight:700;color:#FDE68A;margin-top:4px;">VIỆN SAU ĐẠI HỌC &nbsp;•&nbsp; NGÀNH KHOA HỌC MÁY TÍNH (8480101)</div>
       </div>
     </div>
-    <h1 style="margin:48px 0 12px;font-size:33px;line-height:1.25;">NGHIÊN CỨU MÔ HÌNH LAI<br/>CNN–GNN TRONG NHẬN DẠNG<br/>BIỂU THỨC TOÁN HỌC VIẾT TAY</h1>
-    <div style="font-size:15px;color:#CBD5E1;">Research on a Hybrid CNN-GNN Model for Handwritten Mathematical Expression Recognition</div>
+    <h1 style="margin:44px 0 14px;font-size:35px;line-height:1.22;">NGHIÊN CỨU MÔ HÌNH LAI<br/>CNN–GNN TRONG NHẬN DẠNG<br/>BIỂU THỨC TOÁN HỌC VIẾT TAY</h1>
+    <div style="font-size:16px;color:#CBD5E1;">Research on a Hybrid CNN-GNN Model for Handwritten Mathematical Expression Recognition</div>
     <div class="meta-box">
       <div><strong>Học viên:</strong> Phan Hoàng Khải<br/><strong>Mã HV:</strong> 2531308 (KMT25A)<br/><strong>QĐ giao đề tài:</strong> 1174/QĐ-ĐHCNKT</div>
       <div><strong>GVHD:</strong> TS. Bùi Mạnh Quân<br/><strong>Đợt bảo vệ:</strong> Đợt 4 / 2026<br/><strong>Ngày:</strong> 08:00 Thứ Ba, 22/12/2026</div>
@@ -177,68 +186,115 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   </div>
 </div>
 
-<!-- SLIDE 2: Visual Agenda -->
+<!-- SLIDE 2: Hero Achievements Showcase -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("CẤU TRÚC TRÌNH BÀY", "Lộ trình trình bày (12 phút — 25 slide trực quan)", "Tách mạch rõ ràng: Bối cảnh → Kiến trúc CNN–GAT → Giao thức → Thực nghiệm & Demo → Kết luận")}
-  <div class="agenda5">
-    <div class="card" style="padding:0;overflow:hidden;border-color:#1D6FA5;height:3.75in;">
-      <div style="background:#1D6FA5;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:20px 0;">01</div>
-      <div style="padding:14px;text-align:center;">
-        <div style="font-size:17px;font-weight:800;color:#0B1F3A;">Bối cảnh &amp;<br/>Mục tiêu</div>
-        <div style="margin:12px auto;padding:6px 10px;background:#F1F5F9;border-radius:8px;font-size:11.5px;font-weight:700;color:#1D6FA5;">Slide 3–6 (~1m45s)</div>
-        <div style="font-size:12.5px;line-height:1.5;">HMER 2D→1D, Symbol Graph vs Grid GAT, câu hỏi RQ1–RQ4</div>
+  {_header("THÀNH QUẢ NỔI BẬT", "5 Thành quả cốt lõi tôi tự hào nhất từ đề án", "Từ thiết kế kiến trúc, huấn luyện 5 mô hình thực nghiệm, kiểm toán dữ liệu đến ứng dụng Demo chạy thật")}
+  <div class="ach-top" style="margin-top:30px;">
+    <div class="ach-card" style="border-color:#0B1F3A;height:2.42in;text-align:center;">
+      <div class="ach-bar" style="background:#0B1F3A;"></div>
+      <div class="ach-body" style="padding:18px 20px;">
+        <span class="ach-badge" style="background:#0B1F3A;">01</span>
+        <div class="ach-hero" style="color:#0B1F3A;font-size:29px;">5 Mô hình M1–M5</div>
+        <div class="ach-desc" style="font-size:16.5px;">Pipeline CNN–GAT hoàn chỉnh<br/>trên 12.168 mẫu CROHME thật</div>
       </div>
     </div>
-    <div class="card" style="padding:0;overflow:hidden;border-color:#0B1F3A;height:3.75in;">
-      <div style="background:#0B1F3A;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:20px 0;">02</div>
-      <div style="padding:14px;text-align:center;">
-        <div style="font-size:17px;font-weight:800;color:#0B1F3A;">Phương pháp<br/>CNN–GAT</div>
-        <div style="margin:12px auto;padding:6px 10px;background:#F1F5F9;border-radius:8px;font-size:11.5px;font-weight:700;color:#0B1F3A;">Slide 7–13 (~3m30s)</div>
-        <div style="font-size:12.5px;line-height:1.5;">Pipeline 5 khối, DenseNet, Grid 8 hướng, PE sau GAT, ARM</div>
+    <div class="ach-card" style="border-color:#1D6FA5;background:#EFF6FF;height:2.42in;text-align:center;">
+      <div class="ach-bar" style="background:#1D6FA5;"></div>
+      <div class="ach-body" style="padding:18px 20px;">
+        <span class="ach-badge" style="background:#1D6FA5;">02</span>
+        <div class="ach-hero" style="color:#1D6FA5;font-size:30px;">+1,33 đpt</div>
+        <div class="ach-desc" style="font-size:16.5px;">Đặt 2D PE sau GAT (M2 → M3)<br/>Đối chứng 1 biến sạch nhất</div>
       </div>
     </div>
-    <div class="card" style="padding:0;overflow:hidden;border-color:#0D9488;height:3.75in;">
-      <div style="background:#0D9488;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:20px 0;">03</div>
-      <div style="padding:14px;text-align:center;">
-        <div style="font-size:17px;font-weight:800;color:#0B1F3A;">Dữ liệu &amp;<br/>Giao thức</div>
-        <div style="margin:12px auto;padding:6px 10px;background:#F1F5F9;border-radius:8px;font-size:11.5px;font-weight:700;color:#0D9488;">Slide 14–16 (~1m20s)</div>
-        <div style="font-size:12.5px;line-height:1.5;">CROHME 12.168 mẫu thật, 5 cấu hình M1–M5, 2×T4, Provenance</div>
-      </div>
-    </div>
-    <div class="card" style="padding:0;overflow:hidden;border-color:#D97706;height:3.75in;">
-      <div style="background:#D97706;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:20px 0;">04</div>
-      <div style="padding:14px;text-align:center;">
-        <div style="font-size:17px;font-weight:800;color:#0B1F3A;">Kết quả,<br/>Lỗi &amp; Demo</div>
-        <div style="margin:12px auto;padding:6px 10px;background:#F1F5F9;border-radius:8px;font-size:11.5px;font-weight:700;color:#D97706;">Slide 17–23 (~4m00s)</div>
-        <div style="font-size:12.5px;line-height:1.5;">ExpRate, MED, Waterfall, Gallery thắng/lỗi thật &amp; App Demo</div>
-      </div>
-    </div>
-    <div class="card" style="padding:0;overflow:hidden;border-color:#15803D;height:3.75in;">
-      <div style="background:#15803D;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:20px 0;">05</div>
-      <div style="padding:14px;text-align:center;">
-        <div style="font-size:17px;font-weight:800;color:#0B1F3A;">Kết luận &amp;<br/>Hướng tới</div>
-        <div style="margin:12px auto;padding:6px 10px;background:#F1F5F9;border-radius:8px;font-size:11.5px;font-weight:700;color:#15803D;">Slide 24–25 (~1m15s)</div>
-        <div style="font-size:12.5px;line-height:1.5;">4 đóng góp, 4 hạn chế, lộ trình Sparse GAT O(N) &amp; Q&amp;A</div>
+    <div class="ach-card" style="border-color:#0D9488;height:2.42in;text-align:center;">
+      <div class="ach-bar" style="background:#0D9488;"></div>
+      <div class="ach-body" style="padding:18px 20px;">
+        <span class="ach-badge" style="background:#0D9488;">03</span>
+        <div class="ach-hero" style="color:#0D9488;font-size:27px;">50,74% | 77,98%</div>
+        <div class="ach-desc" style="font-size:16.5px;">M3: 2016 ExpRate | 2019 ≤2 lỗi<br/>MED thấp nhất 2019: 2,02</div>
       </div>
     </div>
   </div>
-  <div class="navy-bar" style="margin-top:26px;">Tổng thời lượng chuẩn: <strong>12 phút 00 giây</strong> (Slide 1–25) &nbsp;|&nbsp; Bản rút gọn: 8 phút &nbsp;|&nbsp; Slide 26 (ẩn) dự phòng số liệu chi tiết cho Hội đồng</div>
+  <div class="ach-bot" style="margin-top:26px;">
+    <div class="ach-card" style="border-color:#15803D;background:#F0FDF4;height:2.42in;text-align:center;">
+      <div class="ach-bar" style="background:#15803D;"></div>
+      <div class="ach-body" style="padding:18px 22px;">
+        <span class="ach-badge" style="background:#15803D;">04</span>
+        <div class="ach-hero" style="color:#15803D;font-size:29px;">MED 2,06 thấp nhất</div>
+        <div class="ach-desc" style="font-size:16.8px;">M4 dẫn đầu toàn bảng trên 3.332 mẫu test<br/>Giảm công sức sửa tay 1–2 token khi hậu kiểm</div>
+      </div>
+    </div>
+    <div class="ach-card" style="border-color:#D97706;background:#FFFBEB;height:2.42in;text-align:center;">
+      <div class="ach-bar" style="background:#D97706;"></div>
+      <div class="ach-body" style="padding:18px 22px;">
+        <span class="ach-badge" style="background:#D97706;">05</span>
+        <div class="ach-hero" style="color:#D97706;font-size:28px;">Demo App + Provenance</div>
+        <div class="ach-desc" style="font-size:16.8px;">Expression Page Explorer chạy checkpoint thật<br/>Khóa run ID, commit, SHA-256 &amp; negative results</div>
+      </div>
+    </div>
+  </div>
   {_footer("2 / 25")}
 </div>
 
-<!-- SLIDE 3 -->
-{_divider("01", "Bối cảnh,<br/>Khoảng trống &amp;<br/>Mục tiêu nghiên cứu", "Vì sao HMER khó hơn OCR thường và tại sao khảo sát Feature-Grid GAT?", "• Thách thức 2D → 1D<br/>• Symbol Graph vs Grid<br/>• Mục tiêu &amp; RQ1–RQ4<br/>• Phạm vi đề án", 3)}
+<!-- SLIDE 3: Visual Agenda -->
+<div class="slide">
+  <div class="topbar"></div>
+  {_header("LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo", "Từ bài toán không gian 2D → Kiến trúc CNN–GAT → Giao thức kiểm toán → Kết quả & Demo → Tầm nhìn")}
+  <div class="agenda5">
+    <div class="card" style="padding:0;overflow:hidden;border-color:#1D6FA5;height:4.55in;">
+      <div style="background:#1D6FA5;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">01</div>
+      <div style="padding:18px 14px;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Bối cảnh &amp;<br/>Mục tiêu</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#1D6FA5;">Slide 4–6<br/>~1m 25s</div>
+        <div style="font-size:15px;line-height:1.55;margin-top:14px;">HMER 2D → 1D<br/>Grid vs Symbol<br/>4 câu hỏi RQ1–4</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;border-color:#0B1F3A;height:4.55in;">
+      <div style="background:#0B1F3A;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">02</div>
+      <div style="padding:18px 14px;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kiến trúc<br/>CNN–GAT</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0B1F3A;">Slide 7–13<br/>~3m 35s</div>
+        <div style="font-size:15px;line-height:1.55;margin-top:14px;">Pipeline 5 khối<br/>Grid 8 hướng<br/>PE trước vs sau</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;border-color:#0D9488;height:4.55in;">
+      <div style="background:#0D9488;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">03</div>
+      <div style="padding:18px 14px;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Dữ liệu &amp;<br/>Giao thức</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0D9488;">Slide 14–16<br/>~1m 20s</div>
+        <div style="font-size:15px;line-height:1.55;margin-top:14px;">12.168 mẫu thật<br/>Cấu hình M1–M5<br/>Hồ sơ Provenance</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;border-color:#D97706;height:4.55in;">
+      <div style="background:#D97706;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">04</div>
+      <div style="padding:18px 14px;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết quả,<br/>Lỗi &amp; Demo</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#D97706;">Slide 17–23<br/>~4m 05s</div>
+        <div style="font-size:15px;line-height:1.55;margin-top:14px;">ExpRate &amp; MED<br/>Ảnh thật M3 thắng<br/>Demo Expression</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;border-color:#15803D;height:4.55in;">
+      <div style="background:#15803D;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">05</div>
+      <div style="padding:18px 14px;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết luận &amp;<br/>Lộ trình</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#15803D;">Slide 24–25<br/>~1m 25s</div>
+        <div style="font-size:15px;line-height:1.55;margin-top:14px;">Đóng góp cốt lõi<br/>Hạn chế minh bạch<br/>Sparse GAT O(N)</div>
+      </div>
+    </div>
+  </div>
+  {_footer("3 / 25")}
+</div>
 
 <!-- SLIDE 4 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 01 • BỐI CẢNH", "HMER phải hiểu cấu trúc không gian 2D, không chỉ nhận dạng ký tự", "Một token sai hoặc mất dấu ngoặc nhọn làm sụp đổ ngữ nghĩa cả công thức (ExpRate = 0%)")}
-  <div class="pic-frame" style="height:4.82in;"><img src="{u('ann_02_hmer_2d_to_1d.png')}" /></div>
+  {_header("PHẦN 01 • BỐI CẢNH", "HMER phải hiểu cấu trúc 2D, không chỉ đọc từng ký tự", "Chỉ sai một dấu ngoặc nhọn hay chỉ số là cả công thức LaTeX mất điểm tuyệt đối (ExpRate = 0%)")}
+  <div class="pic-frame" style="height:4.44in;"><img src="{u('ann_02_hmer_2d_to_1d.png')}" /></div>
   <div class="chips3">
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;">Biến thiên nét viết</strong><div style="font-size:11.5px;margin-top:3px;">Kích thước, độ nghiêng, khoảng cách ký hiệu rất đa dạng.</div></div>
-    <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;">Quan hệ lồng ghép 2D</strong><div style="font-size:11.5px;margin-top:3px;">Phân số, chỉ số trên/dưới, căn thức, tích phân tạo cây cấu trúc sâu.</div></div>
-    <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;">Đánh giá khắt khe</strong><div style="font-size:11.5px;margin-top:3px;">ExpRate đòi hỏi khớp 100% chuỗi token LaTeX — cần đo thêm MED.</div></div>
+    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;font-size:16px;">Biến thiên nét viết</strong><div style="font-size:15px;margin-top:6px;line-height:1.35;">Cỡ chữ, độ nghiêng,<br/>khoảng cách rất đa dạng.</div></div>
+    <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;font-size:16px;">Quan hệ lồng ghép 2D</strong><div style="font-size:15px;margin-top:6px;line-height:1.35;">Phân số, mũ, căn thức<br/>tạo cây cấu trúc sâu.</div></div>
+    <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;font-size:16px;">Đánh giá khắt khe</strong><div style="font-size:15px;margin-top:6px;line-height:1.35;">ExpRate đòi khớp 100%<br/>→ Cần đo thêm MED.</div></div>
   </div>
   {_footer("4 / 25")}
 </div>
@@ -246,10 +302,10 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 5 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 01 • KHOẢNG TRỐNG", "Symbol Layout Graph vs Feature-Grid Graph (Hướng đề xuất)", "Dung hòa giữa CNN–Transformer học ngầm và Symbol Graph phụ thuộc nhãn bounding box")}
-  <div class="pic-frame" style="height:4.78in;"><img src="{u('ann_03_grid_vs_symbol.png')}" /></div>
-  <div class="card soft-amber" style="margin-top:10px;font-size:12.5px;line-height:1.45;">
-    <strong>Định vị Novelty trung thực (Chương 2, mục 2.4):</strong> Đề án kế thừa khung TAMER (AAAI 2025) và khảo sát cách tích hợp Feature-Grid GAT + vị trí 2D PE — không tuyên bố thay thế Symbol Graph (Peng 2021, GRN, GETD) hay là công trình GNN đầu tiên cho HMER.
+  {_header("PHẦN 01 • KHOẢNG TRỐNG", "Symbol Layout Graph vs Feature-Grid Graph (Hướng đề xuất)", "Cầu nối gọn nhẹ giữa CNN–Transformer học ngầm và Symbol Graph phụ thuộc nhãn bounding box")}
+  <div class="pic-frame" style="height:4.62in;"><img src="{u('ann_03_grid_vs_symbol.png')}" /></div>
+  <div class="card soft-amber" style="margin-top:20px;font-size:16px;text-align:center;color:#0B1F3A;">
+    <strong>Định vị trung thực (Mục 2.4):</strong> Kế thừa TAMER (AAAI 2025) để khảo sát Feature-Grid GAT + 2D PE — không đòi hỏi nhãn BBox ký hiệu phụ.
   </div>
   {_footer("5 / 25")}
 </div>
@@ -257,44 +313,44 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 6 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 01 • MỤC TIÊU", "Bốn câu hỏi nghiên cứu (RQ1–RQ4) & Phạm vi đề án", "Ánh xạ chặt chẽ từng câu hỏi nghiên cứu tới đối chứng thực nghiệm M1–M5 và bằng chứng")}
-  <div style="display:grid;grid-template-columns:2.1fr 1fr;gap:16px;margin-top:14px;">
-    <table style="margin-top:0;height:4.4in;">
-      <thead><tr><th>Câu hỏi nghiên cứu</th><th>Đối chứng</th><th>Metric chính</th><th>Ghi chú thiết kế</th></tr></thead>
+  {_header("PHẦN 01 • MỤC TIÊU", "Bốn câu hỏi nghiên cứu (RQ1–RQ4) & Phạm vi đề án", "Mỗi câu hỏi đều gắn trực tiếp với cặp đối chứng M1–M5 và dữ liệu đo lường rõ ràng")}
+  <div style="display:grid;grid-template-columns:1.95fr 1fr;gap:24px;margin-top:18px;">
+    <table style="margin-top:0;height:4.45in;font-size:14.5px;">
+      <thead><tr><th>Câu hỏi nghiên cứu</th><th>Cặp đo</th><th>Chỉ số</th><th>Thiết kế</th></tr></thead>
       <tbody>
-        <tr><td>RQ1: GAT có vượt baseline?</td><td>M1 vs M3</td><td>ExpRate, MED</td><td>Giữ nguyên M1 làm mốc đối chứng công bằng</td></tr>
-        <tr class="hl"><td>RQ2: PE đặt trước hay sau GAT?</td><td>M2 vs M3</td><td>ExpRate macro</td><td>Đối chứng SẠCH NHẤT (chỉ đổi vị trí 2D PE)</td></tr>
-        <tr><td>RQ3: Coord-Aware M4 giảm MED?</td><td>M3 vs M4</td><td>MED, ≤ 2</td><td>Đổi 4 biến đồng thời → không quy riêng bias</td></tr>
-        <tr><td>RQ4: Tăng 2L/8H có cải thiện?</td><td>M4 vs M5</td><td>ExpRate, MED</td><td>Đổi cả lớp &amp; head → negative result M5</td></tr>
+        <tr><td>RQ1: GAT vượt baseline?</td><td>M1 vs M3</td><td>ExpRate, MED</td><td>Giữ M1 làm mốc</td></tr>
+        <tr class="hl"><td>RQ2: PE trước hay sau GAT?</td><td>M2 vs M3</td><td>ExpRate</td><td>SẠCH NHẤT (1 biến)</td></tr>
+        <tr><td>RQ3: M4 giảm MED?</td><td>M3 vs M4</td><td>MED, ≤2</td><td>Đổi 4 biến cùng lúc</td></tr>
+        <tr><td>RQ4: 2L/8H có tốt hơn?</td><td>M4 vs M5</td><td>ExpRate, MED</td><td>Negative result M5</td></tr>
       </tbody>
     </table>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card soft-blue"><strong style="color:#1D6FA5;">✓ Trong phạm vi đề án</strong><ul><li>HMER ngoại tuyến (raster 1 kênh → LaTeX).</li><li>DenseNet + Grid Graph 8 hướng + GAT + Transformer.</li><li>Kiểm toán Provenance &amp; phân tích lỗi JSON.</li></ul></div>
-      <div class="card soft-red"><strong style="color:#B91C1C;">✕ Ngoài phạm vi đề án</strong><ul><li>Không nhận dạng nét bút online theo thời gian.</li><li>Không phát hiện bounding box cấp ký hiệu / SLG.</li><li>Không kiểm tra ngữ nghĩa toán học bằng CAS.</li></ul></div>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card soft-blue" style="flex:1;"><strong style="color:#1D6FA5;font-size:17px;">✓ Trong phạm vi</strong><ul><li>HMER ngoại tuyến ảnh 1 kênh.</li><li>DenseNet + Grid 8 hướng + GAT.</li><li>Kiểm toán Provenance &amp; lỗi JSON.</li></ul></div>
+      <div class="card soft-red" style="flex:1;"><strong style="color:#B91C1C;font-size:17px;">✕ Ngoài phạm vi</strong><ul><li>Không nhận nét bút online.</li><li>Không BBox ký hiệu / SLG.</li><li>Không giải toán bằng CAS.</li></ul></div>
     </div>
   </div>
-  <div class="navy-bar" style="margin-top:18px;">Mục tiêu cốt lõi: Thiết lập pipeline Feature-Grid GAT minh bạch, kiểm chứng trung thực cả kết quả thuận lợi lẫn kết quả âm (M2, M5).</div>
+  <div class="navy-bar">Mục tiêu cốt lõi: Thiết lập pipeline Feature-Grid GAT minh bạch — tôn vinh phát hiện đúng, giữ nguyên kết quả âm.</div>
   {_footer("6 / 25")}
 </div>
 
 <!-- SLIDE 7 -->
-{_divider("02", "Phương pháp đề xuất:<br/>CNN–Grid Graph/GAT<br/>Transformer Decoder", "Chi tiết dòng biến đổi tensor, DenseNet, GAT, thứ tự 2D PE và Decoder ARM", "• Pipeline 5 khối<br/>• DenseNet đúng code<br/>• Grid Graph 8 hướng<br/>• PE trước vs sau GAT<br/>• Relative Bias &amp; ARM", 7)}
+{_divider("02", "Kiến trúc đề xuất:<br/>CNN–Grid Graph/GAT<br/>Transformer Decoder", "Hành trình từ ảnh xám viết tay qua DenseNet,<br/>đồ thị 8 hướng, 2D PE đến chuỗi LaTeX", "• Pipeline 5 khối<br/>• DenseNet (theo mã nguồn)<br/>• Grid Graph 8 hướng<br/>• PE trước vs sau GAT<br/>• Relative Bias &amp; ARM", 7)}
 
 <!-- SLIDE 8 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • KIẾN TRÚC", "Pipeline end-to-end: DenseNet → Grid Graph/GAT → 2D PE → Decoder", "Học trực tiếp từ cặp (ảnh, chuỗi LaTeX); điểm nhấn kiến trúc nằm ở bước ④ cộng 2D PE sau GAT")}
-  <div class="pic-frame" style="height:4.35in;"><img src="{u('ann_04_pipeline_hero.png')}" /></div>
-  <div style="display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr 22px 1fr;align-items:center;margin-top:14px;">
-    <div class="card" style="text-align:center;border-color:#1D6FA5;"><div class="mono" style="font-size:11.5px;font-weight:700;color:#0B1F3A;">I: B×1×H₀×W₀</div><div style="font-size:11px;color:#64748B;margin-top:4px;">Ảnh xám + mask</div></div>
-    <div style="text-align:center;color:#D97706;font-weight:800;">→</div>
-    <div class="card" style="text-align:center;border-color:#1D6FA5;"><div class="mono" style="font-size:11.5px;font-weight:700;color:#0B1F3A;">F: B×256×H×W</div><div style="font-size:11px;color:#64748B;margin-top:4px;">H≈⌈H₀/16⌉, W≈⌈W₀/16⌉</div></div>
-    <div style="text-align:center;color:#D97706;font-weight:800;">→</div>
-    <div class="card" style="text-align:center;border-color:#1D6FA5;"><div class="mono" style="font-size:11.5px;font-weight:700;color:#0B1F3A;">X: B×HW×256</div><div style="font-size:11px;color:#64748B;margin-top:4px;">Flatten thành N nút</div></div>
-    <div style="text-align:center;color:#D97706;font-weight:800;">→</div>
-    <div class="card soft-green" style="text-align:center;"><div class="mono" style="font-size:11.5px;font-weight:700;color:#15803D;">Z: B×H×W×256</div><div style="font-size:11px;color:#15803D;margin-top:4px;">GAT+LN rồi + 2D PE</div></div>
-    <div style="text-align:center;color:#D97706;font-weight:800;">→</div>
-    <div class="card" style="text-align:center;border-color:#0B1F3A;"><div class="mono" style="font-size:11.5px;font-weight:700;color:#0B1F3A;">y: 2B×T×113</div><div style="font-size:11px;color:#64748B;margin-top:4px;">Logits L2R &amp; R2L</div></div>
+  {_header("PHẦN 02 • KIẾN TRÚC", "Pipeline 5 khối: DenseNet → Grid GAT → 2D PE → Decoder", "Điểm nhấn thiết kế nằm ở khối ④: cộng 2D Positional Encoding sau khi GAT hoàn tất truyền tin")}
+  <div class="pic-frame" style="height:4.30in;"><img src="{u('ann_04_pipeline_hero.png')}" /></div>
+  <div style="display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr 28px 1fr;align-items:center;margin-top:20px;">
+    <div class="card" style="text-align:center;border-color:#1D6FA5;padding:16px 8px;"><div class="mono" style="font-size:13.5px;font-weight:700;color:#0B1F3A;">B×1×H₀×W₀</div><div style="font-size:14px;color:#64748B;margin-top:8px;">Ảnh xám + mask</div></div>
+    <div style="text-align:center;color:#D97706;font-weight:800;font-size:20px;">→</div>
+    <div class="card" style="text-align:center;border-color:#1D6FA5;padding:16px 8px;"><div class="mono" style="font-size:13.5px;font-weight:700;color:#0B1F3A;">B×256×H×W</div><div style="font-size:14px;color:#64748B;margin-top:8px;">H≈⌈H₀/16⌉</div></div>
+    <div style="text-align:center;color:#D97706;font-weight:800;font-size:20px;">→</div>
+    <div class="card" style="text-align:center;border-color:#1D6FA5;padding:16px 8px;"><div class="mono" style="font-size:13.5px;font-weight:700;color:#0B1F3A;">B×HW×256</div><div style="font-size:14px;color:#64748B;margin-top:8px;">Trải N nút</div></div>
+    <div style="text-align:center;color:#D97706;font-weight:800;font-size:20px;">→</div>
+    <div class="card soft-green" style="text-align:center;border-width:2px;padding:16px 8px;"><div class="mono" style="font-size:13.5px;font-weight:700;color:#0B1F3A;">B×H×W×256</div><div style="font-size:14px;color:#15803D;font-weight:700;margin-top:8px;">GAT → cộng 2D PE</div></div>
+    <div style="text-align:center;color:#D97706;font-weight:800;font-size:20px;">→</div>
+    <div class="card" style="text-align:center;border-color:#1D6FA5;padding:16px 8px;"><div class="mono" style="font-size:13.5px;font-weight:700;color:#0B1F3A;">2B×T×113</div><div style="font-size:14px;color:#64748B;margin-top:8px;">Logits L2R/R2L</div></div>
   </div>
   {_footer("8 / 25")}
 </div>
@@ -302,36 +358,35 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 9 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • ENCODER CNN", "Bộ mã hóa DenseNet & Hiệu đính công thức khớp 100% mã nguồn", "Khai thác nối kênh dày đặc (k=24, 3 blocks × 16 layers) với giảm mẫu mặt nạ đồng bộ")}
-  <div class="pic-frame" style="height:4.86in;"><img src="{u('chart_densenet_tensor.png')}" /></div>
-  <div class="card soft-blue" style="margin-top:10px;font-size:12.5px;"><strong>Vai trò:</strong> Chiếu đặc trưng 1×1 về <code>d = 256</code> kênh trước khi trải thành đồ thị. Mặt nạ <code>out_mask</code> đảm bảo các ô padding không bao giờ tham gia message passing hay cross-attention.</div>
+  {_header("PHẦN 02 • ENCODER CNN", "Bộ mã hóa DenseNet — Khớp 100% mã nguồn encoder.py", "Khai thác kết nối dày đặc (k=24, 3 blocks × 16 layers) kèm mặt nạ giảm mẫu đồng bộ")}
+  <div class="pic-frame" style="height:4.62in;"><img src="{u('chart_densenet_tensor.png')}" /></div>
+  <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:16px;color:#0B1F3A;"><strong>Chiếu 1×1 về d = 256 kênh &nbsp;•&nbsp; Mặt nạ <code>out_mask</code> chặn tuyệt đối ô padding khỏi truyền tin GAT &amp; Cross-Attention.</strong></div>
   {_footer("9 / 25")}
 </div>
 
 <!-- SLIDE 10 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • GRID GRAPH & GAT", "Cơ chế Grid Graph 8 hướng & Vector Attention dùng chung trong GAT", "Mỗi ô feature map là một đỉnh; cạnh nối 8 hướng + self-loop; ngắt hoàn toàn cạnh tới vùng padding")}
-  <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:10px;">
+  {_header("PHẦN 02 • GRID GRAPH & GAT", "Grid Graph 8 hướng & Vector Attention dùng chung", "Mỗi ô feature map là một nút; nối 8 hướng + self-loop; ngắt toàn bộ cạnh tới vùng padding")}
+  <div style="display:grid;grid-template-columns:1.38fr 1fr;gap:24px;margin-top:16px;">
     <div class="pic-frame" style="height:5.52in;margin-top:0;"><img src="{u('ann_05_grid_8neighbor.png')}" /></div>
-    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;height:5.52in;">
-      <div>
-        <strong style="color:#0B1F3A;font-size:14.5px;">Cài đặt thực tế (<code>encoder.py</code> &amp; <code>gat.py</code>)</strong>
-        <ul>
-          <li><strong>Ánh xạ chỉ số:</strong> <code>i = r·W + c</code>, tổng <code>N = H·W</code> đỉnh.</li>
-          <li><strong>Residual + LayerNorm:</strong> <code>X_G = LN(X + GAT(X, A))</code>.</li>
-          <li><strong>Shared vector <code>self.a</code>:</strong> Shape <code>(2·d_k, 1)</code> dùng chung giữa các head; tính bằng <code>e₁ + e₂</code>.</li>
-          <li><strong>ELU + Dropout:</strong> Đặt giữa các lớp GAT khi <code>num_layers &gt; 1</code> (M3, M5).</li>
+    <div style="display:flex;flex-direction:column;gap:20px;height:5.52in;">
+      <div class="card" style="flex:1.05;">
+        <strong style="color:#0B1F3A;font-size:17.5px;">Thiết kế thực tế (<code>encoder.py</code> &amp; <code>gat.py</code>)</strong>
+        <ul style="margin-top:12px;">
+          <li style="font-size:15.8px;margin-bottom:9px;"><strong>Chỉ số nút:</strong> <code>i = r·W + c</code>, tổng <code>N = H·W</code>.</li>
+          <li style="font-size:15.8px;margin-bottom:9px;"><strong>Residual + LN:</strong> <code>X_G = LN(X + GAT(X, A))</code>.</li>
+          <li style="font-size:15.8px;margin-bottom:9px;"><strong>Shared <code>self.a</code>:</strong> Cộng <code>e₁ + e₂</code>, gọn nhẹ bộ nhớ.</li>
+          <li style="font-size:15.8px;margin-bottom:6px;"><strong>ELU + Dropout:</strong> Giữa 2 lớp GAT (M3, M5).</li>
         </ul>
       </div>
-      <div style="background:#0F172A;color:#BAE6FD;border:1.5px solid #38BDF8;border-radius:8px;padding:12px 14px;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.55;">
-        # gat.py:28, 117–125<br/>
-        self.a = Parameter(2*head_dim, 1)<br/>
-        a1, a2 = a[:d_k], a[d_k:]<br/>
-        e = (Wh @ a1) + (Wh @ a2).T<br/>
-        # encoder.py:242–247<br/>
-        adj.masked_fill_(pad_mask, 0)<br/>
-        adj[:, idx, idx] = 1  # self-loop
+      <div style="flex:0.95;background:#0F172A;color:#F1F5F9;border:2px solid #38BDF8;border-radius:12px;padding:18px 22px;font-family:'Courier New',monospace;font-size:15.2px;font-weight:700;line-height:1.68;display:flex;flex-direction:column;justify-content:center;">
+        <span style="color:#94A3B8;font-weight:400;"># gat.py:28, 117–125</span>
+        self.a = Param(2*d_k, 1)<br/>
+        e = (Wh@a1) + (Wh@a2).T<br/>
+        <span style="color:#94A3B8;font-weight:400;"># encoder.py:242–247</span>
+        adj.masked_fill_(pad, 0)<br/>
+        <span style="color:#BAE6FD;">adj[:, idx, idx] = 1</span>
       </div>
     </div>
   </div>
@@ -341,78 +396,78 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 11 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • PHÁT HIỆN CỐT LÕI", "Thứ tự 2D Positional Encoding: PE trước GAT (M2) vs sau GAT (M3)", "Cặp đối chứng sạch nhất (cùng 2L/8H, cùng GAT chuẩn) làm rõ lý do M3 phục hồi +1,33 điểm phần trăm")}
-  <div class="pic-frame" style="height:4.96in;"><img src="{u('ann_06_pe_before_after.png')}" /></div>
-  <div class="card soft-green" style="margin-top:10px;text-align:center;font-size:12.8px;color:#15803D;"><strong>Bài học kiến trúc:</strong> Để GAT tổng hợp đặc trưng thị giác thuần túy trước, rồi mới cộng <code>ImgPosEnc</code> (sin/cos chuẩn hóa) ngay trước Decoder giúp giữ sắc nét tọa độ 2D.</div>
+  {_header("PHẦN 02 • PHÁT HIỆN CỐT LÕI", "Đặt 2D PE trước GAT (M2) hay sau GAT (M3)?", "Đối chứng 1 biến sạch nhất (cùng 2L/8H) giải thích vì sao M3 phục hồi +1,33 điểm phần trăm")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('ann_06_pe_before_after.png')}" /></div>
+  <div class="card soft-green" style="margin-top:20px;text-align:center;font-size:16px;color:#15803D;border-width:2px;"><strong>Bài học vàng:</strong> GAT tổng hợp thị giác thuần túy trước → Cộng 2D PE ngay trước Decoder giữ tọa độ sắc nét (+1,33 đpt).</div>
   {_footer("11 / 25")}
 </div>
 
 <!-- SLIDE 12 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • COORDINATE-AWARE GAT", "Relative Position Bias 9 hướng (M4/M5) & Giả thuyết Over-smoothing", "Bổ sung inductive bias hình học cục bộ 1 bước trên lưới 8 hướng trước LeakyReLU(0,2)")}
-  <div class="pic-frame" style="height:4.96in;"><img src="{u('ann_07_bias_oversmooth.png')}" /></div>
-  <div class="card soft-amber" style="margin-top:10px;text-align:center;font-size:12.4px;"><strong>Lưu ý khoa học:</strong> M3→M4 đổi đồng thời 4 yếu tố (bias, 2L→1L, 8H→4H, dropout 0,1→0,2); M4→M5 đổi 2 yếu tố (lớp &amp; head). Over-smoothing là <em>giả thuyết kỹ thuật</em> cần kiểm chứng.</div>
+  {_header("PHẦN 02 • COORD-AWARE GAT", "Relative Bias 9 hướng (M4/M5) & Giả thuyết Over-smoothing", "Bổ sung thiên kiến hướng tương đối cục bộ (Δr, Δc) ∈ {−1, 0, +1}² trước LeakyReLU(0,2)")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('ann_07_bias_oversmooth.png')}" /></div>
+  <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:15.5px;"><strong>Thận trọng khoa học:</strong> M3→M4 đổi 4 biến (bias, 2L→1L, 8H→4H, drop 0,1→0,2); Over-smoothing là <em>giả thuyết</em> cần kiểm chứng.</div>
   {_footer("12 / 25")}
 </div>
 
 <!-- SLIDE 13 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • DECODER & LOSS", "Transformer Decoder, Coverage ARM & Huấn luyện hai chiều", "Kế thừa trọn vẹn từ CoMER & TAMER để đảm bảo so sánh công bằng giữa M1 (không GAT) và M2–M5")}
-  <div class="pic-frame" style="height:4.96in;"><img src="{u('chart_decoder_arm.png')}" /></div>
-  <div class="card soft-blue" style="margin-top:10px;text-align:center;font-size:12.4px;"><strong>Giải thích chi tiết code:</strong> <code>vocab_size</code> trong <code>crohme.yaml</code> = <strong>113</strong> (110 ký hiệu + <code>&lt;pad&gt;</code>, <code>&lt;sos&gt;</code>, <code>&lt;eos&gt;</code>), ghi đè default 114 trong chữ ký hàm <code>tamer.py</code>.</div>
+  {_header("PHẦN 02 • DECODER & LOSS", "Transformer Decoder, Coverage ARM & Huấn luyện hai chiều", "Giữ cố định Decoder từ CoMER & TAMER để so sánh hoàn toàn công bằng giữa M1 và M2–M5")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_decoder_arm.png')}" /></div>
+  <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:16px;color:#0B1F3A;"><strong>Kiểm toán config:</strong> <code>vocab_size</code> = <strong>113</strong> (110 ký hiệu + <code>&lt;pad&gt;</code>, <code>&lt;sos&gt;</code>, <code>&lt;eos&gt;</code>) trong <code>crohme.yaml</code> &nbsp;•&nbsp; Beam size = 10.</div>
   {_footer("13 / 25")}
 </div>
 
 <!-- SLIDE 14 -->
-{_divider("03", "Dữ liệu CROHME &amp;<br/>Giao thức thực nghiệm", "Quy mô dữ liệu thật, 5 cấu hình M1–M5 và hồ sơ kiểm toán Provenance", "• 12.168 mẫu CROHME<br/>• 4 mẫu viết tay thật<br/>• Bảng M1–M5 &amp; Commit<br/>• 2×Tesla T4, 100 ep<br/>• Selection bias 2014", 14)}
+{_divider("03", "Dữ liệu CROHME &amp;<br/>Giao thức thực nghiệm", "12.168 mẫu viết tay thật, 5 cấu hình M1–M5<br/>và hồ sơ kiểm toán Provenance toàn diện", "• 12.168 mẫu CROHME<br/>• 4 ảnh thật 2019<br/>• Bảng M1–M5 &amp; Commit<br/>• 2×Tesla T4, 100 ep<br/>• Selection bias 2014", 14)}
 
 <!-- SLIDE 15 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật (2019)", "Ảnh raster ngoại tuyến 1 kênh nền đen nét trắng (hiển thị đảo màu dễ đọc trên slide)")}
-  <div class="pic-frame" style="height:4.96in;"><img src="{u('chart_01_crohme_splits.png')}" /></div>
-  <div class="card soft-amber" style="margin-top:10px;text-align:center;font-size:12.2px;"><strong>Minh bạch dữ liệu:</strong> <code>CROHME.zip</code> SHA-256 <code>bc456695...</code> | <code>HMEDatamodule</code> gán <code>test_folder="2014"</code> cho cả val &amp; test (selection bias riêng 2014); 2016 &amp; 2019 độc lập.</div>
+  {_header("PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật", "Ảnh raster 1 kênh nền đen nét trắng (hiển thị đảo màu rõ nét trên slide)")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_01_crohme_splits.png')}" /></div>
+  <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:15.5px;"><strong>Minh bạch dữ liệu:</strong> <code>CROHME.zip</code> SHA-256 <code>bc456695...</code> &nbsp;•&nbsp; 2014 dùng chung val/test; 2016 (1.147) &amp; 2019 (1.199) hoàn toàn độc lập.</div>
   {_footer("15 / 25")}
 </div>
 
 <!-- SLIDE 16 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 03 • CẤU HÌNH & PROVENANCE", "Thiết kế 5 cấu hình M1–M5 & Giao thức huấn luyện đã kiểm toán", "Đóng băng Run ID, commit huấn luyện, checkpoint và artifact pred_YYYY.json / errors_YYYY.json")}
+  {_header("PHẦN 03 • PROVENANCE", "5 Cấu hình M1–M5 & Giao thức huấn luyện đã kiểm toán", "Đóng băng Run ID, commit huấn luyện, checkpoint và toàn bộ pred_YYYY.json / errors_YYYY.json")}
   <div class="kpi4">
-    <div style="background:#0B1F3A;color:#fff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:21px;font-weight:800;">2 × T4 GPU</div><div style="font-size:11px;color:#E2E8F0;margin-top:4px;">Kaggle train FP16 (local: 1 GPU)</div></div>
-    <div style="background:#1D6FA5;color:#fff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:21px;font-weight:800;">100 Epochs</div><div style="font-size:11px;color:#E2E8F0;margin-top:4px;">Seed = 7 (1 run) | Val mỗi 2 ep</div></div>
-    <div style="background:#0D9488;color:#fff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:21px;font-weight:800;">Adadelta 1.0</div><div style="font-size:11px;color:#E2E8F0;margin-top:4px;">Milestones [300,350] → LR = 1.0</div></div>
-    <div style="background:#D97706;color:#fff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:21px;font-weight:800;">Max 320.000</div><div style="font-size:11px;color:#FFFBEB;margin-top:4px;">Dynamic batch ≤8/GPU | Beam 10</div></div>
+    <div style="background:#0B1F3A;color:#fff;border-radius:12px;padding:15px 12px;text-align:center;"><div style="font-size:23px;font-weight:800;">2 × T4 GPU</div><div style="font-size:13px;color:#E2E8F0;margin-top:6px;">Kaggle FP16 (local: 1 GPU)</div></div>
+    <div style="background:#1D6FA5;color:#fff;border-radius:12px;padding:15px 12px;text-align:center;"><div style="font-size:23px;font-weight:800;">100 Epochs</div><div style="font-size:13px;color:#E2E8F0;margin-top:6px;">Seed = 7 | Check mỗi 2 ep</div></div>
+    <div style="background:#0D9488;color:#fff;border-radius:12px;padding:15px 12px;text-align:center;"><div style="font-size:23px;font-weight:800;">Adadelta 1,0</div><div style="font-size:13px;color:#E2E8F0;margin-top:6px;">Milestones [300,350] → LR 1,0</div></div>
+    <div style="background:#D97706;color:#fff;border-radius:12px;padding:15px 12px;text-align:center;"><div style="font-size:23px;font-weight:800;">Max 320.000</div><div style="font-size:13px;color:#FFFBEB;margin-top:6px;">Dynamic batch ≤8 | Beam 10</div></div>
   </div>
-  <table style="margin-top:16px;">
-    <thead><tr><th>Mã</th><th>Cấu hình / Vai trò</th><th>Lớp / Head</th><th>Vị trí PE</th><th>Bias &amp; Drop</th><th>Run Name / Commit</th></tr></thead>
+  <table style="margin-top:22px;font-size:13.8px;">
+    <thead><tr><th>Mã</th><th>Vai trò</th><th>Lớp/Head</th><th>Vị trí PE</th><th>Bias / Drop</th><th>Run Name / Commit</th></tr></thead>
     <tbody>
-      <tr><td>M1</td><td><code>1_Baseline</code> (Mốc gốc)</td><td>Không GAT</td><td>Sau DenseNet</td><td>—</td><td>W&amp;B <code>8ivyzmlm</code> / <code>26318be</code></td></tr>
-      <tr><td>M2</td><td><code>2_Naive_GNN_PE_Before</code></td><td>2L / 8H</td><td>TRƯỚC GAT</td><td>Không / 0,1</td><td><code>colorful-moose-173</code> / <code>c367169</code></td></tr>
-      <tr class="hl"><td>M3</td><td><code>3_Corrected_GNN_PE_After</code> (Chính)</td><td>2L / 8H</td><td>SAU GAT</td><td>Không / 0,1</td><td><code>defiant-mole-974</code> / <code>fd40fe7</code></td></tr>
-      <tr><td>M4</td><td><code>4_Coord_Aware_GAT_1L_4H</code></td><td>1L / 4H</td><td>SAU GAT</td><td>9 hướng / 0,2</td><td><code>skittish-worm-90</code> / <code>8f2af9e</code></td></tr>
-      <tr><td>M5</td><td><code>5_Coord_Aware_GAT_2L_8H</code> (Negative)</td><td>2L / 8H</td><td>SAU GAT</td><td>9 hướng / 0,2</td><td><code>welcoming-dog-350</code> / <code>29aa18b</code></td></tr>
+      <tr><td>M1</td><td>Baseline (Mốc gốc)</td><td>Không GAT</td><td>Sau CNN</td><td>—</td><td>W&amp;B <code>8ivyzmlm</code> / <code>26318be</code></td></tr>
+      <tr><td>M2</td><td>Naive PE Before</td><td>2L / 8H</td><td>TRƯỚC GAT</td><td>Không / 0,1</td><td><code>colorful-moose-173</code> / <code>c367169</code></td></tr>
+      <tr class="hl"><td>M3</td><td>Corrected (Chính)</td><td>2L / 8H</td><td>SAU GAT</td><td>Không / 0,1</td><td><code>defiant-mole-974</code> / <code>fd40fe7</code></td></tr>
+      <tr><td>M4</td><td>Coord-Aware 1L/4H</td><td>1L / 4H</td><td>SAU GAT</td><td>9 hướng / 0,2</td><td><code>skittish-worm-90</code> / <code>8f2af9e</code></td></tr>
+      <tr><td>M5</td><td>Coord-Aware (Negative)</td><td>2L / 8H</td><td>SAU GAT</td><td>9 hướng / 0,2</td><td><code>welcoming-dog-350</code> / <code>29aa18b</code></td></tr>
     </tbody>
   </table>
-  <div class="card soft-blue" style="margin-top:16px;font-size:12.4px;"><strong>Kiểm toán mã nguồn:</strong> Callback early stopping KHÔNG bật (tham số <code>early_stopping: false</code> chỉ điều khiển beam search). <code>ModelCheckpoint</code> lưu <code>best_model.ckpt</code> theo <code>val_ExpRate</code> cao nhất.</div>
+  <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:15.5px;color:#0B1F3A;"><strong>Kiểm toán mã nguồn:</strong> <code>early_stopping: false</code> chỉ điều khiển beam search &nbsp;•&nbsp; Lưu <code>best_model.ckpt</code> theo <code>val_ExpRate</code> cao nhất.</div>
   {_footer("16 / 25")}
 </div>
 
 <!-- SLIDE 17 -->
-{_divider("04", "Kết quả thực nghiệm,<br/>Phân tích lỗi &amp;<br/>Demo ứng dụng", "Đối chiếu định lượng M1–M5, mẫu thật CROHME 2019 và ứng dụng Expression Page Explorer", "• ExpRate 3 năm<br/>• MED &amp; Dung sai ≤2<br/>• Waterfall M1→M5<br/>• Gallery M3 thắng thật<br/>• 625 lỗi &amp; Demo thật", 17)}
+{_divider("04", "Kết quả thực nghiệm,<br/>Phân tích lỗi &amp;<br/>Demo ứng dụng", "Bằng chứng định lượng trên 3.332 mẫu, ảnh thật CROHME 2019 và Expression Page Explorer", "• ExpRate 3 năm<br/>• MED &amp; Dung sai ≤2<br/>• Waterfall M1→M5<br/>• 4 mẫu M3 thắng thật<br/>• 625 lỗi &amp; Demo App", 17)}
 
 <!-- SLIDE 18 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • KẾT QUẢ EXPRATE", "ExpRate qua 3 năm CROHME: M1 dẫn đầu Macro, M3 nhất nhóm GAT", "Toàn bộ con số được tính lại trực tiếp từ artifact pred_YYYY.json (3.332 mẫu test mỗi mô hình)")}
-  <div class="pic-frame" style="height:4.80in;"><img src="{u('chart_02_exprate_all_years.png')}" /></div>
+  {_header("PHẦN 04 • EXPRATE", "ExpRate 3 năm CROHME: M1 dẫn đầu Macro, M3 nhất nhóm GAT", "Tất cả con số được tính lại trực tiếp từ pred_YYYY.json (3.332 mẫu test mỗi mô hình)")}
+  <div class="pic-frame" style="height:4.44in;"><img src="{u('chart_02_exprate_all_years.png')}" /></div>
   <div class="chips3">
-    <div class="card" style="border-color:#0B1F3A;"><strong style="color:#0B1F3A;">M1 Baseline: 50,10%</strong><div style="font-size:11.5px;margin-top:3px;">Cao nhất trung bình macro (2014: 51,12% | 2019: 48,54%).</div></div>
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;">M3 Chính: 49,17%</strong><div style="font-size:11.5px;margin-top:3px;">Cao nhất nhóm GAT; nhỉnh hơn M1 ở 2016 (+0,09 đpt, 1 seed).</div></div>
-    <div class="card" style="border-color:#B91C1C;"><strong style="color:#B91C1C;">M5 Negative: 43,35%</strong><div style="font-size:11.5px;margin-top:3px;">Giảm sâu ở cả 3 tập, đặc biệt CROHME 2019 còn 37,70%.</div></div>
+    <div class="card" style="border-color:#0B1F3A;"><strong style="color:#0B1F3A;font-size:16px;">M1 Baseline: 50,10%</strong><div style="font-size:14.5px;margin-top:6px;line-height:1.35;">Cao nhất trung bình macro<br/>2014: 51,12% | 2019: 48,54%</div></div>
+    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;font-size:16px;">M3 Chính: 49,17%</strong><div style="font-size:14.5px;margin-top:6px;line-height:1.35;">Nhất nhóm GAT; 2016: 50,74%<br/>(+0,09 đpt so với M1, 1 seed)</div></div>
+    <div class="card" style="border-color:#B91C1C;"><strong style="color:#B91C1C;font-size:16px;">M5 Negative: 43,35%</strong><div style="font-size:14.5px;margin-top:6px;line-height:1.35;">Tụt sâu cả 3 tập dữ liệu<br/>2019 giảm mạnh còn 37,70%</div></div>
   </div>
   {_footer("18 / 25")}
 </div>
@@ -420,47 +475,47 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 19 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • MED & DUNG SAI", "M4 thấp nhất MED Macro (2,06); M3 dẫn đầu CROHME 2019 (MED 2,02)", "ExpRate chỉ đo khớp 100%; MED và ngưỡng ≤ 1, ≤ 2 đo mức độ bảo toàn cấu trúc khi chưa đúng hoàn toàn")}
-  <div class="pic-frame" style="height:4.86in;"><img src="{u('chart_03_med_and_thresholds.png')}" /></div>
-  <div class="card soft-green" style="margin-top:10px;text-align:center;font-size:12.4px;color:#15803D;"><strong>Kiểm toán TB Macro vs TB Pooled (3.332 mẫu):</strong> Thứ hạng giống hệt nhau — M4 (2,06 / 2,06) &lt; M1 (2,10 / 2,10) &lt; M3 (2,14 / 2,13) &lt; M2 (2,21 / 2,21) &lt; M5 (2,65 / 2,66).</div>
+  {_header("PHẦN 04 • MED & DUNG SAI", "M4 dẫn đầu MED Macro (2,06); M3 tốt nhất 2019 (MED 2,02)", "Khi công thức chưa khớp 100%, MED và ngưỡng ≤1, ≤2 phản ánh sát công sức hậu kiểm của người dùng")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_03_med_and_thresholds.png')}" /></div>
+  <div class="card soft-green" style="margin-top:20px;text-align:center;font-size:15.2px;color:#15803D;"><strong>Kiểm toán Macro / Pooled MED (3.332 mẫu):</strong> M4 (2,06/2,06) &lt; M1 (2,10/2,10) &lt; M3 (2,14/2,13) &lt; M2 (2,21/2,21) &lt; M5 (2,65/2,66).</div>
   {_footer("19 / 25")}
 </div>
 
 <!-- SLIDE 20 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • SO SÁNH BƯỚC CHUYỂN", "Biểu đồ Waterfall: Diễn biến ExpRate & MED từ M1 đến M5", "Chỉ cặp M2 → M3 là đối chứng 1 biến sạch nhất; các bước còn lại phải đọc ở cấp độ cấu hình")}
-  <div class="pic-frame" style="height:4.86in;"><img src="{u('chart_04_ablation_waterfall.png')}" /></div>
-  <div class="card soft-amber" style="margin-top:10px;text-align:center;font-size:12.4px;"><strong>Kết luận khoa học:</strong> Không có 1 mô hình thắng mọi chỉ số. Đặt PE sau GAT (+1,33 đpt) là tín hiệu kiến trúc rõ nhất, cần lặp ≥ 3–5 seed để xác nhận ý nghĩa thống kê.</div>
+  {_header("PHẦN 04 • WATERFALL", "Biểu đồ Waterfall: Diễn biến ExpRate từ M1 đến M5", "Chỉ cặp M2 → M3 là đối chứng 1 biến sạch nhất; các bước còn lại đánh giá ở cấp cấu hình")}
+  <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_04_ablation_waterfall.png')}" /></div>
+  <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:15.8px;"><strong>Kết luận then chốt:</strong> M2 → M3 (+1,33 đpt) là tín hiệu kiến trúc sạch nhất &nbsp;•&nbsp; Cần lặp 3–5 seed để kiểm định ý nghĩa thống kê.</div>
   {_footer("20 / 25")}
 </div>
 
 <!-- SLIDE 21 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • MẪU THẬT M3 THẮNG", "Minh họa định tính: 4 biểu thức THẬT M3 khớp 100%, M2 & M1 đều sai", "Trích trực tiếp ảnh gốc CROHME 2019 & dự đoán JSON của M1, M2, M3 (dùng minh họa, không đại diện toàn tập)")}
-  <div class="pic-frame" style="height:5.62in;"><img src="{u('chart_05_real_m3_wins.png')}" /></div>
+  {_header("PHẦN 04 • M3 THẮNG THẬT", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai", "Trích nguyên bản từ tập CROHME 2019 & JSON dự đoán — minh họa định tính sức mạnh cấu trúc 2D")}
+  <div class="pic-frame" style="height:5.52in;"><img src="{u('chart_05_real_m3_wins.png')}" /></div>
   {_footer("21 / 25")}
 </div>
 
 <!-- SLIDE 22 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • PHÂN TÍCH LỖI", "Phân bố 625 mẫu sai của M3 (2019): Hơn một nửa sai nhẹ (d ≤ 2)", "Nhóm edit = 1 chiếm 38,2% và edit = 2 chiếm 19,5% (tổng 57,8% ≤ 2 edit); MED nhóm sai chỉ là 3,88")}
-  <div class="pic-frame" style="height:3.00in;"><img src="{u('chart_06_m3_error_profile.png')}" /></div>
-  <div class="pic-frame" style="height:2.55in;margin-top:8px;"><img src="{u('chart_07a_real_m3_errors.png')}" /></div>
+  {_header("PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (edit ≤ 2)", "239 lỗi edit = 1 (38,2%) + 122 lỗi edit = 2 (19,5%)  •  MED trung bình trên riêng nhóm sai chỉ là 3,88")}
+  <div class="pic-frame" style="height:2.78in;"><img src="{u('chart_06_m3_error_profile.png')}" /></div>
+  <div class="pic-frame" style="height:2.62in;margin-top:18px;"><img src="{u('chart_07a_real_m3_errors.png')}" /></div>
   {_footer("22 / 25")}
 </div>
 
 <!-- SLIDE 23 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 04 • ỨNG DỤNG DEMO", "Demo thực tế: Expression Page Explorer (Human-in-the-loop)", "Tiền xử lý cấp trang giấy → Chuẩn hóa nền đen nét trắng → LitTAMER (M4/M3) → KaTeX hậu kiểm")}
-  <div class="pic-frame" style="height:4.28in;"><img src="{u('chart_07b_demo_pipeline_real.png')}" /></div>
+  {_header("PHẦN 04 • ỨNG DỤNG DEMO", "Demo thực tế: Expression Page Explorer (Human-in-the-loop)", "Tách biểu thức cấp trang → Chuẩn hóa nét trắng nền đen → LitTAMER (M4/M3) → Hậu kiểm KaTeX")}
+  <div class="pic-frame" style="height:4.16in;"><img src="{u('chart_07b_demo_pipeline_real.png')}" /></div>
   <div class="chips3">
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;">Cấp trang giấy ≠ Cấp ký hiệu</strong><div style="font-size:11.3px;margin-top:3px;">OpenCV tách từng công thức đơn từ trang bài tập; model HMER KHÔNG dùng BBox ký hiệu.</div></div>
-    <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;">Vì sao mặc định M4?</strong><div style="font-size:11.3px;margin-top:3px;">M4 có MED thấp nhất (2,06), tiện sửa tay 1–2 token; đổi sang M3 qua <code>M4_CKPT_PATH</code>.</div></div>
-    <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;">Ứng dụng phù hợp hiện tại</strong><div style="font-size:11.3px;margin-top:3px;">Trợ lý nhập liệu LaTeX có hậu kiểm (chưa dùng chấm thi tự động hoàn toàn).</div></div>
+    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;font-size:16px;">Cấp trang ≠ Cấp ký hiệu</strong><div style="font-size:14.5px;margin-top:8px;line-height:1.38;">OpenCV chỉ cắt công thức<br/>từ trang; HMER không BBox.</div></div>
+    <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;font-size:16px;">Mặc định dùng M4</strong><div style="font-size:14.5px;margin-top:8px;line-height:1.38;">MED thấp nhất (2,06); đổi M3<br/>qua biến <code>M4_CKPT_PATH</code>.</div></div>
+    <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;font-size:16px;">Giá trị thực tiễn</strong><div style="font-size:14.5px;margin-top:8px;line-height:1.38;">Trợ lý gõ LaTeX hậu kiểm<br/>(ExpRate ~50%, sửa tay nhanh).</div></div>
   </div>
   {_footer("23 / 25")}
 </div>
@@ -468,37 +523,37 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 24 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 05 • TỔNG KẾT & LỘ TRÌNH", "Đóng góp, Hạn chế minh bạch & Lộ trình Sparse GAT tương lai", "Ưu tiên độ tin cậy thực nghiệm (val độc lập, đa seed, ablation 1 biến) trước khi tăng độ phức tạp mô hình")}
-  <div class="grid2" style="grid-template-columns:1.05fr 0.95fr;margin-top:10px;">
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div class="pic-frame" style="height:3.32in;margin-top:0;"><img src="{u('ann_08_sparse_future.png')}" /></div>
-      <div class="card" style="border-color:#D97706;">
-        <strong style="color:#D97706;font-size:13.5px;">Lộ trình 4 bước phát triển ưu tiên</strong>
+  {_header("PHẦN 05 • TỔNG KẾT", "Đóng góp, Hạn chế minh bạch & Lộ trình Sparse GAT", "Khóa vững độ tin cậy khoa học trước khi mở rộng lên đồ thị thưa O(N) và kết nối tầm xa")}
+  <div class="grid2" style="grid-template-columns:1.01fr 0.99fr;gap:24px;margin-top:16px;">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="pic-frame" style="height:3.04in;margin-top:0;"><img src="{u('ann_08_sparse_future.png')}" /></div>
+      <div class="card" style="border-color:#D97706;height:2.28in;">
+        <strong style="color:#D97706;font-size:16.5px;">Lộ trình 4 bước ưu tiên</strong>
         <ul>
-          <li><strong>Giai đoạn 1 (Giao thức):</strong> Tách val từ train, chạy 3–5 seed (mean ± SD).</li>
-          <li><strong>Giai đoạn 2 (Ablation):</strong> Giữ nguyên lớp/head, chỉ bật/tắt relative bias.</li>
-          <li><strong>Giai đoạn 3 (Sparse GAT):</strong> Top-K lân cận &amp; cạnh nối cặp ngoặc tầm xa.</li>
-          <li><strong>Giai đoạn 4 (Phân tích lỗi):</strong> Loss nhạy cấu trúc &amp; tối ưu hóa hậu xử lý LaTeX.</li>
+          <li><strong>1. Giao thức:</strong> Tách val khỏi train, chạy 3–5 seed.</li>
+          <li><strong>2. Ablation sạch:</strong> Chỉ bật/tắt bias trên cùng lớp/head.</li>
+          <li><strong>3. Sparse GAT:</strong> Top-K &amp; cạnh nối ngoặc tầm xa.</li>
+          <li><strong>4. Hậu xử lý:</strong> Loss cấu trúc &amp; chuẩn hóa LaTeX.</li>
         </ul>
       </div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card soft-green">
-        <strong style="color:#15803D;font-size:14px;">✓ 4 Đóng góp chính của đề án</strong>
-        <ul>
-          <li><strong>Kiến trúc:</strong> Pipeline Feature-Grid GAT end-to-end + App Demo.</li>
-          <li><strong>Đối chứng:</strong> Bằng chứng vị trí PE đặt sau GAT (M2 → M3: +1,33 đpt).</li>
-          <li><strong>Đánh giá:</strong> Đa metric (ExpRate, ≤1, ≤2, MED) &amp; phân tích lỗi thật.</li>
-          <li><strong>Kiểm toán:</strong> Hồ sơ dấu vết Provenance, giữ nguyên negative results.</li>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card soft-green" style="height:2.66in;">
+        <strong style="color:#15803D;font-size:17px;">✓ 4 Đóng góp nổi bật</strong>
+        <ul style="margin-top:12px;">
+          <li><strong>Hệ thống:</strong> Feature-Grid GAT + App Demo thật.</li>
+          <li><strong>Kiến trúc:</strong> PE sau GAT phục hồi +1,33 đpt.</li>
+          <li><strong>Đánh giá:</strong> Đa metric &amp; 57,8% lỗi nhẹ (2019).</li>
+          <li><strong>Minh bạch:</strong> Provenance đầy đủ &amp; negative results.</li>
         </ul>
       </div>
-      <div class="card soft-red">
-        <strong style="color:#B91C1C;font-size:14px;">⚠ 4 Hạn chế công bố minh bạch</strong>
-        <ul>
-          <li><strong>1 seed (seed = 7):</strong> Chênh 0,09 đpt trên 2016 chưa có kiểm định thống kê.</li>
-          <li><strong>Nhiễu biến M4/M5:</strong> M3→M4 đổi 4 biến; M4→M5 đổi 2 biến cùng lúc.</li>
-          <li><strong>Selection bias 2014:</strong> Dùng 2014 vừa val vừa test (2016 &amp; 2019 độc lập).</li>
-          <li><strong>Bộ nhớ O(N²):</strong> Attention dày chưa tối ưu thưa; lỗi mới phân tích định tính.</li>
+      <div class="card soft-red" style="height:2.66in;">
+        <strong style="color:#B91C1C;font-size:17px;">⚠ 4 Hạn chế công bố minh bạch</strong>
+        <ul style="margin-top:12px;">
+          <li><strong>1 seed:</strong> Chênh 0,09 đpt (2016) chưa kiểm định.</li>
+          <li><strong>Nhiễu biến:</strong> M4 đổi 4 biến; M5 đổi 2 biến.</li>
+          <li><strong>Bias 2014:</strong> Dùng 2014 val=test (2016/19 độc lập).</li>
+          <li><strong>Bộ nhớ O(N²):</strong> Attention dày chưa tối ưu thưa.</li>
         </ul>
       </div>
     </div>
@@ -509,21 +564,22 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 25: Closing Hero -->
 <div class="slide hero">
   <img class="bg" src="{u('img_01_cover_bg.jpg')}" />
+  <img class="bg" src="{u('cover_scrim_left.png')}" />
   <div class="accent-bar"></div>
   <div class="content">
     <div class="logo-wrap">
       <div class="logo-circle"><img src="{u('logo_hcmute.png')}" /></div>
       <div>
-        <div style="font-size:14px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH</div>
-        <div style="font-size:12px;font-weight:700;color:#FDE68A;margin-top:4px;">Đề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026</div>
+        <div style="font-size:15px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH</div>
+        <div style="font-size:13px;font-weight:700;color:#FDE68A;margin-top:4px;">Đề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026</div>
       </div>
     </div>
-    <h1 style="margin:64px 0 18px;font-size:39px;line-height:1.25;">XIN TRÂN TRỌNG CẢM ƠN<br/>QUÝ THẦY CÔ TRONG HỘI ĐỒNG!</h1>
-    <p style="font-size:18px;color:#E2E8F0;line-height:1.55;margin:0;">Phần trình bày xin được khép lại. Rất mong nhận được những ý kiến đóng góp và câu hỏi phản biện từ Hội đồng.</p>
-    <div style="margin-top:40px;background:rgba(21,50,91,0.92);border:1.5px solid #D97706;border-radius:12px;padding:18px 22px;font-size:14.5px;color:#FDE68A;line-height:1.65;">
+    <h1 style="margin:62px 0 18px;font-size:40px;line-height:1.22;">XIN TRÂN TRỌNG CẢM ƠN<br/>QUÝ THẦY CÔ TRONG HỘI ĐỒNG!</h1>
+    <p style="font-size:19px;color:#E2E8F0;line-height:1.5;margin:0;">Em rất mong nhận được những ý kiến đóng góp quý báu<br/>và câu hỏi phản biện từ Hội đồng.</p>
+    <div style="margin-top:40px;background:rgba(21,50,91,0.92);border:1.8px solid #D97706;border-radius:12px;padding:20px 26px;font-size:15.5px;color:#FDE68A;line-height:1.7;">
       Phan Hoàng Khải (2531308) &nbsp;•&nbsp; GVHD: TS. Bùi Mạnh Quân<br/>
-      Sẵn sàng trình diễn Demo trực tiếp (Expression Page Explorer trên DataDemo/)<br/>
-      và mở mã nguồn đối chiếu (<code>encoder.py</code>, <code>gat.py</code>, <code>datamodule.py</code>, <code>pred_*.json</code>).
+      Sẵn sàng Demo trực tiếp (Expression Page Explorer trên DataDemo/)<br/>
+      và mở mã nguồn đối chiếu (<code>encoder.py</code>, <code>gat.py</code>, <code>pred_*.json</code>).
     </div>
   </div>
   <div class="div-pg">25 / 25</div>
@@ -532,8 +588,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 26: Hidden Q&A Appendix -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHỤ LỤC Q&A (ẨN)", "Bảng số liệu đóng băng đầy đủ M1–M5 & 4 câu chốt phản biện", "Chỉ mở khi Hội đồng hỏi sâu chi tiết số liệu từng năm CROHME — khớp 100% RESULTS_FREEZE.md")}
-  <table style="font-size:11.5px;">
+  {_header("PHỤ LỤC Q&A (ẨN)", "Bảng số liệu đóng băng M1–M5 & 4 câu chốt phản biện", "Chỉ mở khi Hội đồng hỏi sâu từng năm CROHME — khớp 100% RESULTS_FREEZE.md")}
+  <table style="font-size:12.2px;margin-top:16px;">
     <thead><tr><th>CROHME / Metric</th><th>M1 (Baseline)</th><th>M2 (PE trước)</th><th>M3 (Chính)</th><th>M4 (1L/4H)</th><th>M5 (2L/8H)</th></tr></thead>
     <tbody>
       <tr><td>2014 (986) — ExpRate / ≤1 / ≤2</td><td><strong>51,12 / 69,98 / 77,69</strong></td><td>49,39 / 66,53 / 75,25</td><td>48,88 / 66,73 / 75,36</td><td>49,90 / 67,44 / 77,18</td><td>46,65 / 63,99 / 73,43</td></tr>
@@ -546,11 +602,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       <tr class="hl"><td>TB Macro MED (Pooled MED)</td><td>2,10 (2,10)</td><td>2,21 (2,21)</td><td>2,14 (2,13)</td><td><strong>2,06 (2,06)</strong></td><td>2,65 (2,66)</td></tr>
     </tbody>
   </table>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px;">
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#0B1F3A;">Q1. M3 giảm MED so với M1?</strong><div style="font-size:12px;margin-top:6px;">Trên 2019: M3 = 2,02 &lt; M1 = 2,14; trên Macro: M4 = 2,06 &lt; M1 = 2,10 &lt; M3 = 2,14.</div></div>
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#0B1F3A;">Q2. Tập 2014 val=test?</strong><div style="font-size:12px;margin-top:6px;">Selection bias riêng 2014; hai tập 2016 (1.147) và 2019 (1.199) hoàn toàn độc lập.</div></div>
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#0B1F3A;">Q3. M4 thắng nhờ Bias?</strong><div style="font-size:12px;margin-top:6px;">Chưa quy kết riêng vì M3→M4 đổi 4 biến đồng thời; cần ablation 1 biến.</div></div>
-    <div class="card" style="border-color:#1D6FA5;"><strong style="color:#0B1F3A;">Q4. Sao coi trọng MED?</strong><div style="font-size:12px;margin-top:6px;">Hỗ trợ hậu kiểm thực tế: sửa 1 lỗi (<code>edit = 1</code>) nhanh hơn gõ lại công thức.</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:24px;">
+    <div class="card" style="border-color:#1D6FA5;height:1.72in;"><strong style="color:#0B1F3A;font-size:14.8px;">Q1. M3 giảm MED so với M1?</strong><div style="font-size:13.8px;margin-top:10px;line-height:1.42;">2019: M3 = 2,02 &lt; M1 = 2,14.<br/>Macro: M4 = 2,06 &lt; M1 = 2,10<br/>và M3 = 2,14.</div></div>
+    <div class="card" style="border-color:#1D6FA5;height:1.72in;"><strong style="color:#0B1F3A;font-size:14.8px;">Q2. Tập 2014 val=test?</strong><div style="font-size:13.8px;margin-top:10px;line-height:1.42;">Selection bias riêng 2014;<br/>tập 2016 và 2019 hoàn toàn<br/>độc lập.</div></div>
+    <div class="card" style="border-color:#1D6FA5;height:1.72in;"><strong style="color:#0B1F3A;font-size:14.8px;">Q3. M4 thắng nhờ Bias?</strong><div style="font-size:13.8px;margin-top:10px;line-height:1.42;">Chưa quy kết riêng vì M3→M4<br/>đổi 4 biến đồng thời;<br/>cần ablation 1 biến.</div></div>
+    <div class="card" style="border-color:#1D6FA5;height:1.72in;"><strong style="color:#0B1F3A;font-size:14.8px;">Q4. Sao coi trọng MED?</strong><div style="font-size:13.8px;margin-top:10px;line-height:1.42;">Hỗ trợ hậu kiểm thực tế:<br/>sửa 1 lỗi nhanh hơn gõ lại<br/>cả công thức.</div></div>
   </div>
   {_footer("Phụ lục Q&A")}
 </div>

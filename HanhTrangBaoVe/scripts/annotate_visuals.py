@@ -63,22 +63,94 @@ def annotate_02_hmer_2d_to_1d() -> None:
 
 
 def annotate_03_grid_vs_symbol() -> None:
-    im = Image.open(ASSETS_DIR / "img_03_grid_vs_symbol_graph.jpg")
-    fig = plt.figure(figsize=(11.2, 5.3), facecolor="#FFFFFF")
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.imshow(im, aspect="auto")
-    ax.axis("off")
+    """Crisp side-by-side scientific diagram using a real CROHME 2019 expression (zero AI scribble)."""
+    import sys
+    import numpy as np
+    from matplotlib.patches import Rectangle, FancyArrowPatch
 
-    _badge(ax, 0.25, 0.90, "A. Symbol Layout Graph (Peng 2021, GRN, GETD)", "#FEF2F2", RED, RED, fs=10.2)
-    ax.text(0.25, 0.80, "Cần bộ phát hiện Bounding Box & nhãn quan hệ ký hiệu\n✗ Dễ tích tụ lỗi detector / phân đoạn",
-            transform=ax.transAxes, ha="center", va="center", fontsize=8.8, color=SLATE, fontweight="bold")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from generate_charts import _load_crohme_2019_images
 
-    _badge(ax, 0.75, 0.90, "B. Feature-Grid Graph (Hướng đề xuất của đề án)", "#EFF6FF", BLUE, NAVY, fs=10.2)
-    ax.text(0.75, 0.80, "Tạo lưới 8 hướng trực tiếp từ Feature Map DenseNet\n✓ KHÔNG cần Bounding Box hay nhãn phân đoạn",
-            transform=ax.transAxes, ha="center", va="center", fontsize=8.8, color=GREEN, fontweight="bold")
+    imgs19 = _load_crohme_2019_images()
+    arr = 255 - imgs19["UN19wb_1117_em_1137"]
 
-    _badge(ax, 0.25, 0.08, "Đồ thị thưa trên từng ký hiệu đã cắt", "#FFF1F2", RED, RED, fs=8.6)
-    _badge(ax, 0.75, 0.08, "Nút = ô trường tiếp nhận CNN | Kề 8 hướng + Self-loop", "#F0FDF4", GREEN, GREEN, fs=8.6)
+    fig = plt.figure(figsize=(11.6, 4.6), facecolor="#FFFFFF")
+
+    # Left panel: A. Symbol Layout Graph (bounding boxes + relation arrows)
+    ax1 = fig.add_axes([0.02, 0.14, 0.45, 0.62])
+    ax1.imshow(arr, cmap="gray", vmin=0, vmax=255, alpha=0.88)
+    ax1.set_xticks([]); ax1.set_yticks([])
+    h, w = arr.shape
+    for sp in ax1.spines.values():
+        sp.set_edgecolor(RED); sp.set_linewidth(2.0)
+
+    # Exact ink-measured bounding boxes (padded cleanly) over UN19wb_1117_em_1137 (W=407, H=165)
+    # Formula: i/(k+i) = 1 - k/(k+i)
+    px_boxes = [
+        (64, 24, 88, 62),      # left numerator i
+        (26, 90, 120, 158),    # left denominator k+i
+        (158, 50, 200, 82),    # =
+        (210, 34, 254, 96),    # 1
+        (270, 62, 312, 86),    # minus
+        (334, 6, 380, 65),     # right numerator k
+        (326, 86, 401, 154),   # right denominator k+i
+    ]
+    centers = []
+    for x1, y1, x2, y2 in px_boxes:
+        rect = Rectangle((x1, y1), x2 - x1, y2 - y1, facecolor="none", edgecolor=RED, linewidth=1.8, linestyle="--")
+        ax1.add_patch(rect)
+        centers.append(((x1 + x2) / 2.0, (y1 + y2) / 2.0))
+    for i, j in [(0, 1), (0, 2), (2, 3), (3, 4), (4, 5), (5, 6)]:
+        arr_p = FancyArrowPatch(centers[i], centers[j], arrowstyle="-|>", mutation_scale=11, color=RED, linewidth=1.5, alpha=0.9)
+        ax1.add_patch(arr_p)
+
+    # Right panel: B. Feature-Grid Graph (8-neighbor CNN grid overlay)
+    ax2 = fig.add_axes([0.53, 0.14, 0.45, 0.62])
+    ax2.imshow(arr, cmap="gray", vmin=0, vmax=255, alpha=0.82)
+    ax2.set_xticks([]); ax2.set_yticks([])
+    for sp in ax2.spines.values():
+        sp.set_edgecolor(BLUE); sp.set_linewidth(2.0)
+
+    # Draw uniform feature grid (12 cols x 5 rows)
+    n_cols, n_rows = 12, 5
+    for c in range(1, n_cols):
+        ax2.axvline(c * w / n_cols, color=BLUE, linewidth=0.75, alpha=0.55)
+    for r in range(1, n_rows):
+        ax2.axhline(r * h / n_rows, color=BLUE, linewidth=0.75, alpha=0.55)
+
+    # Highlight one center node, its 8 neighbors, and an explicit self-loop ring
+    cr, cc = 2, 5
+    cx_p = (cc + 0.5) * w / n_cols
+    cy_p = (cr + 0.5) * h / n_rows
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            nx_p = (cc + dc + 0.5) * w / n_cols
+            ny_p = (cr + dr + 0.5) * h / n_rows
+            if dr == 0 and dc == 0:
+                ax2.add_patch(Rectangle((cc * w / n_cols, cr * h / n_rows), w / n_cols, h / n_rows, facecolor=AMBER, alpha=0.36, edgecolor=AMBER, linewidth=1.8))
+                ax2.plot(cx_p, cy_p, "o", color=AMBER, markersize=8.5, markeredgecolor=NAVY, markeredgewidth=1.2, zorder=8)
+                # Explicit self-loop arrow arc
+                loop = FancyArrowPatch((cx_p - 6, cy_p - 9), (cx_p + 6, cy_p - 9),
+                                       connectionstyle="arc3,rad=-2.4", arrowstyle="-|>", mutation_scale=10,
+                                       color=AMBER, linewidth=2.0, zorder=9)
+                ax2.add_patch(loop)
+            else:
+                ax2.plot([cx_p, nx_p], [cy_p, ny_p], color=GREEN, linewidth=2.0, alpha=0.9, zorder=6)
+                ax2.plot(nx_p, ny_p, "o", color=GREEN, markersize=6.0, markeredgecolor="#FFFFFF", markeredgewidth=0.9, zorder=7)
+
+    # Headings & Bottom Badges
+    fig.text(0.245, 0.90, "A. Symbol Layout Graph (Peng 2021, GRN, GETD)", ha="center", va="center", fontsize=11.0, fontweight="bold", color=RED,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#FEF2F2", edgecolor=RED, linewidth=1.5))
+    fig.text(0.245, 0.81, "Cần bộ phát hiện Bounding Box & nhãn quan hệ ký hiệu\n✗ Dễ tích tụ lỗi detector / phân đoạn", ha="center", va="center", fontsize=9.6, color=SLATE, fontweight="bold")
+
+    fig.text(0.755, 0.90, "B. Feature-Grid Graph (Hướng đề xuất của đề án)", ha="center", va="center", fontsize=11.0, fontweight="bold", color=NAVY,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#EFF6FF", edgecolor=BLUE, linewidth=1.5))
+    fig.text(0.755, 0.81, "Tạo lưới 8 hướng trực tiếp từ Feature Map DenseNet\n✓ KHÔNG cần Bounding Box hay nhãn phân đoạn", ha="center", va="center", fontsize=9.6, color=GREEN, fontweight="bold")
+
+    fig.text(0.245, 0.06, "Đồ thị trên từng ký hiệu (minh họa trên ảnh CROHME thật)", ha="center", va="center", fontsize=9.2, fontweight="bold", color=RED,
+             bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFF1F2", edgecolor=RED, linewidth=1.3))
+    fig.text(0.755, 0.06, "Nút = ô trường tiếp nhận CNN  |  Kề 8 hướng + Self-loop", ha="center", va="center", fontsize=9.2, fontweight="bold", color=GREEN,
+             bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0FDF4", edgecolor=GREEN, linewidth=1.3))
 
     _save_fig(fig, "ann_03_grid_vs_symbol.png")
 
