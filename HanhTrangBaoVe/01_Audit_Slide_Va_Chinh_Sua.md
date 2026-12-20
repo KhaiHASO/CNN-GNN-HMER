@@ -35,10 +35,13 @@
 
 ---
 
-## 3. Trạng thái khắc phục trong bộ Slide chuẩn mới
+## 3. Trạng thái nâng cấp lên bộ Slide 25+1 chuẩn PPTAgent (20/12/2026)
 
-> **ĐÃ KHẮC PHỤC TRIỆT ĐỂ (14/12/2026):** Toàn bộ **3 lỗi bắt buộc sửa** (Slide 2, 6, 15) và **5 điểm lưu ý** (Slide 1, 3, 8, 11, 12, 13, 16) đã được dựng lại thành bộ slide vector chỉnh sửa trực tiếp (không còn dùng 16 ảnh PNG rời):
-> - **PPTX chỉnh sửa trực tiếp (có sẵn Speaker Notes & Slide 16 đặt ẩn `show="0"`):** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`
-> - **PDF trình chiếu dự phòng (16 trang chuẩn 16:9):** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`
+> **ĐÃ NÂNG CẤP TOÀN DIỆN (20/12/2026):** Toàn bộ **3 lỗi bắt buộc sửa** (Slide 2, 6, 15 của bản cũ) và **5 điểm lưu ý** đã được xử lý triệt để, đồng thời **thiết kế lại hoàn toàn thành bộ 25 slide chính + 1 slide phụ lục Q&A ẩn (`show="0"`)** theo quy chuẩn trực quan **PPTAgent / PPTEval**:
+> - **8 hình minh họa khoa học độ phân giải cao** (chú thích tiếng Việt & LaTeX sắc nét đè lên artwork chuyên biệt, 0% chữ méo/watermark).
+> - **10 biểu đồ khoa học 300-DPI & Gallery ảnh viết tay THẬT** trích trực tiếp từ `CROHME.zip` (4 mẫu M3 thắng cả M1/M2 + 4 mẫu lỗi thật M3-2019) và `DataDemo/` (`anh04.jpg` → bitmap chuẩn hóa).
+> - **Logo HCMUTE chính thức** trên trang bìa và trang kết thúc.
+> - **PPTX chỉnh sửa trực tiếp (có Speaker Notes cả 26 slide):** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`
+> - **PDF trình chiếu 26 trang 16:9 dự phòng:** `Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`
 >
-> *(Giữ lại mục kiểm toán bên trên để bạn đối chiếu nếu mở lại file `.pptx` ảnh cũ trong Google Drive).*
+> *(Giữ lại bảng kiểm toán bên trên để đối chiếu nếu mở lại file `.pptx` ảnh cũ trong Google Drive).*

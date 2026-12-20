@@ -11,9 +11,10 @@
 
 ## 1. Bộ sản phẩm trình chiếu & bản in PDF sẵn sàng sử dụng ngay
 
-### Thư mục `Slide_Trinh_Chieu/` (Đã sửa toàn bộ lỗi kiểm toán, dùng text vector sạch)
-- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`** — Slide PowerPoint 16:9 chỉnh sửa trực tiếp (15 slide chính + Slide 16 phụ lục Q&A đặt chế độ ẩn, biểu đồ & bảng native, kèm sẵn **Speaker Notes** từng slide, đã bỏ watermark và sửa sạch 100% lỗi LaTeX/chính tả).
-- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`** — Bản PDF 16 trang chuẩn 16:9 dự phòng khi máy chiếu phòng hội đồng lỗi font PowerPoint.
+### Thư mục `Slide_Trinh_Chieu/` (Bộ 25+1 Slide chuẩn PPTAgent — Ảnh minh họa, Biểu đồ 300-DPI & Mẫu thật CROHME)
+- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`** — Slide PowerPoint 16:9 chỉnh sửa trực tiếp (**25 slide chính + Slide 26 phụ lục Q&A ẩn `show="0"`**), tích hợp **8 hình minh họa khoa học chú thích tiếng Việt/LaTeX sắc nét**, **10 biểu đồ Matplotlib 300-DPI & Gallery ảnh viết tay thật trích từ `CROHME.zip` / `DataDemo/`**, **logo HCMUTE chính thức** và **Speaker Notes** cho cả 26 slide.
+- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`** — Bản PDF 26 trang chuẩn 16:9 dùng dự phòng khi máy chiếu phòng hội đồng lỗi font PowerPoint.
+- **`Slide_Trinh_Chieu/assets/`** — Toàn bộ hình minh họa, biểu đồ 300-DPI, gallery thật và logo dùng trong bộ slide.
 
 ### Thư mục `Tai_Lieu_In_PDF/` (Khổ A4, mở/in ngay)
 - **`Tai_Lieu_In_PDF/01_To_Ghi_Nho_1_Trang_CheatSheet.pdf`** — Thiết kế vừa khít **2 mặt của 1 tờ A4** để in cầm tay khi trả lời Hội đồng.
