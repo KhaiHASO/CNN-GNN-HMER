@@ -524,21 +524,319 @@ def build_demo_pipeline_real() -> None:
     _save(fig, "chart_07b_demo_pipeline_real.png")
 
 
+def _crop_and_clean_photo(path: Path, box: tuple[int, int, int, int], stretch: bool = True) -> np.ndarray:
+    """Crop a real paper photo cleanly and gently boost ink contrast for slide projection."""
+    im = Image.open(path).convert("RGB").crop(box)
+    arr = np.array(im, dtype=np.float32)
+    if stretch:
+        gray = arr.mean(axis=2)
+        p_lo, p_hi = np.percentile(gray, (1.5, 92.0))
+        if p_hi > p_lo + 20:
+            arr = np.clip((arr - p_lo) / (p_hi - p_lo) * 250.0 + 4.0, 0, 255)
+    return arr.astype(np.uint8)
+
+
+def build_img_to_latex_walkthrough() -> None:
+    """Slide 9 hero diagram: real handwritten photo -> 8-neighbor grid -> step-by-step LaTeX (NO character detection)."""
+    fig = plt.figure(figsize=(11.8, 4.55), facecolor="#FFFFFF")
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="#FFFFFF")
+    ax.set_xlim(0, 11.8)
+    ax.set_ylim(0, 4.55)
+    ax.axis("off")
+
+    ax.text(5.90, 4.24, "Cơ chế Mã hóa – Giải mã:  Dịch thẳng ảnh 2 chiều thành chuỗi LaTeX từng ký hiệu một",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color=NAVY)
+
+    # 3 stage outer cards (exact round coordinates for 60 FPS neon borders!)
+    s1 = FancyBboxPatch((0.22, 0.56), 3.16, 3.38, boxstyle="round,pad=0.04,rounding_size=0.12", facecolor="#F8FAFC", edgecolor=BLUE, linewidth=1.7)
+    s2 = FancyBboxPatch((3.74, 0.56), 3.42, 3.38, boxstyle="round,pad=0.04,rounding_size=0.12", facecolor="#F0FDFA", edgecolor=TEAL, linewidth=1.7)
+    s3 = FancyBboxPatch((7.52, 0.56), 4.06, 3.38, boxstyle="round,pad=0.04,rounding_size=0.12", facecolor="#F0FDF4", edgecolor=GREEN, linewidth=1.7)
+    for p in (s1, s2, s3):
+        ax.add_patch(p)
+
+    # Connecting arrows between stages
+    ax.add_patch(FancyArrowPatch((3.42, 2.25), (3.70, 2.25), arrowstyle="-|>", mutation_scale=16, color=AMBER, linewidth=2.4))
+    ax.add_patch(FancyArrowPatch((7.20, 2.25), (7.48, 2.25), arrowstyle="-|>", mutation_scale=16, color=AMBER, linewidth=2.4))
+
+    # Stage headers
+    ax.text(1.80, 3.66, "1. Ảnh công thức đầu vào", ha="center", va="center", fontsize=10.2, fontweight="bold", color=BLUE)
+    ax.text(1.80, 3.38, "(Ảnh tự chụp DataDemo/anh03.jpg)", ha="center", va="center", fontsize=7.8, color=MUTED)
+
+    ax.text(5.45, 3.66, "2. Bản đồ lưới 8 hướng + Tọa độ 2D", ha="center", va="center", fontsize=10.0, fontweight="bold", color=TEAL)
+    ax.text(5.45, 3.38, "(DenseNet → GAT → gắn tọa độ)", ha="center", va="center", fontsize=7.8, color=MUTED)
+
+    ax.text(9.55, 3.66, "3. Sinh lần lượt từng ký hiệu LaTeX", ha="center", va="center", fontsize=10.2, fontweight="bold", color=GREEN)
+    ax.text(9.55, 3.38, "(Bộ giải mã Transformer + nhớ vùng đã đọc)", ha="center", va="center", fontsize=7.8, color=MUTED)
+
+    # Real cropped handwritten formula from DataDemo/anh03.jpg: ∫ x² dx = x³/3 + C
+    crop = _crop_and_clean_photo(DATADEMO_DIR / "anh03.jpg", (45, 305, 765, 615), stretch=True)
+
+    # Stage 1 image box
+    ax_im1 = fig.add_axes([0.38 / 11.8, 1.38 / 4.55, 2.84 / 11.8, 1.62 / 4.55])
+    ax_im1.imshow(crop)
+    ax_im1.set_xticks([]); ax_im1.set_yticks([])
+    for sp in ax_im1.spines.values():
+        sp.set_edgecolor(BLUE); sp.set_linewidth(1.4)
+
+    # Stage 1 bottom caption & red badge
+    ax.text(1.80, 1.15, "Đưa nguyên ảnh công thức vào mạng\n(không chạy bước dò từng chữ)", ha="center", va="center", fontsize=7.9, color=SLATE, linespacing=1.3)
+    ax.add_patch(FancyBboxPatch((0.40, 0.67), 2.80, 0.30, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor=SOFT_RED, edgecolor=RED, linewidth=1.2))
+    ax.text(1.80, 0.82, "✕  Không cắt/khoanh từng chữ cái", ha="center", va="center", fontsize=7.9, fontweight="bold", color=RED)
+
+    # Stage 2 image box with overlaid 5x9 feature grid + 8-neighbor arrows around fraction x³/3
+    ax_im2 = fig.add_axes([3.92 / 11.8, 1.38 / 4.55, 3.06 / 11.8, 1.62 / 4.55])
+    ax_im2.imshow(crop, alpha=0.80)
+    ih, iw = crop.shape[:2]
+    n_rows, n_cols = 5, 9
+    for r in range(1, n_rows):
+        ax_im2.axhline(r * ih / n_rows, color=TEAL, linewidth=0.9, alpha=0.72, linestyle="-")
+    for c in range(1, n_cols):
+        ax_im2.axvline(c * iw / n_cols, color=TEAL, linewidth=0.9, alpha=0.72, linestyle="-")
+    # Highlight center node over fraction bar (row 2, col 5) and 8-neighbor links
+    cr, cc = 2, 5
+    cx, cy = (cc + 0.5) * iw / n_cols, (cr + 0.5) * ih / n_rows
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            if dr == 0 and dc == 0:
+                continue
+            nx, ny = (cc + dc + 0.5) * iw / n_cols, (cr + dr + 0.5) * ih / n_rows
+            ax_im2.annotate("", xy=(nx, ny), xytext=(cx, cy),
+                            arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=1.45, shrinkA=3, shrinkB=3))
+    ax_im2.scatter([cx], [cy], s=58, color=AMBER, edgecolor="#FFFFFF", linewidth=1.2, zorder=5)
+    # Subtle coordinate corner markers
+    ax_im2.text(8, 22, "(0,0)", fontsize=6.5, fontweight="bold", color=NAVY,
+                bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec=TEAL, lw=0.6, alpha=0.9))
+    ax_im2.text(iw - 62, ih - 12, "(4,8)", fontsize=6.5, fontweight="bold", color=NAVY,
+                bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec=TEAL, lw=0.6, alpha=0.9))
+    ax_im2.set_xticks([]); ax_im2.set_yticks([])
+    for sp in ax_im2.spines.values():
+        sp.set_edgecolor(TEAL); sp.set_linewidth(1.5)
+
+    ax.text(5.45, 1.15, "Tử số (x³) ↔ gạch phân số ↔ mẫu số (3)\ntự liên kết ngữ cảnh theo trọng số học được", ha="center", va="center", fontsize=7.8, color=SLATE, linespacing=1.3)
+    ax.add_patch(FancyBboxPatch((3.92, 0.67), 3.06, 0.30, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor="#CCFBF1", edgecolor=TEAL, linewidth=1.2))
+    ax.text(5.45, 0.82, "Mỗi ô gom ngữ cảnh → gắn tọa độ 2D", ha="center", va="center", fontsize=7.8, fontweight="bold", color="#0F766E")
+
+    # Stage 3: 3 stacked attention -> token decoding rows + full LaTeX strip
+    steps = [
+        ("Bước 1", "Nhìn vùng  ∫  bên trái", r"\int", BLUE, SOFT_BLUE),
+        ("Bước 6", "Nhìn  x³  /  3  ở giữa", r"\frac { x ^ 3 }", AMBER, SOFT_AMBER),
+        ("Bước 12", "Nhìn  3 , + C  bên phải", r"{ 3 } + C", TEAL, "#CCFBF1"),
+    ]
+    ry = 2.66
+    for lbl, focus, tok, col, bg in steps:
+        ax.add_patch(FancyBboxPatch((7.72, ry), 3.66, 0.50, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor=bg, edgecolor=col, linewidth=1.3))
+        ax.text(8.16, ry + 0.25, lbl, ha="center", va="center", fontsize=8.0, fontweight="bold", color=col)
+        ax.text(9.18, ry + 0.25, focus, ha="center", va="center", fontsize=7.5, color=SLATE)
+        ax.text(10.60, ry + 0.25, f"→ {tok}", ha="center", va="center", fontsize=7.5, fontweight="bold", color=NAVY, family="DejaVu Sans Mono")
+        ry -= 0.62
+
+    # Full output LaTeX bar
+    ax.add_patch(FancyBboxPatch((7.72, 1.07), 3.66, 0.31, boxstyle="round,pad=0.02,rounding_size=0.06", facecolor=NAVY, edgecolor=NAVY, linewidth=1.2))
+    ax.text(9.55, 1.225, r"\int x ^ 2 d x = \frac { x ^ 3 } { 3 } + C", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#FDE68A", family="DejaVu Sans Mono")
+
+    ax.add_patch(FancyBboxPatch((7.72, 0.67), 3.66, 0.30, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor="#DCFCE7", edgecolor=GREEN, linewidth=1.2))
+    ax.text(9.55, 0.82, "✓  Nhớ vùng đã đọc → tránh lặp / bỏ sót", ha="center", va="center", fontsize=7.8, fontweight="bold", color=GREEN)
+
+    # Bottom crisp summary line
+    ax.text(5.90, 0.25, "Tóm lại:  Ảnh được đọc thành lưới đặc trưng (không cắt chữ)  →  trao đổi ngữ cảnh 8 hướng  →  gắn tọa độ 2D  →  gõ từng ký hiệu LaTeX cho đến khi hết.",
+            ha="center", va="center", fontsize=8.5, fontweight="bold", color=NAVY)
+
+    _save(fig, "chart_08_img_to_latex_walkthrough.png")
+
+
+def build_crohme_evolution_vs_real(imgs19: dict) -> None:
+    """Slide 17: 3 CROHME benchmarks evolution (why 3 sets) + real CROHME vs self-captured DataDemo photos."""
+    fig = plt.figure(figsize=(11.8, 4.65), facecolor="#FFFFFF")
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="#FFFFFF")
+    ax.set_xlim(0, 11.8)
+    ax.set_ylim(0, 4.65)
+    ax.axis("off")
+
+    # TOP HALF: Why 3 CROHME test sets?
+    ax.text(0.26, 4.38, "A.  Vì sao đánh giá trên cả 3 tập CROHME? (Người viết khác nhau, độ khó tăng dần)",
+            ha="left", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
+
+    sets_info = [
+        (0.26, "CROHME 2014  •  986 mẫu", "Tập chuẩn đời đầu",
+         "• Công thức gọn hơn\n• Dùng chung chọn mô hình\n• M1 gốc: 51,12%  |  M4: 49,90%",
+         "Cần thêm tập độc lập\nđể tránh chọn ăn may", AMBER, SOFT_AMBER),
+        (4.14, "CROHME 2016  •  1.147 mẫu", "Kiểm thử độc lập #1",
+         "• Nhiều người viết & nét chữ mới\n• Hoàn toàn không tham gia chọn\n• M1: 50,65%  |  M3: 50,74%",
+         "M3 bám sát mô hình gốc\ntrên dữ liệu chưa từng thấy", BLUE, SOFT_BLUE),
+        (8.02, "CROHME 2019  •  1.199 mẫu", "Kiểm thử độc lập #2 (Khó nhất)",
+         "• Đa dạng nét viết & dài nhất\n• Cả 5 mô hình đều giảm điểm\n• M1: 48,54%  |  M5: 37,70%",
+         "M3 giữ MED tốt nhất (2,02);\nM5 lộ rõ suy giảm độ sâu", RED, SOFT_RED),
+    ]
+    for x0, title, sub, body, badge, col, bg in sets_info:
+        ax.add_patch(FancyBboxPatch((x0, 2.55), 3.52, 1.62, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor=bg, edgecolor=col, linewidth=1.6))
+        ax.text(x0 + 1.76, 3.98, title, ha="center", va="center", fontsize=9.2, fontweight="bold", color=col)
+        ax.text(x0 + 1.76, 3.74, sub, ha="center", va="center", fontsize=7.9, fontweight="bold", color=NAVY)
+        ax.text(x0 + 0.16, 3.31, body, ha="left", va="center", fontsize=7.6, color=SLATE, linespacing=1.32)
+        ax.add_patch(FancyBboxPatch((x0 + 0.16, 2.61), 3.20, 0.36, boxstyle="round,pad=0.02,rounding_size=0.06", facecolor="#FFFFFF", edgecolor=col, linewidth=1.0))
+        ax.text(x0 + 1.76, 2.79, badge, ha="center", va="center", fontsize=6.9, fontweight="bold", color=col, linespacing=1.20)
+
+    ax.add_patch(FancyArrowPatch((3.83, 3.36), (4.09, 3.36), arrowstyle="-|>", mutation_scale=14, color=NAVY_MID, linewidth=2.0))
+    ax.add_patch(FancyArrowPatch((7.71, 3.36), (7.97, 3.36), arrowstyle="-|>", mutation_scale=14, color=NAVY_MID, linewidth=2.0))
+
+    # BOTTOM HALF: Benchmark vs Self-captured real paper photos
+    ax.text(0.26, 2.25, "B.  Đối sánh 2 lớp dữ liệu:  Benchmark chuẩn quốc tế vs Ảnh trang giấy tự chụp thực tế",
+            ha="left", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
+
+    # Left card: CROHME international benchmark
+    ax.add_patch(FancyBboxPatch((0.26, 0.18), 5.45, 1.88, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor="#F8FAFC", edgecolor=BLUE, linewidth=1.6))
+    ax.text(2.985, 1.87, "1. Bộ chuẩn quốc tế CROHME (12.168 mẫu)", ha="center", va="center", fontsize=9.6, fontweight="bold", color=BLUE)
+    crohme_sample = _invert_crohme(imgs19["UN19wb_1117_em_1137"])
+    ax_c = fig.add_axes([0.46 / 11.8, 0.72 / 4.65, 2.38 / 11.8, 0.96 / 4.65])
+    ax_c.imshow(crohme_sample, cmap="gray")
+    ax_c.set_xticks([]); ax_c.set_yticks([])
+    for sp in ax_c.spines.values():
+        sp.set_edgecolor(BLUE); sp.set_linewidth(1.2)
+    ax.text(1.65, 0.44, "Ảnh mẫu cắt sẵn nền sạch\n(một công thức duy nhất)", ha="center", va="center", fontsize=7.5, color=MUTED, linespacing=1.28)
+    ax.text(3.02, 1.12,
+            "• Chuẩn hóa 113 ký hiệu LaTeX\n"
+            "• Gần 9.000 mẫu huấn luyện\n"
+            "• Dùng chung toàn cộng đồng\n"
+            "  → so sánh khách quan, minh bạch\n"
+            "• Kiểm chứng khả năng tổng quát\n"
+            "  trên nhiều người viết mới",
+            ha="left", va="center", fontsize=7.8, color=SLATE, linespacing=1.42)
+
+    # Right card: Self-captured real paper photos (DataDemo)
+    ax.add_patch(FancyBboxPatch((6.09, 0.18), 5.45, 1.88, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.6))
+    ax.text(8.815, 1.87, "2. Ảnh trang giấy tự chụp thực tế (DataDemo)", ha="center", va="center", fontsize=9.6, fontweight="bold", color=GREEN)
+
+    p1 = _crop_and_clean_photo(DATADEMO_DIR / "anh01.jpg", (95, 110, 1740, 810), stretch=False)
+    p5 = _crop_and_clean_photo(DATADEMO_DIR / "anh05.jpg", (180, 160, 1950, 820), stretch=False)
+    ax_d1 = fig.add_axes([6.28 / 11.8, 1.10 / 4.65, 2.38 / 11.8, 0.62 / 4.65])
+    ax_d1.imshow(p1); ax_d1.set_xticks([]); ax_d1.set_yticks([])
+    for sp in ax_d1.spines.values():
+        sp.set_edgecolor(GREEN); sp.set_linewidth(1.1)
+    ax_d2 = fig.add_axes([6.28 / 11.8, 0.42 / 4.65, 2.38 / 11.8, 0.62 / 4.65])
+    ax_d2.imshow(p5); ax_d2.set_xticks([]); ax_d2.set_yticks([])
+    for sp in ax_d2.spines.values():
+        sp.set_edgecolor(GREEN); sp.set_linewidth(1.1)
+    ax.text(7.47, 0.29, "Ảnh thật nhiều dòng, bóng & in hằn", ha="center", va="center", fontsize=7.2, color=MUTED)
+
+    ax.text(8.86, 1.12,
+            "• Dữ liệu ngoài đời do học viên\n"
+            "  tự viết tay và chụp điện thoại\n"
+            "• Nhiều công thức, lệch sáng,\n"
+            "  có bóng tay và mực in mặt sau\n"
+            "• Tự xây bước tách dòng & làm sạch\n"
+            "  để chạy thật trên ứng dụng Demo",
+            ha="left", va="center", fontsize=7.8, color=SLATE, linespacing=1.42)
+
+    _save(fig, "chart_01b_crohme_evolution_vs_real.png")
+
+
+def build_exprate_vs_med_meaning() -> None:
+    """Slide 22: Real-world meaning of MED vs ExpRate + heavy-error MED bar chart + 2-level comparison with TAMER."""
+    fig = plt.figure(figsize=(11.8, 4.65), facecolor="#FFFFFF")
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="#FFFFFF")
+    ax.set_xlim(0, 11.8)
+    ax.set_ylim(0, 4.65)
+    ax.axis("off")
+
+    # LEFT HALF: Why ExpRate (0/1) needs MED + Heavy-error bar chart
+    ax.text(0.22, 4.38, "A.  Vì sao ExpRate (0/1) cần đi kèm MED & ≤2 lỗi?", ha="left", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
+
+    # 2 visual contrast cards
+    ax.add_patch(FancyBboxPatch((0.22, 3.30), 2.74, 0.86, boxstyle="round,pad=0.03,rounding_size=0.09", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.4))
+    ax.text(1.59, 3.96, "Lỗi nhẹ  (MED = 1)  •  ExpRate = 0%", ha="center", va="center", fontsize=7.8, fontweight="bold", color=GREEN)
+    ax.text(1.59, 3.70, "Nhầm  ΔA → AA  (1 ký tự)", ha="center", va="center", fontsize=8.4, fontweight="bold", color=NAVY)
+    ax.text(1.59, 3.45, "✓ Sửa ~2 giây  (57,8% lỗi M3-2019)", ha="center", va="center", fontsize=7.4, fontweight="bold", color=GREEN)
+
+    ax.add_patch(FancyBboxPatch((3.12, 3.30), 2.74, 0.86, boxstyle="round,pad=0.03,rounding_size=0.09", facecolor=SOFT_RED, edgecolor=RED, linewidth=1.4))
+    ax.text(4.49, 3.96, "Lỗi nặng  (MED ≥ 7)  •  ExpRate = 0%", ha="center", va="center", fontsize=7.8, fontweight="bold", color=RED)
+    ax.text(4.49, 3.70, "Vỡ cấu trúc / lặp phân số", ha="center", va="center", fontsize=8.4, fontweight="bold", color=NAVY)
+    ax.text(4.49, 3.45, "✕ Phải gõ lại từ đầu", ha="center", va="center", fontsize=7.4, fontweight="bold", color=RED)
+
+    # Inset bar chart: Heavy-error MED (edit >= 3), M1 vs M4
+    ax_bar = fig.add_axes([0.66 / 11.8, 0.72 / 4.65, 5.05 / 11.8, 2.15 / 4.65])
+    years = ["CROHME 2014", "CROHME 2016", "CROHME 2019"]
+    m1_heavy = [7.37, 7.65, 7.73]
+    m4_heavy = [7.06, 7.32, 7.33]
+    xb = np.arange(len(years))
+    bw = 0.34
+    b1 = ax_bar.bar(xb - bw / 2, m1_heavy, bw, color=NAVY, label="M1 (Mô hình gốc)", zorder=3)
+    b4 = ax_bar.bar(xb + bw / 2, m4_heavy, bw, color=GREEN, label="M4 (GAT định hướng 1 lớp)", zorder=3)
+    for bar, val in zip(b1, m1_heavy):
+        ax_bar.text(bar.get_x() + bar.get_width() / 2, val + 0.08, f"{val:.2f}".replace(".", ","), ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=NAVY)
+    for bar, val in zip(b4, m4_heavy):
+        ax_bar.text(bar.get_x() + bar.get_width() / 2, val + 0.08, f"{val:.2f}".replace(".", ","), ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=GREEN)
+    # Delta annotations above each pair
+    deltas = ["−0,31", "−0,33", "−0,40"]
+    for i, d in enumerate(deltas):
+        ax_bar.text(i, max(m1_heavy[i], m4_heavy[i]) + 0.42, f"M4 nhẹ hơn {d}", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=GREEN,
+                    bbox=dict(boxstyle="round,pad=0.16", fc=SOFT_GREEN, ec=GREEN, lw=0.7))
+    ax_bar.set_ylim(6.0, 8.95)
+    ax_bar.set_xticks(xb)
+    ax_bar.set_xticklabels(years, fontsize=8.4, fontweight="bold", color=NAVY)
+    ax_bar.set_ylabel("MED nhóm lỗi nặng ↓", fontsize=8.1, fontweight="bold", color=NAVY)
+    ax_bar.set_title("Nhóm lỗi nặng (sai ≥ 3 ký tự): M4 luôn ít vỡ cấu trúc hơn M1", fontsize=8.6, fontweight="bold", color=NAVY, pad=6)
+    ax_bar.yaxis.grid(True, linestyle="--", alpha=0.45, color=BORDER, zorder=0)
+    ax_bar.spines["top"].set_visible(False)
+    ax_bar.spines["right"].set_visible(False)
+    ax_bar.tick_params(axis="y", labelsize=7.5)
+    ax_bar.legend(loc="upper left", ncol=2, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER, fontsize=7.2)
+
+    ax.text(3.04, 0.28, "ExpRate là thước đo số 1 — MED & ≤2 lỗi bổ sung góc nhìn công sức sửa tay thực tế.",
+            ha="center", va="center", fontsize=7.8, fontweight="bold", color=MUTED)
+
+    # Vertical subtle divider
+    ax.plot([6.08, 6.08], [0.22, 4.45], color=BORDER, linewidth=1.2, linestyle="--")
+
+    # RIGHT HALF: Honest 2-level comparison with TAMER + 3 real contributions
+    ax.text(6.30, 4.38, "B.  Đối chiếu 2 mức minh bạch với bài báo gốc TAMER", ha="left", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
+
+    # Level 1 card
+    ax.add_patch(FancyBboxPatch((6.30, 3.24), 5.26, 0.92, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor=SOFT_AMBER, edgecolor=AMBER, linewidth=1.5))
+    ax.text(6.50, 3.94, "Mức 1 — Số công bố trong bài báo gốc TAMER", ha="left", va="center", fontsize=9.0, fontweight="bold", color=AMBER)
+    ax.text(6.50, 3.55,
+            "• Huấn luyện dài hơn nhiều (300–400 epoch + giảm tốc độ học nhiều lần).\n"
+            "• Khác điều kiện tài nguyên → KHÔNG so trực tiếp, KHÔNG tuyên bố vượt.",
+            ha="left", va="center", fontsize=7.8, color=SLATE, linespacing=1.42)
+
+    # Level 2 card
+    ax.add_patch(FancyBboxPatch((6.30, 2.12), 5.26, 0.92, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor=SOFT_BLUE, edgecolor=BLUE, linewidth=1.5))
+    ax.text(6.50, 2.82, "Mức 2 — Đối chứng công bằng trong cùng 100 epoch", ha="left", va="center", fontsize=9.0, fontweight="bold", color=BLUE)
+    ax.text(6.50, 2.43,
+            "• M1 (mô hình gốc cài lại) vẫn cao nhất ExpRate TB:  50,10%.\n"
+            "• M3 (49,17%) & M4 (48,98%) CHƯA vượt M1 về ExpRate trung bình.",
+            ha="left", va="center", fontsize=7.8, color=SLATE, linespacing=1.42)
+
+    # 3 real contributions card
+    ax.add_patch(FancyBboxPatch((6.30, 0.24), 5.26, 1.68, boxstyle="round,pad=0.04,rounding_size=0.10", facecolor=SOFT_GREEN, edgecolor=GREEN, linewidth=1.6))
+    ax.text(6.50, 1.70, "Vậy 3 đóng góp thực chất của Đề án ứng dụng là gì?", ha="left", va="center", fontsize=9.1, fontweight="bold", color=GREEN)
+    ax.text(6.50, 0.96,
+            "1. Nguyên tắc thiết kế kiến trúc: Chứng minh thực nghiệm\n"
+            "   phải đặt tọa độ 2D SAU GAT (+1,33 đpt) và chỉ rõ giới hạn độ sâu M5.\n"
+            "2. Phân tích lỗi đi tới bản chất: M4 giảm vỡ lỗi nặng (−0,31 → −0,40);\n"
+            "   57,8% lỗi M3-2019 chỉ lệch nhẹ 1–2 ký tự.\n"
+            "3. Sản phẩm chạy thật: Ứng dụng số hóa trang giấy cho phép sửa nhanh.",
+            ha="left", va="center", fontsize=7.85, color=SLATE, linespacing=1.46)
+
+    _save(fig, "chart_03b_exprate_vs_med_meaning.png")
+
+
 def main() -> None:
     print("Loading real CROHME 2019 images from CROHME.zip...")
     imgs19 = _load_crohme_2019_images()
     print(f"Loaded {len(imgs19)} CROHME 2019 images.")
+    build_img_to_latex_walkthrough()
     build_densenet_tensor_diagram()
     build_decoder_arm_diagram()
     build_crohme_splits_and_samples(imgs19)
+    build_crohme_evolution_vs_real(imgs19)
     build_exprate_all_years()
     build_med_and_thresholds()
+    build_exprate_vs_med_meaning()
     build_ablation_waterfall()
     build_real_m3_wins(imgs19)
     build_m3_error_profile()
     build_real_m3_errors(imgs19)
     build_demo_pipeline_real()
-    print("All 10 scientific charts & real-data galleries generated successfully!")
+    print("All 13 scientific charts & real-data galleries generated successfully!")
 
 
 if __name__ == "__main__":

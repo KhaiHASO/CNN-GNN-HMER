@@ -231,7 +231,7 @@ def _style_table(table, widths: Sequence[float], fs=12.5, highlight_row: int | N
                     run.font.color.rgb = WHITE if r_idx == 0 else SLATE
 
 
-def _content_slide(prs, section_tag: str, title: str, subtitle: str, num: int, notes: str, total=25):
+def _content_slide(prs, section_tag: str, title: str, subtitle: str, num: int, notes: str, total=28):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _rect(s, 0, 0, 13.333, 7.5, BG)
     _rect(s, 0, 0, 13.333, 0.08, NAVY)
@@ -278,7 +278,7 @@ def _section_divider(prs, part_no: str, title: str, subtitle: str, bullets: str,
     _text(s, 0.88, 1.95, 7.45, 0.44, f"PHẦN {part_no}  |  BẢO VỆ ĐỀ ÁN THẠC SĨ", size=14, bold=True, color=GOLD_TEXT)
     _text(s, 0.88, 2.50, 7.45, 1.80, title, size=36, bold=True, color=WHITE, line_spacing=1.12)
     _text(s, 0.88, 4.45, 7.35, 1.00, subtitle, size=16.5, color=RGBColor(203, 213, 225), line_spacing=1.25)
-    _text(s, 11.4, 7.06, 1.43, 0.28, f"{num} / 25", size=10, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.RIGHT)
+    _text(s, 11.4, 7.06, 1.43, 0.28, f"{num} / 28", size=10, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.RIGHT)
     s.notes_slide.notes_text_frame.text = notes
     add_slide_transition(s, kind="push", speed="med")
     add_fade_entrance_animations(s, [group_ids(card, t_no, t_bl)])
@@ -399,16 +399,16 @@ def build_pptx(output_path: Path) -> None:
         _notes(
             "[00:45–00:55 | 10s]",
             "2 click nhanh: Phần 01–03, rồi Phần 04–05.",
-            "Bài trình bày gồm 5 phần ngắn gọn; em sẽ đi nhanh các phần mở đầu và chuyển tiếp để dành hơn 5 phút rưỡi cho trọng tâm kiến trúc (Slide 10–11) và phần kết quả, demo (Slide 18–23).",
+            "Bài trình bày gồm 5 phần ngắn gọn; em sẽ đi nhanh các phần mở đầu và chuyển tiếp để dành trọng tâm cho cơ chế dịch ảnh sang LaTeX (Slide 9), đồ thị lưới & tọa độ 2D (Slide 11–12), và phần kết quả, đối chiếu bài báo gốc, demo (Slide 20–26).",
             "Vào ngay Phần 1: thách thức của bài toán HMER."
         ),
     )
     agenda = [
-        ("01", "Bài toán &\nMục tiêu", "Slide 4–6\n~1m 20s", "Thách thức 2D\nHướng tiếp cận\n4 câu hỏi nghiên cứu", BLUE),
-        ("02", "Kiến trúc\nđề xuất", "Slide 7–13\n~3m 25s", "Quy trình 5 bước\nĐồ thị lưới 8 hướng\nVị trí tọa độ 2D", NAVY),
-        ("03", "Dữ liệu &\nThử nghiệm", "Slide 14–16\n~1m 15s", "12.168 mẫu CROHME\n5 mô hình M1–M5\nĐiều kiện chạy", TEAL),
-        ("04", "Kết quả,\nLỗi & Demo", "Slide 17–23\n~4m 30s", "Độ chính xác & MED\nLỗi thường gặp\nChạy thử ứng dụng", AMBER),
-        ("05", "Kết luận &\nMở rộng", "Slide 24–25\n~1m 15s", "Đóng góp chính\nHạn chế & bài học\nTối ưu bộ nhớ", GREEN),
+        ("01", "Bài toán &\nMục tiêu", "Slide 4–6\n~1m 10s", "Thách thức 2D\nHướng tiếp cận\n4 câu hỏi nghiên cứu", BLUE),
+        ("02", "Kiến trúc\nđề xuất", "Slide 7–14\n~3m 30s", "Ảnh → LaTeX (không detect)\nĐồ thị lưới 8 hướng\nVị trí tọa độ 2D", NAVY),
+        ("03", "Dữ liệu &\nThử nghiệm", "Slide 15–18\n~1m 35s", "3 tập CROHME & ảnh thật\n5 mô hình M1–M5\nĐiều kiện chạy", TEAL),
+        ("04", "Kết quả,\nLỗi & Demo", "Slide 19–26\n~4m 40s", "ExpRate, MED & TAMER\nLỗi thường gặp\nChạy thử ứng dụng", AMBER),
+        ("05", "Kết luận &\nMở rộng", "Slide 27–28\n~1m 05s", "Đóng góp chính\nHạn chế & bài học\nTối ưu bộ nhớ", GREEN),
     ]
     ax = 0.50
     col_groups = []
@@ -542,12 +542,12 @@ def build_pptx(output_path: Path) -> None:
     _section_divider(
         prs, "02", "Kiến trúc đề xuất:\nCNN–Đồ thị lưới GAT\n& Bộ giải mã LaTeX",
         "Từ ảnh xám viết tay qua mạng đọc ảnh DenseNet,\nđồ thị lưới 8 hướng, tọa độ 2D đến chuỗi LaTeX",
-        "• Quy trình 5 bước\n• Bộ đọc ảnh DenseNet\n• Đồ thị lưới 8 hướng\n• Vị trí tọa độ 2D\n• Hướng định vị & Giải mã",
+        "• Quy trình 5 bước\n• Ảnh → LaTeX (không detect)\n• DenseNet & Đồ thị lưới\n• Vị trí tọa độ 2D\n• Hướng định vị & Giải mã",
         7,
         _notes(
             "[02:15–02:20 | 5s]",
             "Lướt nhanh 5 giây chuyển phần.",
-            "Phần 2 trình bày kiến trúc 5 bước, trong đó trọng tâm là Slide 10 và Slide 11.",
+            "Phần 2 trình bày kiến trúc 5 bước, cách dịch thẳng từ ảnh ra LaTeX (Slide 9), và trọng tâm GAT + tọa độ 2D (Slide 11–12).",
             "Đi vào bức tranh tổng thể."
         ),
     )
@@ -593,12 +593,39 @@ def build_pptx(output_path: Path) -> None:
     add_fade_entrance_animations(s8, [sum(f_groups[:3], []), sum(f_groups[3:], [])], autoplay_video_spids=[v8.shape_id])
 
     # =========================================================================
-    # SLIDE 9: Bước 1 — DenseNet (rút gọn dễ nói, xóa hết vết kiểm toán code)
+    # SLIDE 9 (MỚI): Từ ảnh viết tay ra LaTeX thế nào? (Không detect từng chữ!)
+    # =========================================================================
+    s9_new = _content_slide(
+        prs, "PHẦN 02 • CƠ CHẾ DỊCH ẢNH", "Từ ảnh viết tay ra LaTeX thế nào? (Không detect từng ký tự)",
+        "Cơ chế Mã hóa – Giải mã dịch thẳng ảnh 2 chiều sang chuỗi LaTeX bằng cách sinh từng ký hiệu một",
+        9,
+        _notes(
+            "[02:45–03:15 | 30s]",
+            "2 click hiện 2 thẻ đối chiếu bên dưới sau khi chỉ luồng động trên ảnh thật anh03.jpg.",
+            "Nếu Hội đồng hỏi 'em là detect hay là gì, làm sao từ ảnh ra LaTeX?': "
+            "Trả lời thẳng: bên trong mô hình chính KHÔNG detect/khoanh khung từng chữ cái, mà dùng cơ chế Mã hóa – Giải mã (Encoder–Decoder): "
+            "đọc nguyên ảnh thành lưới đặc trưng → các ô trao đổi ngữ cảnh 8 hướng → gắn tọa độ 2D → bộ giải mã Transformer 'gõ' lần lượt từng ký hiệu LaTeX như người vừa nhìn ảnh vừa chép (nhớ vùng đã đọc để không lặp/bỏ sót). "
+            "Chỉ rõ thêm: bước khoanh vùng OpenCV ở Slide 26 CHỈ dùng vòng ngoài để cắt rời từng công thức trên trang giấy chụp nhiều dòng.",
+            "Đi vào từng khối chi tiết: DenseNet (Slide 10)."
+        ),
+    )
+    v9_new = _add_video_fit(s9_new, _vid("vid_08b_img_to_latex.mp4"), _pic("chart_08_img_to_latex_walkthrough.png"), 0.50, 1.08, 12.33, 4.46, pad_border=True)
+    r9_l = _rect(s9_new, 0.50, 5.76, 6.02, 1.12, SOFT_GREEN, GREEN, rounded=True, adj=0.09, line_pt=1.6)
+    t9_lt = _text(s9_new, 0.72, 5.86, 5.58, 0.34, "✓  Bên trong mô hình (Mã hóa – Giải mã)", size=14.2, bold=True, color=GREEN)
+    t9_ld = _text(s9_new, 0.72, 6.22, 5.58, 0.58, "KHÔNG khoanh khung từng chữ cái — dịch thẳng từ lưới đặc trưng ảnh 2D sang chuỗi LaTeX.", size=12.8, color=SLATE, line_spacing=1.18)
+
+    r9_r = _rect(s9_new, 6.81, 5.76, 6.02, 1.12, SOFT_AMBER, AMBER, rounded=True, adj=0.09, line_pt=1.6)
+    t9_rt = _text(s9_new, 7.03, 5.86, 5.58, 0.34, "ℹ  Vòng ngoài ứng dụng Demo (Slide 26)", size=14.2, bold=True, color=AMBER)
+    t9_rd = _text(s9_new, 7.03, 6.22, 5.58, 0.58, "CHỈ dùng xử lý ảnh (OpenCV) tách riêng từng cụm công thức trên trang giấy có nhiều dòng.", size=12.8, color=SLATE, line_spacing=1.18)
+    add_fade_entrance_animations(s9_new, [group_ids(r9_l, t9_lt, t9_ld), group_ids(r9_r, t9_rt, t9_rd)], autoplay_video_spids=[v9_new.shape_id])
+
+    # =========================================================================
+    # SLIDE 10 (cũ 9): Bước 2 — DenseNet (rút gọn dễ nói, xóa hết vết kiểm toán code)
     # =========================================================================
     s9 = _content_slide(
         prs, "PHẦN 02 • ĐỌC ẢNH CNN", "Bước 2: Trích xuất đặc trưng ảnh với DenseNet",
         "Đọc trọn vẹn cả nét mảnh (dấu chấm, dấu trừ) lẫn ngữ cảnh vùng rộng xung quanh ký hiệu",
-        9,
+        10,
         _notes(
             "[02:55–03:15 | 20s]",
             "Click 1 hiện dải chốt 2 ý ngắn.",
@@ -622,7 +649,7 @@ def build_pptx(output_path: Path) -> None:
     s10 = _content_slide(
         prs, "PHẦN 02 • ĐỒ THỊ LƯỚI", "Đồ thị lưới 8 hướng & Cơ chế chú ý GAT",
         "Mỗi ô trên bản đồ đặc trưng tự học cách ưu tiên thông tin từ những ô hàng xóm liên quan nhất",
-        10,
+        11,
         _notes(
             "[03:15–04:00 | 45s]",
             "3 click hiện lần lượt 3 thẻ giải thích trực quan bên phải.",
@@ -656,7 +683,7 @@ def build_pptx(output_path: Path) -> None:
     s11 = _content_slide(
         prs, "PHẦN 02 • PHÁT HIỆN CHÍNH", "Tọa độ 2D nên đặt trước GAT (M2) hay sau GAT (M3)?",
         "Thử nghiệm thay đổi duy nhất 1 yếu tố (cùng 2 lớp, 8 heads) làm rõ chênh lệch +1,33 điểm %",
-        11,
+        12,
         _notes(
             "[04:00–04:50 | 50s]",
             "Click 1 hiện kết luận thiết kế màu xanh lá bên dưới.",
@@ -680,7 +707,7 @@ def build_pptx(output_path: Path) -> None:
     s12 = _content_slide(
         prs, "PHẦN 02 • MỞ RỘNG", "Thử nghiệm mở rộng: Thêm trọng số định hướng 9 chiều (M4 & M5)",
         "Gắn thêm 9 trọng số nhỏ để mô hình phân biệt rõ ô bên trên, bên dưới, trái, phải hay đường chéo",
-        12,
+        13,
         _notes(
             "[04:50–05:15 | 25s]",
             "Click 1 hiện nhận xét thận trọng (bịt kín câu hỏi M3 vs M5!).",
@@ -704,13 +731,13 @@ def build_pptx(output_path: Path) -> None:
     s13 = _content_slide(
         prs, "PHẦN 02 • GIẢI MÃ", "Bộ giải mã Transformer: Giữ cố định để so sánh công bằng",
         "Kế thừa trọn vẹn cơ chế giải mã từ mô hình gốc cho cả 5 cấu hình từ M1 đến M5",
-        13,
+        14,
         _notes(
             "[05:15–05:40 | 25s]",
             "Click 1 hiện dải chốt 3 ý đơn giản.",
             "Bộ giải mã giữ nguyên cho cả 5 mô hình gồm 3 ý: nhớ vùng đã đọc để tránh lặp/sót ký tự; học đọc cả 2 chiều Trái→Phải và Phải→Trái cho ổn định; "
             "và dùng chung từ điển 113 ký hiệu toán học để mọi khác biệt đo được chỉ đến từ bộ đọc ảnh phía trước.",
-            "Chuyển sang Phần 3: dữ liệu CROHME và bảng 5 cấu hình M1–M5."
+            "Chuyển sang Phần 3: dữ liệu CROHME, ảnh tự chụp và bảng 5 cấu hình M1–M5."
         ),
     )
     v13 = _add_video_fit(s13, _vid("vid_13_decoder_arm.mp4"), _pic("chart_decoder_arm.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
@@ -728,13 +755,13 @@ def build_pptx(output_path: Path) -> None:
     _section_divider(
         prs, "03", "Dữ liệu CROHME &\nCách thức thử nghiệm",
         "12.168 mẫu viết tay thật, bảng so sánh 5 mô hình M1–M5\nvà thiết lập huấn luyện đồng nhất",
-        "• 12.168 mẫu CROHME\n• Ví dụ ảnh viết tay thật\n• Bảng 5 mô hình M1–M5\n• Thiết lập đồng nhất",
-        14,
+        "• 12.168 mẫu CROHME\n• 3 tập khác nhau ra sao?\n• Benchmark vs Ảnh tự chụp\n• Bảng 5 mô hình M1–M5\n• Thiết lập đồng nhất",
+        15,
         _notes(
             "[05:40–05:45 | 5s]",
             "Lướt nhanh 5 giây chuyển phần.",
-            "Phần 3 giới thiệu dữ liệu và thiết lập thực nghiệm công bằng cho cả 5 cấu hình.",
-            "Xem phân bố dữ liệu ở Slide 15."
+            "Phần 3 giới thiệu bộ chuẩn CROHME, so sánh với ảnh trang giấy tự chụp và thiết lập thực nghiệm công bằng cho cả 5 cấu hình.",
+            "Xem phân bố dữ liệu ở Slide 16."
         ),
     )
 
@@ -744,13 +771,13 @@ def build_pptx(output_path: Path) -> None:
     s15 = _content_slide(
         prs, "PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật",
         "Sử dụng bộ dữ liệu chuẩn quốc tế với ảnh nét viết tay thực tế ở nhiều mức độ phức tạp",
-        15,
+        16,
         _notes(
-            "[05:45–06:15 | 30s]",
+            "[05:45–06:10 | 25s]",
             "Click 1 hiện dải phân chia tập dữ liệu.",
             "Em huấn luyện trên 8.836 mẫu và kiểm tra trên 3 kỳ thi CROHME với tổng cộng 3.332 mẫu thử. "
             "Em nêu rõ tập 2014 được dùng để chọn mô hình tốt nhất; còn hai tập 2016 (1.147 mẫu) và 2019 (1.199 mẫu) hoàn toàn độc lập.",
-            "Sang bảng tổng hợp 5 cấu hình M1–M5."
+            "Giải thích thêm ở Slide 17: 3 tập này khác nhau thế nào & dữ liệu tự chụp thực tế ở đâu."
         ),
     )
     _add_pic_fit(s15, _pic("chart_01_crohme_splits.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
@@ -763,12 +790,38 @@ def build_pptx(output_path: Path) -> None:
     add_fade_entrance_animations(s15, [group_ids(b15, t15)])
 
     # =========================================================================
-    # SLIDE 16: Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5) — Sạch đẹp!
+    # SLIDE 17 (MỚI): Vì sao đánh giá 3 tập CROHME & Dữ liệu thực tế tự chụp
+    # =========================================================================
+    s17_new = _content_slide(
+        prs, "PHẦN 03 • PHÂN TÍCH DỮ LIỆU", "Vì sao đánh giá 3 tập CROHME & Dữ liệu thực tế của học viên",
+        "Kết hợp bộ chuẩn quốc tế (đo khách quan, chống ăn may) với ảnh trang giấy tự chụp ngoài đời thực",
+        17,
+        _notes(
+            "[06:10–06:35 | 25s]",
+            "Click 1 hiện dải chốt 2 lớp dữ liệu bên dưới.",
+            "Nếu Hội đồng hỏi '3 bộ data khác gì nhau, sao phải dùng nhiều bộ, mà đây là data người ta chứ đâu phải của em?': "
+            "(1) Cả 3 tập đều là các kỳ thi quốc tế qua từng năm với người viết khác nhau và độ khó tăng dần (2014 gọn nhất → 2016 nhiều nét mới → 2019 khó nhất, cả 5 mô hình đều giảm điểm). "
+            "(2) Dùng cả 3 tập giúp kiểm chứng tính ổn định, tránh ăn may vào 1 nhóm người viết (đặc biệt vì tập 2014 có dùng chọn checkpoint). "
+            "(3) Benchmark quốc tế CROHME (~9.000 mẫu train chuẩn 113 ký hiệu) giúp so sánh khách quan; còn ở ứng dụng Demo em đã TỰ CHỤP ảnh trang giấy thật nhiều dòng có bóng & mực in hằn để kiểm chứng ngoài đời.",
+            "Sang bảng tổng hợp 5 cấu hình M1–M5 (Slide 18)."
+        ),
+    )
+    _add_pic_fit(s17_new, _pic("chart_01b_crohme_evolution_vs_real.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
+    b17_new = _rect(s17_new, 0.50, 5.94, 12.33, 0.92, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
+    t17_new = _text(
+        s17_new, 0.78, 6.00, 11.77, 0.80,
+        "Kết hợp 2 lớp dữ liệu:  CROHME chuẩn quốc tế để đo công bằng & tổng quát hóa  +  Ảnh trang giấy tự chụp để chứng minh chạy được ngoài đời thực.",
+        size=13.5, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_fade_entrance_animations(s17_new, [group_ids(b17_new, t17_new)])
+
+    # =========================================================================
+    # SLIDE 18 (cũ 16): Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5) — Sạch đẹp!
     # =========================================================================
     s16 = _content_slide(
         prs, "PHẦN 03 • CẤU HÌNH THỬ NGHIỆM", "Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5)",
         "Cố định cùng ngân sách huấn luyện 100 epochs để so sánh công bằng trên cùng điểm dừng",
-        16,
+        18,
         _notes(
             "[06:15–06:55 | 40s]",
             "2 click: 4 thẻ điều kiện chạy → dòng lưu trữ đối chiếu.",
@@ -820,13 +873,13 @@ def build_pptx(output_path: Path) -> None:
     _section_divider(
         prs, "04", "Kết quả thực nghiệm,\nPhân tích lỗi &\nDemo ứng dụng",
         "Đánh giá trên 3.332 mẫu thật CROHME và chạy thử ứng dụng\nsố hóa công thức từ trang giấy",
-        "• Tỷ lệ đúng (ExpRate)\n• Số bước sửa (MED)\n• Thay đổi từng bước M1→M5\n• 4 mẫu M3 đúng thật\n• 625 lỗi & Demo ứng dụng",
-        17,
+        "• Tỷ lệ đúng (ExpRate)\n• Số bước sửa (MED)\n• Ý nghĩa chỉ số & TAMER\n• Thay đổi từng bước M1→M5\n• 4 mẫu đúng, lỗi & Demo",
+        19,
         _notes(
             "[06:55–07:00 | 5s]",
             "Lướt nhanh 5 giây chuyển phần.",
-            "Chuyển sang Phần 4 — kết quả định lượng, phân tích lỗi và ứng dụng thực tế.",
-            "Xem biểu đồ tỷ lệ đúng hoàn toàn (ExpRate) ở Slide 18."
+            "Chuyển sang Phần 4 — kết quả định lượng, đối chiếu minh bạch với bài báo gốc, phân tích lỗi và ứng dụng thực tế.",
+            "Xem biểu đồ tỷ lệ đúng hoàn toàn (ExpRate) ở Slide 20."
         ),
     )
 
@@ -836,7 +889,7 @@ def build_pptx(output_path: Path) -> None:
     s18 = _content_slide(
         prs, "PHẦN 04 • KẾT QUẢ", "Tỷ lệ đúng hoàn toàn (ExpRate) qua 3 tập CROHME",
         "Đánh giá đồng bộ trên 3.332 mẫu kiểm thử với cùng ngân sách huấn luyện 100 epochs",
-        18,
+        20,
         _notes(
             "[07:00–07:45 | 45s]",
             "3 click hiện lần lượt 3 thẻ M1, M3, M5.",
@@ -868,14 +921,13 @@ def build_pptx(output_path: Path) -> None:
     s19 = _content_slide(
         prs, "PHẦN 04 • SỐ BƯỚC SỬA", "Số bước cần sửa tay (MED) & Tỷ lệ gần đúng (≤1, ≤2 lỗi)",
         "Khi công thức chưa khớp 100%, khoảng cách chỉnh sửa phản ánh sát công sức hậu kiểm thực tế",
-        19,
+        21,
         _notes(
-            "[07:45–08:25 | 40s]",
+            "[07:45–08:20 | 35s]",
             "Click 1 hiện dải nhận xét theo góc nhìn người dùng.",
             "Nhìn sang số bước sửa tay: M4 đạt trung bình thấp nhất cả 3 năm (2,06 bước), thấp hơn cả M1 (2,10). "
-            "Nếu Hội đồng hỏi 'M1 cao hơn ở ≤1, ≤2 lỗi sao MED lại cao hơn M4?': vì ở nhóm lỗi nặng (≥3 lỗi), M4 ít bị sai kéo dài dây chuyền hơn (trung bình lỗi nặng năm 2019 là 7,33 so với 7,73 của M1!). "
-            "Còn riêng tập mới nhất 2019, M3 có MED tốt nhất là 2,02.",
-            "Xem biểu đồ thay đổi từng bước M1 → M5 ở Slide 20."
+            "Còn riêng tập mới nhất 2019, M3 có MED tốt nhất là 2,02 và tỷ lệ ≤2 lỗi cao nhất 77,98%.",
+            "Giải trình sâu ở Slide 22: MED có giá trị gì so với ExpRate và kết quả có hơn bài báo gốc không?"
         ),
     )
     _add_pic_fit(s19, _pic("chart_03_med_and_thresholds.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
@@ -888,12 +940,38 @@ def build_pptx(output_path: Path) -> None:
     add_fade_entrance_animations(s19, [group_ids(b19, t19)])
 
     # =========================================================================
-    # SLIDE 20: Biểu đồ thay đổi từng bước M1 -> M5
+    # SLIDE 22 (MỚI): Giá trị thực tế của MED & Đối chiếu minh bạch với bài báo gốc
+    # =========================================================================
+    s22_new = _content_slide(
+        prs, "PHẦN 04 • ĐỐI CHIẾU & Ý NGHĨA", "Giá trị thực tế của MED & So sánh minh bạch với bài báo gốc",
+        "ExpRate vẫn là chỉ số số 1 — MED bổ sung góc nhìn công sức sửa tay và lý giải 3 đóng góp thực chất",
+        22,
+        _notes(
+            "[08:20–08:50 | 30s]",
+            "Click 1 hiện dải kết luận trung thực bên dưới — slide 'lá chắn thép' khi Hội đồng hỏi vặn đóng góp!",
+            "Nếu Hội đồng hỏi 'kết quả có hơn bài báo gốc không? MED sao bằng ExpRate? đóng góp ở đâu?': "
+            "(1) Trả lời thẳng: CHƯA vượt được bài báo gốc về ExpRate — bài báo gốc train 300–400 ep + giảm LR nên khác ngân sách; còn trong cùng 100 ep công bằng, M1 vẫn cao nhất (50,10%). "
+            "(2) ExpRate vẫn là số 1, nhưng MED không vô nghĩa: nhầm 1 ký tự (sửa 2 giây) khác hẳn vỡ cả phân số (gõ lại từ đầu). Bằng chứng ở nhóm lỗi nặng (sai ≥3 ký tự): M4 luôn ít vỡ cấu trúc hơn M1 trên cả 3 tập (−0,31 đến −0,40 bước sửa)! "
+            "(3) Đúng tinh thần Đề án ứng dụng, 3 đóng góp thực chất gồm: quy tắc tọa độ 2D sau GAT (+1,33 đpt) + cảnh báo M5; phân tích lỗi & giảm vỡ lỗi nặng; và ứng dụng số hóa chạy thật.",
+            "Xem biểu đồ tăng giảm từng bước M1 → M5 ở Slide 23."
+        ),
+    )
+    _add_pic_fit(s22_new, _pic("chart_03b_exprate_vs_med_meaning.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
+    b22_new = _rect(s22_new, 0.50, 5.94, 12.33, 0.92, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
+    t22_new = _text(
+        s22_new, 0.78, 6.00, 11.77, 0.80,
+        "Thẳng thắn khoa học:  ExpRate vẫn là chỉ số số 1 (M1 dẫn đầu trong 100 epoch) — đề án đóng góp ở nguyên tắc kiến trúc, giảm vỡ lỗi nặng và ứng dụng thực tế.",
+        size=13.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_fade_entrance_animations(s22_new, [group_ids(b22_new, t22_new)])
+
+    # =========================================================================
+    # SLIDE 23 (cũ 20): Biểu đồ thay đổi từng bước M1 -> M5
     # =========================================================================
     s20 = _content_slide(
         prs, "PHẦN 04 • SO SÁNH BƯỚC", "Mức tăng giảm độ chính xác khi chuyển đổi giữa các cấu hình",
         "Chỉ bước M2 → M3 thay đổi duy nhất 1 yếu tố; các bước còn lại thay đổi đồng thời nhiều yếu tố",
-        20,
+        23,
         _notes(
             "[08:25–08:55 | 30s]",
             "Click 1 hiện dải thông điệp chính duy nhất.",
@@ -917,13 +995,13 @@ def build_pptx(output_path: Path) -> None:
     s21 = _content_slide(
         prs, "PHẦN 04 • VÍ DỤ THỰC TẾ", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai",
         "Ví dụ điển hình cho thấy khi đặt tọa độ sau GAT, M3 xử lý tốt các cấu trúc lồng nhau",
-        21,
+        24,
         _notes(
             "[08:55–09:25 | 30s]",
             "Không click phụ — để Hội đồng nhìn trực tiếp 4 ảnh viết tay thật.",
             "Đây là 4 ví dụ điển hình trên tập 2019 với căn trong phân số, chỉ số trên/dưới, tổng sigma và phân số kép — M3 khớp đúng 100% còn M1 và M2 đều sai 3–5 bước. "
             "Số liệu đối ứng đầy đủ trên tập 2019 (1.199 mẫu) để sẵn nếu Hội đồng hỏi: hai mô hình cùng đúng 434 mẫu, chỉ M3 đúng 140 mẫu, chỉ M1 đúng 148 mẫu (tổng 574 vs 582).",
-            "Để công bằng, em phân tích ngay 625 mẫu sai của M3 ở Slide 22."
+            "Để công bằng, em phân tích ngay 625 mẫu sai của M3 ở Slide 25."
         ),
     )
     _add_pic_fit(s21, _pic("chart_05_real_m3_wins.png"), 0.50, 1.08, 12.33, 5.76, pad_border=True)
@@ -934,7 +1012,7 @@ def build_pptx(output_path: Path) -> None:
     s22 = _content_slide(
         prs, "PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (chỉ sửa 1–2 ký tự)",
         "239 mẫu sai 1 ký tự (38,2%) + 122 mẫu sai 2 ký tự (19,5%)  •  Trung bình nhóm sai chỉ 3,88 bước",
-        22,
+        25,
         _notes(
             "[09:25–09:55 | 30s]",
             "Không click phụ — chỉ vào biểu đồ trên rồi 4 ảnh lỗi thật dưới.",
@@ -952,14 +1030,14 @@ def build_pptx(output_path: Path) -> None:
     s23 = _content_slide(
         prs, "PHẦN 04 • ỨNG DỤNG DEMO", "Ứng dụng thử nghiệm: Trợ lý số hóa công thức từ trang giấy",
         "Chụp trang giấy → Làm sạch ảnh → Nhận dạng bằng M4/M3 → Xem trước LaTeX & sửa nhanh",
-        23,
+        26,
         _notes(
             "[09:55–11:00 | 65s (kể cả Demo nhanh nếu trình diễn trực tiếp)]",
             "3 click hiện 3 thẻ giải thích — chuẩn bị sẵn 1 ảnh phân số/căn thức trong DataDemo/ phòng Hội đồng muốn test khó hơn!",
             "Đây là ứng dụng thực tế em xây dựng. Lưu ý giải thích rõ 2 điểm để không bị hỏi vặn: "
             "(1) Bước tự khoanh vùng chỉ tách từng công thức trên trang giấy, bên trong mô hình hoàn toàn không khoanh từng ký tự; "
             "(2) Ứng dụng mặc định dùng M4 vì nhẹ hơn (1 lớp/4 heads), chạy CPU nhanh và có MED thấp nhất (2,06), đồng thời vẫn có thể chuyển sang M3 linh hoạt.",
-            "Bấm dừng Demo đúng giờ để chuyển sang Slide 24 tổng kết!"
+            "Bấm dừng Demo đúng giờ để chuyển sang Slide 27 tổng kết!"
         ),
     )
     v23 = _add_video_fit(s23, _vid("vid_23_demo_pipeline.mp4"), _pic("chart_07b_demo_pipeline_real.png"), 0.50, 1.08, 12.33, 4.18, pad_border=True)
@@ -984,7 +1062,7 @@ def build_pptx(output_path: Path) -> None:
     s24 = _content_slide(
         prs, "PHẦN 05 • TỔNG KẾT", "Tổng kết đóng góp, Hạn chế & Hướng phát triển",
         "Hoàn thiện độ tin cậy thực nghiệm trước khi mở rộng sang đồ thị thưa tiết kiệm bộ nhớ",
-        24,
+        27,
         _notes(
             "[11:00–11:45 | 45s]",
             "3 click: 4 Đóng góp → 4 Hạn chế → Hướng phát triển.",
@@ -1055,12 +1133,12 @@ def build_pptx(output_path: Path) -> None:
         "mã nguồn, số liệu khi Hội đồng yêu cầu.",
         size=13.8, color=GOLD_TEXT, line_spacing=1.38, valign=MSO_ANCHOR.MIDDLE,
     )
-    _text(s25, 11.4, 7.06, 1.43, 0.28, "25 / 25", size=10, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.RIGHT)
+    _text(s25, 11.4, 7.06, 1.43, 0.28, "28 / 28", size=10, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.RIGHT)
     s25.notes_slide.notes_text_frame.text = _notes(
         "[11:45–12:00 | 15s]",
         "Click 1 hiện hộp sẵn sàng trình diễn & đối chiếu.",
         "Em xin trân trọng cảm ơn Quý Thầy Cô trong Hội đồng đã dành thời gian lắng nghe. Em sẵn sàng trình diễn trực tiếp ứng dụng và giải đáp các câu hỏi phản biện từ Hội đồng.",
-        "Bấm tới Slide 26 (ẩn) nếu Hội đồng hỏi số liệu từng năm, đối chiếu cặp M1 vs M3 hoặc MED lỗi nặng M4 vs M1."
+        "Bấm tới Slide 29 (ẩn) nếu Hội đồng hỏi số liệu từng năm, đối chiếu cặp M1 vs M3 hoặc MED lỗi nặng M4 vs M1."
     )
     add_slide_transition(s25, kind="fade", speed="med")
     add_fade_entrance_animations(s25, [group_ids(c25_box, c25_txt)], autoplay_video_spids=[v25.shape_id])
@@ -1071,7 +1149,7 @@ def build_pptx(output_path: Path) -> None:
     s26 = _content_slide(
         prs, "PHỤ LỤC Q&A (ẨN)", "Bảng số liệu đóng băng M1–M5 & 4 câu chốt phản biện",
         "Chỉ mở khi Hội đồng hỏi sâu từng năm CROHME — khớp 100% RESULTS_FREEZE.md & pred_*.json",
-        26,
+        29,
         _notes(
             "[SLIDE ẨN | TRA CỨU PHẢN BIỆN]",
             "Chỉ mở khi Hội đồng hỏi số liệu chi tiết từng năm.",

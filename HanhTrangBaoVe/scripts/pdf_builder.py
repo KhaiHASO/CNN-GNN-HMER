@@ -72,7 +72,7 @@ def _divider(part_no: str, title_html: str, subtitle: str, bullets_html: str, nu
         <div class="big-no">{part_no}</div>
         <div class="div-bullets">{bullets_html}</div>
       </div>
-      <div class="div-pg">{num} / 25</div>
+      <div class="div-pg">{num} / 28</div>
     </div>
     """
 
@@ -234,7 +234,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       </div>
     </div>
   </div>
-  {_footer("2 / 25")}
+  {_footer("2 / 28")}
 </div>
 
 <!-- SLIDE 3: Lộ trình trình bày -->
@@ -246,7 +246,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       <div style="background:#1D6FA5;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">01</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Bài toán &amp;<br/>Mục tiêu</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#1D6FA5;">Slide 4–6<br/>~1m 20s</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#1D6FA5;">Slide 4–6<br/>~1m 10s</div>
         <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Thách thức 2D<br/>Hướng tiếp cận<br/>4 câu hỏi nghiên cứu</div>
       </div>
     </div>
@@ -254,36 +254,36 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       <div style="background:#0B1F3A;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">02</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kiến trúc<br/>đề xuất</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0B1F3A;">Slide 7–13<br/>~3m 25s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Quy trình 5 bước<br/>Đồ thị lưới 8 hướng<br/>Vị trí tọa độ 2D</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0B1F3A;">Slide 7–14<br/>~3m 30s</div>
+        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Ảnh → LaTeX (không detect)<br/>Đồ thị lưới 8 hướng<br/>Vị trí tọa độ 2D</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#0D9488;height:4.55in;">
       <div style="background:#0D9488;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">03</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Dữ liệu &amp;<br/>Thử nghiệm</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0D9488;">Slide 14–16<br/>~1m 15s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">12.168 mẫu CROHME<br/>5 mô hình M1–M5<br/>Điều kiện chạy</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0D9488;">Slide 15–18<br/>~1m 35s</div>
+        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">3 tập CROHME &amp; ảnh thật<br/>5 mô hình M1–M5<br/>Điều kiện chạy</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#D97706;height:4.55in;">
       <div style="background:#D97706;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">04</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết quả,<br/>Lỗi &amp; Demo</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#D97706;">Slide 17–23<br/>~4m 30s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Độ chính xác &amp; MED<br/>Lỗi thường gặp<br/>Chạy thử ứng dụng</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#D97706;">Slide 19–26<br/>~4m 40s</div>
+        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">ExpRate, MED &amp; TAMER<br/>Lỗi thường gặp<br/>Chạy thử ứng dụng</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#15803D;height:4.55in;">
       <div style="background:#15803D;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">05</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết luận &amp;<br/>Mở rộng</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#15803D;">Slide 24–25<br/>~1m 15s</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#15803D;">Slide 27–28<br/>~1m 05s</div>
         <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Đóng góp chính<br/>Hạn chế & bài học<br/>Tối ưu bộ nhớ</div>
       </div>
     </div>
   </div>
-  {_footer("3 / 25")}
+  {_footer("3 / 28")}
 </div>
 
 <!-- SLIDE 4 -->
@@ -296,7 +296,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;font-size:16px;">Quan hệ lồng ghép 2D</strong><div style="font-size:15px;margin-top:6px;line-height:1.35;">Phân số, mũ, căn thức<br/>tạo cây cấu trúc sâu.</div></div>
     <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;font-size:16px;">Thước đo toàn diện</strong><div style="font-size:14.6px;margin-top:6px;line-height:1.35;">Đo cả tỷ lệ đúng 100% (ExpRate)<br/>lẫn số bước cần sửa (MED).</div></div>
   </div>
-  {_footer("4 / 25")}
+  {_footer("4 / 28")}
 </div>
 
 <!-- SLIDE 5 -->
@@ -307,7 +307,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   <div class="card soft-amber" style="margin-top:20px;font-size:15.8px;text-align:center;color:#0B1F3A;">
     <strong>Định vị đề tài:</strong> Kế thừa nền tảng TAMER (2025) để khảo sát việc kết hợp đồ thị lưới GAT và tọa độ 2D mà không cần nhãn khung ký tự.
   </div>
-  {_footer("5 / 25")}
+  {_footer("5 / 28")}
 </div>
 
 <!-- SLIDE 6 -->
@@ -330,11 +330,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     </div>
   </div>
   <div class="navy-bar">Mục tiêu cốt lõi: Xây dựng quy trình đồ thị lưới GAT minh bạch — báo cáo trung thực cả kết quả tốt lẫn cấu hình suy giảm.</div>
-  {_footer("6 / 25")}
+  {_footer("6 / 28")}
 </div>
 
 <!-- SLIDE 7 -->
-{_divider("02", "Kiến trúc đề xuất:<br/>CNN–Đồ thị lưới GAT<br/>&amp; Bộ giải mã LaTeX", "Từ ảnh xám viết tay qua mạng đọc ảnh DenseNet,<br/>đồ thị lưới 8 hướng, tọa độ 2D đến chuỗi LaTeX", "• Quy trình 5 bước<br/>• Bộ đọc ảnh DenseNet<br/>• Đồ thị lưới 8 hướng<br/>• Vị trí tọa độ 2D<br/>• Hướng định vị &amp; Giải mã", 7)}
+{_divider("02", "Kiến trúc đề xuất:<br/>CNN–Đồ thị lưới GAT<br/>&amp; Bộ giải mã LaTeX", "Từ ảnh xám viết tay qua mạng đọc ảnh DenseNet,<br/>đồ thị lưới 8 hướng, tọa độ 2D đến chuỗi LaTeX", "• Quy trình 5 bước<br/>• Ảnh → LaTeX (không detect)<br/>• DenseNet &amp; Đồ thị lưới<br/>• Vị trí tọa độ 2D<br/>• Hướng định vị &amp; Giải mã", 7)}
 
 <!-- SLIDE 8 -->
 <div class="slide">
@@ -352,16 +352,34 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div style="text-align:center;color:#D97706;font-weight:800;font-size:20px;">→</div>
     <div class="card" style="text-align:center;border-color:#1D6FA5;padding:14px 8px;"><div style="font-size:15px;font-weight:800;color:#1D6FA5;">Bước 5</div><div style="font-size:13.8px;color:#1E293B;margin-top:6px;">Giải mã ra<br/>chuỗi mã LaTeX</div></div>
   </div>
-  {_footer("8 / 25")}
+  {_footer("8 / 28")}
 </div>
 
-<!-- SLIDE 9 -->
+<!-- SLIDE 9 (MỚI) -->
+<div class="slide">
+  <div class="topbar"></div>
+  {_header("PHẦN 02 • CƠ CHẾ DỊCH ẢNH", "Từ ảnh viết tay ra LaTeX thế nào? (Không detect từng ký tự)", "Cơ chế Mã hóa – Giải mã dịch thẳng ảnh 2 chiều sang chuỗi LaTeX bằng cách sinh từng ký hiệu một")}
+  <div class="pic-frame" style="height:4.46in;"><img src="{u('chart_08_img_to_latex_walkthrough.png')}" /></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px;">
+    <div class="card soft-green" style="padding:16px 20px;">
+      <strong style="color:#15803D;font-size:16px;">✓ Bên trong mô hình (Mã hóa – Giải mã)</strong>
+      <div style="font-size:14.2px;margin-top:6px;line-height:1.38;">KHÔNG khoanh khung từng chữ cái — dịch thẳng từ lưới đặc trưng ảnh 2D sang chuỗi LaTeX.</div>
+    </div>
+    <div class="card soft-amber" style="padding:16px 20px;">
+      <strong style="color:#D97706;font-size:16px;">ℹ Vòng ngoài ứng dụng Demo (Slide 26)</strong>
+      <div style="font-size:14.2px;margin-top:6px;line-height:1.38;">CHỈ dùng xử lý ảnh (OpenCV) tách riêng từng cụm công thức trên trang giấy có nhiều dòng.</div>
+    </div>
+  </div>
+  {_footer("9 / 28")}
+</div>
+
+<!-- SLIDE 10 -->
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • ĐỌC ẢNH CNN", "Bước 2: Trích xuất đặc trưng ảnh với DenseNet", "Đọc trọn vẹn cả nét mảnh (dấu chấm, dấu trừ) lẫn ngữ cảnh vùng rộng xung quanh ký hiệu")}
   <div class="pic-frame" style="height:4.62in;"><img src="{u('chart_densenet_tensor.png')}" /></div>
   <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:15.8px;color:#0B1F3A;"><strong>Vai trò kép:</strong> Giữ nét mảnh tầng nông + hiểu vùng rộng tầng sâu &nbsp;•&nbsp; Mặt nạ vùng đệm giúp bỏ qua phần nền trống thừa.</div>
-  {_footer("9 / 25")}
+  {_footer("10 / 28")}
 </div>
 
 <!-- SLIDE 10 -->
@@ -385,7 +403,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       </div>
     </div>
   </div>
-  {_footer("10 / 25")}
+  {_footer("11 / 28")}
 </div>
 
 <!-- SLIDE 11 -->
@@ -394,7 +412,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 02 • PHÁT HIỆN CHÍNH", "Tọa độ 2D nên đặt trước GAT (M2) hay sau GAT (M3)?", "Thử nghiệm thay đổi duy nhất 1 yếu tố (cùng 2 lớp, 8 heads) làm rõ chênh lệch +1,33 điểm %")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('ann_06_pe_before_after.png')}" /></div>
   <div class="card soft-green" style="margin-top:20px;text-align:center;font-size:15.8px;color:#15803D;border-width:2px;"><strong>Kết luận thiết kế:</strong> Để GAT tổng hợp đặc trưng hình ảnh thuần túy trước, sau đó mới cộng tọa độ 2D ngay trước bước giải mã (+1,33 điểm %).</div>
-  {_footer("11 / 25")}
+  {_footer("12 / 28")}
 </div>
 
 <!-- SLIDE 12 -->
@@ -403,7 +421,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 02 • MỞ RỘNG", "Thử nghiệm mở rộng: Thêm trọng số định hướng 9 chiều (M4 & M5)", "Gắn thêm 9 trọng số nhỏ để mô hình phân biệt rõ ô bên trên, bên dưới, trái, phải hay đường chéo")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('ann_07_bias_oversmooth.png')}" /></div>
   <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:14.8px;"><strong>Nhận xét thận trọng:</strong> M4 (1 lớp) giảm lỗi cần sửa (MED 2,06); M5 (2 lớp + hướng + dropout cao) khó hội tụ trong 100 epoch — cần tách thử nghiệm từng yếu tố.</div>
-  {_footer("12 / 25")}
+  {_footer("13 / 28")}
 </div>
 
 <!-- SLIDE 13 -->
@@ -412,11 +430,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 02 • GIẢI MÃ", "Bộ giải mã Transformer: Giữ cố định để so sánh công bằng", "Kế thừa trọn vẹn cơ chế giải mã từ mô hình gốc cho cả 5 cấu hình từ M1 đến M5")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_decoder_arm.png')}" /></div>
   <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:15.8px;color:#0B1F3A;"><strong>3 điểm chính:</strong> Nhớ vùng đã đọc (tránh lặp/sót) &nbsp;•&nbsp; Học đọc 2 chiều &nbsp;•&nbsp; Giữ cố định cho cả M1–M5 (từ điển 113 ký hiệu).</div>
-  {_footer("13 / 25")}
+  {_footer("14 / 28")}
 </div>
 
 <!-- SLIDE 14 -->
-{_divider("03", "Dữ liệu CROHME &amp;<br/>Cách thức thử nghiệm", "12.168 mẫu viết tay thật, bảng so sánh 5 mô hình M1–M5<br/>và thiết lập huấn luyện đồng nhất", "• 12.168 mẫu CROHME<br/>• Ví dụ ảnh viết tay thật<br/>• Bảng 5 mô hình M1–M5<br/>• Thiết lập đồng nhất", 14)}
+{_divider("03", "Dữ liệu CROHME &amp;<br/>Cách thức thử nghiệm", "12.168 mẫu viết tay thật, bảng so sánh 5 mô hình M1–M5<br/>và thiết lập huấn luyện đồng nhất", "• 12.168 mẫu CROHME<br/>• 3 tập khác nhau ra sao?<br/>• Benchmark vs Ảnh tự chụp<br/>• Bảng 5 mô hình M1–M5<br/>• Thiết lập đồng nhất", 15)}
 
 <!-- SLIDE 15 -->
 <div class="slide">
@@ -424,10 +442,19 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật", "Sử dụng bộ dữ liệu chuẩn quốc tế với ảnh nét viết tay thực tế ở nhiều mức độ phức tạp")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_01_crohme_splits.png')}" /></div>
   <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:15.5px;"><strong>Phân chia minh bạch:</strong> Tập 2014 dùng để chọn mô hình; hai tập 2016 (1.147 mẫu) và 2019 (1.199 mẫu) dùng để kiểm thử hoàn toàn độc lập.</div>
-  {_footer("15 / 25")}
+  {_footer("16 / 28")}
 </div>
 
-<!-- SLIDE 16 -->
+<!-- SLIDE 17 (MỚI) -->
+<div class="slide">
+  <div class="topbar"></div>
+  {_header("PHẦN 03 • PHÂN TÍCH DỮ LIỆU", "Vì sao đánh giá 3 tập CROHME & Dữ liệu thực tế của học viên", "Kết hợp bộ chuẩn quốc tế (đo khách quan, chống ăn may) với ảnh trang giấy tự chụp ngoài đời thực")}
+  <div class="pic-frame" style="height:4.62in;"><img src="{u('chart_01b_crohme_evolution_vs_real.png')}" /></div>
+  <div class="card soft-blue" style="margin-top:18px;text-align:center;font-size:15.2px;color:#0B1F3A;"><strong>Kết hợp 2 lớp dữ liệu:</strong> CROHME chuẩn quốc tế để đo công bằng &amp; tổng quát hóa &nbsp;+&nbsp; Ảnh trang giấy tự chụp để chứng minh chạy được ngoài đời thực.</div>
+  {_footer("17 / 28")}
+</div>
+
+<!-- SLIDE 18 -->
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 03 • CẤU HÌNH THỬ NGHIỆM", "Bảng tổng hợp 5 cấu hình thực nghiệm (M1–M5)", "Cố định cùng ngân sách huấn luyện 100 epochs để so sánh công bằng trên cùng điểm dừng")}
@@ -448,11 +475,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     </tbody>
   </table>
   <div class="card soft-blue" style="margin-top:20px;text-align:center;font-size:15.5px;color:#0B1F3A;">Toàn bộ mã nguồn, trọng số và tệp dự đoán của cả 5 mô hình đều được lưu trữ đầy đủ để đối chiếu khi Hội đồng yêu cầu.</div>
-  {_footer("16 / 25")}
+  {_footer("18 / 28")}
 </div>
 
 <!-- SLIDE 17 -->
-{_divider("04", "Kết quả thực nghiệm,<br/>Phân tích lỗi &amp;<br/>Demo ứng dụng", "Đánh giá trên 3.332 mẫu thật CROHME và chạy thử ứng dụng<br/>số hóa công thức từ trang giấy", "• Tỷ lệ đúng (ExpRate)<br/>• Số bước sửa (MED)<br/>• Thay đổi từng bước M1→M5<br/>• 4 mẫu M3 đúng thật<br/>• 625 lỗi &amp; Demo ứng dụng", 17)}
+{_divider("04", "Kết quả thực nghiệm,<br/>Phân tích lỗi &amp;<br/>Demo ứng dụng", "Đánh giá trên 3.332 mẫu thật CROHME và chạy thử ứng dụng<br/>số hóa công thức từ trang giấy", "• Tỷ lệ đúng (ExpRate)<br/>• Số bước sửa (MED)<br/>• Ý nghĩa chỉ số &amp; TAMER<br/>• Thay đổi từng bước M1→M5<br/>• 4 mẫu đúng, lỗi &amp; Demo", 19)}
 
 <!-- SLIDE 18 -->
 <div class="slide">
@@ -464,7 +491,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div class="card" style="border-color:#1D6FA5;"><strong style="color:#1D6FA5;font-size:15.8px;">M3 (GAT chính): 49,17%</strong><div style="font-size:14.2px;margin-top:6px;line-height:1.35;">Tốt nhất nhóm có GAT; nhỉnh nhẹ<br/>trên tập độc lập 2016 (50,74%)</div></div>
     <div class="card" style="border-color:#B91C1C;"><strong style="color:#B91C1C;font-size:15.8px;">M5 (2 lớp hướng): 43,35%</strong><div style="font-size:14.2px;margin-top:6px;line-height:1.35;">Suy giảm rõ rệt cả 3 tập<br/>(đặc biệt tập 2019 còn 37,70%)</div></div>
   </div>
-  {_footer("18 / 25")}
+  {_footer("20 / 28")}
 </div>
 
 <!-- SLIDE 19 -->
@@ -473,16 +500,25 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 04 • SỐ BƯỚC SỬA", "Số bước cần sửa tay (MED) & Tỷ lệ gần đúng (≤1, ≤2 lỗi)", "Khi công thức chưa khớp 100%, khoảng cách chỉnh sửa phản ánh sát công sức hậu kiểm thực tế")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_03_med_and_thresholds.png')}" /></div>
   <div class="card soft-green" style="margin-top:20px;text-align:center;font-size:15.2px;color:#15803D;"><strong>Góc nhìn người dùng:</strong> Khi công thức chưa khớp 100%, M4 đạt trung bình lỗi thấp nhất (2,06 bước sửa) và M3 tốt nhất trên tập mới nhất 2019 (2,02 bước sửa).</div>
-  {_footer("19 / 25")}
+  {_footer("21 / 28")}
 </div>
 
-<!-- SLIDE 20 -->
+<!-- SLIDE 22 (MỚI) -->
+<div class="slide">
+  <div class="topbar"></div>
+  {_header("PHẦN 04 • ĐỐI CHIẾU & Ý NGHĨA", "Giá trị thực tế của MED & So sánh minh bạch với bài báo gốc", "ExpRate vẫn là chỉ số số 1 — MED bổ sung góc nhìn công sức sửa tay và lý giải 3 đóng góp thực chất")}
+  <div class="pic-frame" style="height:4.62in;"><img src="{u('chart_03b_exprate_vs_med_meaning.png')}" /></div>
+  <div class="card soft-amber" style="margin-top:18px;text-align:center;font-size:15.0px;"><strong>Thẳng thắn khoa học:</strong> ExpRate vẫn là chỉ số số 1 (M1 dẫn đầu trong 100 epoch) — đề án đóng góp ở nguyên tắc kiến trúc, giảm vỡ lỗi nặng và ứng dụng thực tế.</div>
+  {_footer("22 / 28")}
+</div>
+
+<!-- SLIDE 23 -->
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • SO SÁNH BƯỚC", "Mức tăng giảm độ chính xác khi chuyển đổi giữa các cấu hình", "Chỉ bước M2 → M3 thay đổi duy nhất 1 yếu tố; các bước còn lại thay đổi đồng thời nhiều yếu tố")}
   <div class="pic-frame" style="height:4.64in;"><img src="{u('chart_04_ablation_waterfall.png')}" /></div>
   <div class="card soft-amber" style="margin-top:20px;text-align:center;font-size:15.2px;"><strong>Thông điệp chính:</strong> Bước chuyển M2 → M3 (+1,33%) là bằng chứng rõ ràng nhất vì chỉ đổi đúng vị trí tọa độ 2D; cần lặp 3–5 lượt để kiểm định thống kê.</div>
-  {_footer("20 / 25")}
+  {_footer("23 / 28")}
 </div>
 
 <!-- SLIDE 21 -->
@@ -490,7 +526,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   <div class="topbar"></div>
   {_header("PHẦN 04 • VÍ DỤ THỰC TẾ", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai", "Ví dụ điển hình cho thấy khi đặt tọa độ sau GAT, M3 xử lý tốt các cấu trúc lồng nhau")}
   <div class="pic-frame" style="height:5.52in;"><img src="{u('chart_05_real_m3_wins.png')}" /></div>
-  {_footer("21 / 25")}
+  {_footer("24 / 28")}
 </div>
 
 <!-- SLIDE 22 -->
@@ -499,7 +535,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (chỉ sửa 1–2 ký tự)", "239 mẫu sai 1 ký tự (38,2%) + 122 mẫu sai 2 ký tự (19,5%)  •  Trung bình nhóm sai chỉ 3,88 bước")}
   <div class="pic-frame" style="height:2.78in;"><img src="{u('chart_06_m3_error_profile.png')}" /></div>
   <div class="pic-frame" style="height:2.62in;margin-top:18px;"><img src="{u('chart_07a_real_m3_errors.png')}" /></div>
-  {_footer("22 / 25")}
+  {_footer("25 / 28")}
 </div>
 
 <!-- SLIDE 23 -->
@@ -512,7 +548,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div class="card" style="border-color:#0D9488;"><strong style="color:#0D9488;font-size:16px;">Vì sao mặc định M4?</strong><div style="font-size:14.5px;margin-top:8px;line-height:1.38;">Nhẹ hơn (1 lớp), chạy nhanh<br/>và ít lỗi cần sửa nhất (2,06).</div></div>
     <div class="card" style="border-color:#D97706;"><strong style="color:#D97706;font-size:16px;">Hỗ trợ sửa nhanh</strong><div style="font-size:14.5px;margin-top:8px;line-height:1.38;">Trợ lý nhập liệu LaTeX kèm<br/>khung xem trước trực quan.</div></div>
   </div>
-  {_footer("23 / 25")}
+  {_footer("26 / 28")}
 </div>
 
 <!-- SLIDE 24 -->
@@ -553,7 +589,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       </div>
     </div>
   </div>
-  {_footer("24 / 25")}
+  {_footer("27 / 28")}
 </div>
 
 <!-- SLIDE 25: Closing Hero -->
@@ -577,7 +613,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       mã nguồn, số liệu khi Hội đồng yêu cầu.
     </div>
   </div>
-  <div class="div-pg">25 / 25</div>
+  <div class="div-pg">28 / 28</div>
 </div>
 
 <!-- SLIDE 26: Hidden Q&A Appendix -->

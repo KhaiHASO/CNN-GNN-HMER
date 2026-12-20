@@ -552,6 +552,53 @@ def make_08_pipeline_hero() -> None:
     _render("vid_08_pipeline_hero.mp4", ASSETS_DIR / "ann_04_pipeline_hero.png", 1560, draw)
 
 
+def make_08b_img_to_latex() -> None:
+    """60 FPS motion walkthrough for Slide 9 (real anh03.jpg -> 8-neighbor grid -> step-by-step LaTeX)."""
+    # Exact pixel-measured outer stage boxes on chart_08_img_to_latex_walkthrough.png
+    stage_boxes = [
+        ((0.026, 0.146, 0.295, 0.863), C_BLUE),
+        ((0.317, 0.146, 0.608, 0.863), C_TEAL),
+        ((0.631, 0.146, 0.974, 0.863), C_GREEN),
+    ]
+    # Stage 3 decoding step pills mapped from matplotlib y (2.66, 2.04, 1.42; h=0.50) onto outer card [0.146..0.863]
+    def _y_map(y_data: float) -> float:
+        # Card top y=3.98 -> 0.146, card bot y=0.52 -> 0.863
+        return 0.146 + (3.98 - y_data) / (3.98 - 0.52) * (0.863 - 0.146)
+
+    dec_rows = [
+        ((0.651, _y_map(3.18), 0.955, _y_map(2.64)), C_BLUE),
+        ((0.651, _y_map(2.56), 0.955, _y_map(2.02)), C_AMBER),
+        ((0.651, _y_map(1.94), 0.955, _y_map(1.40)), C_TEAL),
+    ]
+
+    def draw(canvas: np.ndarray, t: float, W: int, H: int) -> None:
+        # Sequential glowing borders across Stages 1 -> 2 -> 3
+        for idx, (bx, col) in enumerate(stage_boxes):
+            act = _cyc_pulse(t, idx, 3, width=0.28)
+            add_glow_box_border(canvas, bx, col, intensity=0.88 * act + 0.16, thickness=5, radius_px=20)
+
+        # Sharp amber traveling pulses in the 2 connecting arrow gaps
+        add_traveling_pulse(canvas, (0.295 * W, 0.504 * H), (0.317 * W, 0.504 * H), (t * 2.0) % 1.0, C_AMBER, radius=8.5, trail_steps=6, trail_len=0.35)
+        add_traveling_pulse(canvas, (0.608 * W, 0.504 * H), (0.631 * W, 0.504 * H), (t * 2.0 + 0.35) % 1.0, C_AMBER, radius=8.5, trail_steps=6, trail_len=0.35)
+
+        # Subtle laser scan beam across Stage 2 formula grid (no touching text outside!)
+        add_scan_bar(canvas, (t * 1.5) % 1.0, (0.336, 0.394, 0.590, 0.640), C_TEAL, intensity=0.62)
+        # Starburst pulse at the center 8-neighbor node over fraction bar x³/3
+        hp = 0.5 + 0.5 * math.sin(2.0 * math.pi * t * 2.0)
+        add_starburst(canvas, 0.491 * W, 0.517 * H, 22 + 8 * hp, C_AMBER, intensity=0.72 * hp, angle_rad=t * math.pi)
+        add_pulse_ring(canvas, 0.491 * W, 0.517 * H, (t * 2.0) % 1.0, 56, C_AMBER, intensity=0.58, thickness=3)
+
+        # Sequential highlight borders along the 3 decoding step pills in Stage 3
+        for k, (rbx, rcol) in enumerate(dec_rows):
+            ract = _cyc_pulse((t * 2.0) % 1.0, k, 3, width=0.26)
+            add_glow_box_border(canvas, rbx, rcol, intensity=0.86 * ract, thickness=4, radius_px=12)
+
+        # Subtle light sweep across the dark LaTeX output bar
+        add_light_sweep(canvas, (t * 1.5 + 0.5) % 1.0, (0.651, _y_map(1.38), 0.955, _y_map(1.07)), C_AMBER, band_w=0.22, intensity=0.34, dark_bg=True)
+
+    _render("vid_08b_img_to_latex.mp4", ASSETS_DIR / "chart_08_img_to_latex_walkthrough.png", 1560, draw)
+
+
 def make_09_densenet_flow() -> None:
     # Exact pixel-measured borders (zero overlap with Padding mask or heading B!)
     row_a_boxes = [
@@ -766,6 +813,7 @@ JOBS = [
     make_04_hmer_2d_to_1d,
     make_05_grid_vs_symbol,
     make_08_pipeline_hero,
+    make_08b_img_to_latex,
     make_09_densenet_flow,
     make_10_grid_8neighbor,
     make_11_pe_before_after,
