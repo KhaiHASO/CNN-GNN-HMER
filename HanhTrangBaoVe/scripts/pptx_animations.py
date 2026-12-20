@@ -1,4 +1,4 @@
-"""Schema-valid OOXML slide transitions and fade entrance animations for PowerPoint."""
+"""Schema-valid OOXML slide transitions, fade entrance animations, and auto-play looping muted video."""
 
 from __future__ import annotations
 
@@ -30,7 +30,6 @@ def add_slide_transition(slide, kind: str = "fade", speed: str = "med") -> None:
 
     sld = slide._element
 
-    # Remove existing transition if present
     for old in list(sld.findall(f"{{{P_NS}}}transition")):
         sld.remove(old)
 
@@ -42,7 +41,6 @@ def add_slide_transition(slide, kind: str = "fade", speed: str = "med") -> None:
     else:
         raise ValueError(f"Unsupported transition kind: {kind}")
 
-    # Insert immediately after clrMapOvr (or cSld if absent), before timing/extLst
     clr = sld.find(f"{{{P_NS}}}clrMapOvr")
     if clr is not None:
         idx = list(sld).index(clr) + 1
@@ -56,16 +54,18 @@ def add_fade_entrance_animations(
     slide,
     shape_groups: Sequence[Sequence[int]],
     duration_ms: int = 350,
+    autoplay_video_spids: Sequence[int] = (),
 ) -> None:
-    """Attach clean click-by-click fade entrance animations via <p:timing>.
+    """Attach click-by-click fade entrance animations and/or auto-play looping muted videos.
 
-    Each inner sequence in `shape_groups` represents one mouse click:
-      - First shape in the group uses nodeType="clickEffect"
-      - Remaining shapes in the group use nodeType="withEffect" so the whole
-        card/group fades in smoothly together.
+    - `autoplay_video_spids`: embedded videos triggered automatically on slide entry
+      (`cmd="playFrom(0.0)"`, `nodeType="afterEffect"`/`"withEffect"`), looped continuously
+      (`repeatCount="indefinite"`) and muted (`vol="0" mute="1"`).
+    - `shape_groups`: each inner sequence fades in smoothly together on one mouse click.
     """
     cleaned_groups = [[int(spid) for spid in grp] for grp in shape_groups if grp]
-    if not cleaned_groups:
+    vid_ids = [int(spid) for spid in autoplay_video_spids]
+    if not cleaned_groups and not vid_ids:
         return
 
     valid_ids = {int(sh.shape_id) for sh in slide.shapes}
@@ -73,6 +73,9 @@ def add_fade_entrance_animations(
         for spid in grp:
             if spid not in valid_ids:
                 raise ValueError(f"Animation references missing spid={spid} on slide")
+    for spid in vid_ids:
+        if spid not in valid_ids:
+            raise ValueError(f"Autoplay video references missing spid={spid} on slide")
 
     sld = slide._element
     for old in list(sld.findall(f"{{{P_NS}}}timing")):
@@ -122,14 +125,70 @@ def add_fade_entrance_animations(
     next_lst.append(next_cond)
     seq.append(next_lst)
 
+    # 1) Auto-play trigger commands for embedded videos (start immediately with slide)
+    if vid_ids:
+        auto_par = _p("par")
+        auto_ctn = _p("cTn", {"id": alloc_id(), "fill": "hold"})
+        auto_st = _p("stCondLst")
+        auto_st.append(_p("cond", {"delay": "0"}))
+        auto_ctn.append(auto_st)
+        auto_children = _p("childTnLst")
+        auto_ctn.append(auto_children)
+        auto_par.append(auto_ctn)
+
+        inner_par = _p("par")
+        inner_ctn = _p("cTn", {"id": alloc_id(), "fill": "hold"})
+        inner_st = _p("stCondLst")
+        inner_st.append(_p("cond", {"delay": "0"}))
+        inner_ctn.append(inner_st)
+        inner_children = _p("childTnLst")
+        inner_ctn.append(inner_children)
+        inner_par.append(inner_ctn)
+        auto_children.append(inner_par)
+
+        for j, vspid in enumerate(vid_ids):
+            node_type = "afterEffect" if j == 0 else "withEffect"
+            v_par = _p("par")
+            v_ctn = _p(
+                "cTn",
+                {
+                    "id": alloc_id(),
+                    "presetID": "1",
+                    "presetClass": "mediacall",
+                    "presetSubtype": "0",
+                    "fill": "hold",
+                    "nodeType": node_type,
+                },
+            )
+            v_st = _p("stCondLst")
+            v_st.append(_p("cond", {"delay": "0"}))
+            v_ctn.append(v_st)
+            v_children = _p("childTnLst")
+
+            cmd = _p("cmd", {"type": "call", "cmd": "playFrom(0.0)"})
+            cbh = _p("cBhvr")
+            cmd_ctn = _p("cTn", {"id": alloc_id(), "dur": "1", "fill": "hold"})
+            cbh.append(cmd_ctn)
+            tgt_el = _p("tgtEl")
+            tgt_el.append(_p("spTgt", {"spid": str(vspid)}))
+            cbh.append(tgt_el)
+            cmd.append(cbh)
+            v_children.append(cmd)
+
+            v_ctn.append(v_children)
+            v_par.append(v_ctn)
+            inner_children.append(v_par)
+
+        seq_children.append(auto_par)
+
     root_children.append(seq)
 
+    # 2) Click-by-click fade entrance animations
     bld_lst = _p("bldLst")
     seen_bld: set[int] = set()
     dur_str = str(int(duration_ms))
 
     for grp in cleaned_groups:
-        # Outer click wrapper (waits for click: delay="indefinite")
         click_par = _p("par")
         click_ctn = _p("cTn", {"id": alloc_id(), "fill": "hold"})
         click_st = _p("stCondLst")
@@ -140,7 +199,6 @@ def add_fade_entrance_animations(
         click_par.append(click_ctn)
         seq_children.append(click_par)
 
-        # Inner simultaneous wrapper (delay="0")
         inner_par = _p("par")
         inner_ctn = _p("cTn", {"id": alloc_id(), "fill": "hold"})
         inner_st = _p("stCondLst")
@@ -173,7 +231,6 @@ def add_fade_entrance_animations(
             eff_ctn.append(eff_st)
             eff_children = _p("childTnLst")
 
-            # <p:set> visibility -> visible
             set_el = _p("set")
             set_cbh = _p("cBhvr")
             set_ctn = _p("cTn", {"id": alloc_id(), "dur": "1", "fill": "hold"})
@@ -195,7 +252,6 @@ def add_fade_entrance_animations(
             set_el.append(to_el)
             eff_children.append(set_el)
 
-            # <p:animEffect> smooth fade in
             anim = _p("animEffect", {"transition": "in", "filter": "fade"})
             anim_cbh = _p("cBhvr")
             anim_ctn = _p("cTn", {"id": alloc_id(), "dur": dur_str})
@@ -214,12 +270,39 @@ def add_fade_entrance_animations(
                 bld_lst.append(_p("bldP", {"spid": spid_str, "grpId": "0"}))
                 seen_bld.add(spid)
 
-    timing.append(bld_lst)
+    # 3) Sibling <p:video> media nodes under tmRoot/childTnLst (loop continuously + muted)
+    for vspid in vid_ids:
+        vid_el = _p("video")
+        cmedia = _p("cMediaNode", {"vol": "0", "mute": "1", "showWhenStopped": "1"})
+        vctn = _p("cTn", {"id": alloc_id(), "repeatCount": "indefinite", "fill": "hold", "display": "0"})
+        vst = _p("stCondLst")
+        vst.append(_p("cond", {"delay": "indefinite"}))
+        vctn.append(vst)
+        vend = _p("endCondLst")
+        end_cond = _p("cond", {"evt": "onStopAudio", "delay": "0"})
+        end_tgt = _p("tgtEl")
+        end_tgt.append(_p("sldTgt"))
+        end_cond.append(end_tgt)
+        vend.append(end_cond)
+        vctn.append(vend)
+        cmedia.append(vctn)
+        vtgt = _p("tgtEl")
+        vtgt.append(_p("spTgt", {"spid": str(vspid)}))
+        cmedia.append(vtgt)
+        vid_el.append(cmedia)
+        root_children.append(vid_el)
 
-    # Insert right after transition (or clrMapOvr/cSld), before extLst
+    if len(bld_lst) > 0:
+        timing.append(bld_lst)
+
     ext = sld.find(f"{{{P_NS}}}extLst")
     if ext is not None:
         idx = list(sld).index(ext)
     else:
         idx = len(sld)
     sld.insert(idx, timing)
+
+
+def add_autoplay_loop_videos(slide, video_spids: Sequence[int]) -> None:
+    """Attach auto-play, seamless-loop, muted video playback without extra click animations."""
+    add_fade_entrance_animations(slide, [], autoplay_video_spids=video_spids)

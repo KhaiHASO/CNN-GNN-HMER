@@ -19,6 +19,7 @@ from pptx_animations import (
 )
 
 ASSETS_DIR = Path(__file__).resolve().parents[1] / "Slide_Trinh_Chieu" / "assets"
+MOTION_DIR = ASSETS_DIR / "motion"
 
 FONT_NAME = "Arial"
 MONO_FONT = "Courier New"
@@ -166,6 +167,42 @@ def _add_pic_fit(slide, path: Path, x: float, y: float, w: float, h: float, pad_
     return slide.shapes.add_picture(str(path), Inches(px), Inches(py), width=Inches(nw), height=Inches(nh))
 
 
+def _add_video_fit(
+    slide,
+    video_path: Path,
+    poster_path: Path,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    pad_border: bool = False,
+):
+    """Place an embedded H.264 MP4 centered inside (x,y,w,h) preserving exact aspect ratio."""
+    with Image.open(poster_path) as im:
+        iw, ih = im.size
+    ratio_img = iw / ih
+    ratio_box = w / h
+    if ratio_img > ratio_box:
+        nw = w
+        nh = w / ratio_img
+    else:
+        nh = h
+        nw = h * ratio_img
+    px = x + (w - nw) / 2.0
+    py = y + (h - nh) / 2.0
+    if pad_border:
+        _rect(slide, px - 0.04, py - 0.04, nw + 0.08, nh + 0.08, WHITE, BORDER, rounded=True, adj=0.02, line_pt=1.0)
+    return slide.shapes.add_movie(
+        str(video_path),
+        Inches(px),
+        Inches(py),
+        width=Inches(nw),
+        height=Inches(nh),
+        poster_frame_image=str(poster_path),
+        mime_type="video/mp4",
+    )
+
+
 def _style_table(table, widths: Sequence[float], fs=12.5, highlight_row: int | None = None, pad_tb=0.06, pad_lr=0.08):
     for i, w in enumerate(widths):
         table.columns[i].width = Inches(w)
@@ -259,18 +296,27 @@ def build_pptx(output_path: Path) -> None:
     def _pic(name: str) -> Path:
         return ASSETS_DIR / name
 
+    def _vid(name: str) -> Path:
+        return MOTION_DIR / name
+
     # =========================================================================
-    # SLIDE 1: Hero Cover (Bespoke cover artwork + Official HCMUTE Logo)
+    # SLIDE 1: Hero Cover (Bespoke cover artwork + Live 30 FPS right GNN panel + Official HCMUTE Logo)
     # =========================================================================
     s1 = prs.slides.add_slide(prs.slide_layouts[6])
     s1.shapes.add_picture(str(_pic("img_01_cover_bg.jpg")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
     s1.shapes.add_picture(str(_pic("cover_scrim_left.png")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
+    v1 = s1.shapes.add_movie(
+        str(_vid("vid_01_cover_right.mp4")),
+        Inches(8.85), Inches(0.0), width=Inches(4.483), height=Inches(7.5),
+        poster_frame_image=str(_vid("poster_01_cover_right.jpg")),
+        mime_type="video/mp4",
+    )
     _rect(s1, 0, 0, 0.24, 7.5, AMBER)
     _rect(s1, 0.72, 0.50, 1.00, 1.00, WHITE, CYAN, rounded=True, adj=0.5, line_pt=1.5)
     _add_pic_fit(s1, _pic("logo_hcmute.png"), 0.81, 0.59, 0.82, 0.82)
-    _text(s1, 1.92, 0.58, 10.1, 0.38, "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH (HCMUTE)", size=14.5, bold=True, color=RGBColor(186, 230, 253))
-    _text(s1, 1.92, 0.98, 10.1, 0.34, "VIỆN SAU ĐẠI HỌC  •  NGÀNH KHOA HỌC MÁY TÍNH (8480101)", size=12.5, bold=True, color=GOLD_TEXT)
-    _text(s1, 0.72, 1.88, 8.2, 1.90, "NGHIÊN CỨU MÔ HÌNH LAI\nCNN–GNN TRONG NHẬN DẠNG\nBIỂU THỨC TOÁN HỌC VIẾT TAY", size=31, bold=True, color=WHITE, line_spacing=1.12)
+    _text(s1, 1.92, 0.58, 6.76, 0.44, "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH (HCMUTE)", size=13.2, bold=True, color=RGBColor(186, 230, 253))
+    _text(s1, 1.92, 1.00, 6.76, 0.34, "VIỆN SAU ĐẠI HỌC  •  NGÀNH KHOA HỌC MÁY TÍNH (8480101)", size=12.0, bold=True, color=GOLD_TEXT)
+    _text(s1, 0.72, 1.88, 7.95, 1.90, "NGHIÊN CỨU MÔ HÌNH LAI\nCNN–GNN TRONG NHẬN DẠNG\nBIỂU THỨC TOÁN HỌC VIẾT TAY", size=30.5, bold=True, color=WHITE, line_spacing=1.12)
     _text(s1, 0.72, 3.88, 7.9, 0.56, "Research on a Hybrid CNN-GNN Model for Handwritten Mathematical Expression Recognition", size=14.5, color=RGBColor(203, 213, 225))
     s1_box = _rect(s1, 0.72, 4.70, 7.95, 1.92, NAVY_MID, CYAN, rounded=True, adj=0.05, line_pt=1.5)
     s1_l = _text(
@@ -292,7 +338,7 @@ def build_pptx(output_path: Path) -> None:
         "Mời Quý Thầy Cô xem ngay 5 thành quả nổi bật mà em đã hoàn thiện trong đề án."
     )
     add_slide_transition(s1, kind="fade", speed="med")
-    add_fade_entrance_animations(s1, [group_ids(s1_box, s1_l, s1_r)])
+    add_fade_entrance_animations(s1, [group_ids(s1_box, s1_l, s1_r)], autoplay_video_spids=[v1.shape_id])
 
     # =========================================================================
     # SLIDE 2: Hero Achievements Showcase — 5 Thành quả Tự hào của Đề án
@@ -402,7 +448,7 @@ def build_pptx(output_path: Path) -> None:
             "Từ đó đặt câu hỏi: đưa cấu trúc đồ thị vào như thế nào cho gọn và thực tế?"
         ),
     )
-    _add_pic_fit(s4, _pic("ann_02_hmer_2d_to_1d.png"), 0.50, 1.08, 12.33, 4.44, pad_border=True)
+    v4 = _add_video_fit(s4, _vid("vid_04_hmer_2d_to_1d.mp4"), _pic("ann_02_hmer_2d_to_1d.png"), 0.50, 1.08, 12.33, 4.44, pad_border=True)
     chips = [
         ("Biến thiên nét viết", "Cỡ chữ, độ nghiêng,\nkhoảng cách rất đa dạng.", BLUE),
         ("Quan hệ lồng ghép 2D", "Phân số, mũ, căn thức\ntạo cây cấu trúc sâu.", TEAL),
@@ -416,7 +462,7 @@ def build_pptx(output_path: Path) -> None:
         sh_d = _text(s4, cx + 0.18, 6.22, 3.55, 0.58, cd, size=13.5, color=SLATE, line_spacing=1.18)
         s4_groups.append(group_ids(sh_r, sh_t, sh_d))
         cx += 4.21
-    add_fade_entrance_animations(s4, s4_groups)
+    add_fade_entrance_animations(s4, s4_groups, autoplay_video_spids=[v4.shape_id])
 
     # =========================================================================
     # SLIDE 5: Research Gap (Annotated visual + concise comparison strip)
@@ -434,14 +480,14 @@ def build_pptx(output_path: Path) -> None:
             "Cụ thể hóa thành 4 câu hỏi nghiên cứu RQ1–RQ4 ngay sau đây."
         ),
     )
-    _add_pic_fit(s5, _pic("ann_03_grid_vs_symbol.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
+    v5 = _add_video_fit(s5, _vid("vid_05_grid_vs_symbol.mp4"), _pic("ann_03_grid_vs_symbol.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
     b5 = _rect(s5, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t5 = _text(
         s5, 0.78, 6.02, 11.77, 0.78,
         "Định vị trung thực (Mục 2.4):  Kế thừa TAMER (AAAI 2025) để khảo sát Feature-Grid GAT + 2D PE — không đòi hỏi nhãn BBox ký hiệu phụ.",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_fade_entrance_animations(s5, [group_ids(b5, t5)])
+    add_fade_entrance_animations(s5, [group_ids(b5, t5)], autoplay_video_spids=[v5.shape_id])
 
     # =========================================================================
     # SLIDE 6: Objectives, RQ1-RQ4 & Scope
@@ -534,7 +580,7 @@ def build_pptx(output_path: Path) -> None:
             "Đi sâu vào khối đầu tiên: DenseNet Encoder khớp 100% mã nguồn."
         ),
     )
-    _add_pic_fit(s8, _pic("ann_04_pipeline_hero.png"), 0.50, 1.08, 12.33, 4.30, pad_border=True)
+    v8 = _add_video_fit(s8, _vid("vid_08_pipeline_hero.mp4"), _pic("ann_04_pipeline_hero.png"), 0.50, 1.08, 12.33, 4.30, pad_border=True)
     flow = [
         ("B×1×H₀×W₀", "Ảnh xám + mask"),
         ("B×256×H×W", "H≈⌈H₀/16⌉"),
@@ -556,7 +602,7 @@ def build_pptx(output_path: Path) -> None:
             ids.append(int(sh_arr.shape_id))
         f_groups.append(ids)
         fx += 2.52
-    add_fade_entrance_animations(s8, [sum(f_groups[:3], []), sum(f_groups[3:], [])])
+    add_fade_entrance_animations(s8, [sum(f_groups[:3], []), sum(f_groups[3:], [])], autoplay_video_spids=[v8.shape_id])
 
     # =========================================================================
     # SLIDE 9: DenseNet Encoder (300-DPI Matplotlib diagram)
@@ -574,14 +620,14 @@ def build_pptx(output_path: Path) -> None:
             "Sang khối cốt lõi thứ hai: Grid Graph 8 hướng và lớp GAT."
         ),
     )
-    _add_pic_fit(s9, _pic("chart_densenet_tensor.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
+    v9 = _add_video_fit(s9, _vid("vid_09_densenet_flow.mp4"), _pic("chart_densenet_tensor.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
     b9 = _rect(s9, 0.50, 5.96, 12.33, 0.90, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
     t9 = _text(
         s9, 0.78, 6.02, 11.77, 0.78,
         "Chiếu 1×1 về d = 256 kênh  •  Mặt nạ out_mask chặn tuyệt đối ô padding khỏi truyền tin GAT & Cross-Attention.",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_fade_entrance_animations(s9, [group_ids(b9, t9)])
+    add_fade_entrance_animations(s9, [group_ids(b9, t9)], autoplay_video_spids=[v9.shape_id])
 
     # =========================================================================
     # SLIDE 10: 8-Neighbor Grid Graph & GAT (Annotated artwork + Code box)
@@ -599,7 +645,7 @@ def build_pptx(output_path: Path) -> None:
             "Tiếp theo là phát hiện kiến trúc thú vị nhất của đề án: đặt 2D PE ở đâu?"
         ),
     )
-    _add_pic_fit(s10, _pic("ann_05_grid_8neighbor.png"), 0.50, 1.12, 6.95, 5.74, pad_border=True)
+    v10 = _add_video_fit(s10, _vid("vid_10_grid_8neighbor.mp4"), _pic("ann_05_grid_8neighbor.png"), 0.50, 1.12, 6.95, 5.74, pad_border=True)
     r10 = _rect(s10, 7.76, 1.12, 5.07, 2.86, WHITE, BORDER, rounded=True, adj=0.05, line_pt=1.4)
     t10 = _text(s10, 8.04, 1.28, 4.52, 0.38, "Thiết kế thực tế (encoder.py & gat.py)", size=15.5, bold=True, color=NAVY)
     b10 = _bullets(s10, 8.04, 1.76, 4.52, 2.08, [
@@ -631,7 +677,7 @@ def build_pptx(output_path: Path) -> None:
         r.font.size = Pt(13.2)
         r.font.bold = ln_bold
         r.font.color.rgb = ln_col
-    add_fade_entrance_animations(s10, [group_ids(r10, t10, b10), group_ids(c10_box, c10_txt)])
+    add_fade_entrance_animations(s10, [group_ids(r10, t10, b10), group_ids(c10_box, c10_txt)], autoplay_video_spids=[v10.shape_id])
 
     # =========================================================================
     # SLIDE 11: PE Order Before vs After (Annotated artwork)
@@ -649,14 +695,14 @@ def build_pptx(output_path: Path) -> None:
             "Bước tiếp theo: thử bổ sung thiên kiến vị trí tương đối 9 hướng (M4/M5)."
         ),
     )
-    _add_pic_fit(s11, _pic("ann_06_pe_before_after.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
+    v11 = _add_video_fit(s11, _vid("vid_11_pe_before_after.mp4"), _pic("ann_06_pe_before_after.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b11 = _rect(s11, 0.50, 5.96, 12.33, 0.90, SOFT_GREEN, GREEN, rounded=True, adj=0.10, line_pt=1.8)
     t11 = _text(
         s11, 0.78, 6.02, 11.77, 0.78,
         "Bài học vàng:  GAT tổng hợp thị giác thuần túy trước → Cộng 2D PE ngay trước Decoder giữ tọa độ sắc nét (+1,33 đpt).",
         size=14.2, bold=True, color=GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_fade_entrance_animations(s11, [group_ids(b11, t11)])
+    add_fade_entrance_animations(s11, [group_ids(b11, t11)], autoplay_video_spids=[v11.shape_id])
 
     # =========================================================================
     # SLIDE 12: Relative Bias & Over-smoothing Hypothesis (Annotated artwork)
@@ -674,14 +720,14 @@ def build_pptx(output_path: Path) -> None:
             "Khối cuối cùng của kiến trúc là Transformer Decoder được giữ cố định."
         ),
     )
-    _add_pic_fit(s12, _pic("ann_07_bias_oversmooth.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
+    v12 = _add_video_fit(s12, _vid("vid_12_bias_oversmooth.mp4"), _pic("ann_07_bias_oversmooth.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b12 = _rect(s12, 0.50, 5.96, 12.33, 0.90, SOFT_AMBER, AMBER, rounded=True, adj=0.10, line_pt=1.5)
     t12 = _text(
         s12, 0.78, 6.02, 11.77, 0.78,
         "Thận trọng khoa học:  M3→M4 đổi 4 biến (bias, 2L→1L, 8H→4H, drop 0,1→0,2); Over-smoothing là giả thuyết cần kiểm chứng.",
         size=13.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_fade_entrance_animations(s12, [group_ids(b12, t12)])
+    add_fade_entrance_animations(s12, [group_ids(b12, t12)], autoplay_video_spids=[v12.shape_id])
 
     # =========================================================================
     # SLIDE 13: Transformer Decoder + ARM + Bidirectional (Matplotlib diagram)
@@ -699,14 +745,14 @@ def build_pptx(output_path: Path) -> None:
             "Chuyển sang Phần 3: bộ dữ liệu CROHME và giao thức thực nghiệm."
         ),
     )
-    _add_pic_fit(s13, _pic("chart_decoder_arm.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
+    v13 = _add_video_fit(s13, _vid("vid_13_decoder_arm.mp4"), _pic("chart_decoder_arm.png"), 0.50, 1.08, 12.33, 4.64, pad_border=True)
     b13 = _rect(s13, 0.50, 5.96, 12.33, 0.90, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
     t13 = _text(
         s13, 0.78, 6.02, 11.77, 0.78,
         "Kiểm toán config:  vocab_size = 113 (110 ký hiệu + <pad>, <sos>, <eos>) trong crohme.yaml  •  Beam size = 10.",
         size=14, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_fade_entrance_animations(s13, [group_ids(b13, t13)])
+    add_fade_entrance_animations(s13, [group_ids(b13, t13)], autoplay_video_spids=[v13.shape_id])
 
     # =========================================================================
     # SLIDE 14: Section Divider 03
@@ -953,7 +999,7 @@ def build_pptx(output_path: Path) -> None:
             "Em xin tổng kết đóng góp, hạn chế và lộ trình phát triển ở Slide 24."
         ),
     )
-    _add_pic_fit(s23, _pic("chart_07b_demo_pipeline_real.png"), 0.50, 1.08, 12.33, 4.18, pad_border=True)
+    v23 = _add_video_fit(s23, _vid("vid_23_demo_pipeline.mp4"), _pic("chart_07b_demo_pipeline_real.png"), 0.50, 1.08, 12.33, 4.18, pad_border=True)
     demo_cards = [
         ("Cấp trang ≠ Cấp ký hiệu", "OpenCV chỉ cắt công thức\ntừ trang; HMER không BBox.", BLUE),
         ("Mặc định dùng M4", "MED thấp nhất (2,06); đổi M3\nqua biến M4_CKPT_PATH.", TEAL),
@@ -967,7 +1013,7 @@ def build_pptx(output_path: Path) -> None:
         sh_d = _text(s23, dx + 0.18, 6.06, 3.55, 0.68, dd, size=13.2, color=SLATE, line_spacing=1.22)
         s23_groups.append(group_ids(sh_r, sh_t, sh_d))
         dx += 4.21
-    add_fade_entrance_animations(s23, s23_groups)
+    add_fade_entrance_animations(s23, s23_groups, autoplay_video_spids=[v23.shape_id])
 
     # =========================================================================
     # SLIDE 24: Contributions, Limitations & Sparse Future Roadmap
@@ -986,7 +1032,7 @@ def build_pptx(output_path: Path) -> None:
             "Chuyển sang slide cảm ơn và sẵn sàng mở Demo trực tiếp cho Hội đồng."
         ),
     )
-    _add_pic_fit(s24, _pic("ann_08_sparse_future.png"), 0.50, 1.12, 6.02, 3.16, pad_border=True)
+    v24 = _add_video_fit(s24, _vid("vid_24_sparse_future.mp4"), _pic("ann_08_sparse_future.png"), 0.50, 1.12, 6.02, 3.16, pad_border=True)
 
     r_road = _rect(s24, 0.50, 4.56, 6.02, 2.30, WHITE, AMBER, rounded=True, adj=0.06, line_pt=1.5)
     t_road = _text(s24, 0.76, 4.70, 5.50, 0.36, "Lộ trình 4 bước ưu tiên", size=15, bold=True, color=AMBER)
@@ -1019,7 +1065,7 @@ def build_pptx(output_path: Path) -> None:
         group_ids(r_con, t_con, b_con),
         group_ids(r_lim, t_lim, b_lim),
         group_ids(r_road, t_road, b_road),
-    ])
+    ], autoplay_video_spids=[v24.shape_id])
 
     # =========================================================================
     # SLIDE 25: Closing Hero (Bespoke bg + HCMUTE logo + Q&A call)
@@ -1027,11 +1073,17 @@ def build_pptx(output_path: Path) -> None:
     s25 = prs.slides.add_slide(prs.slide_layouts[6])
     s25.shapes.add_picture(str(_pic("img_01_cover_bg.jpg")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
     s25.shapes.add_picture(str(_pic("cover_scrim_left.png")), Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
+    v25 = s25.shapes.add_movie(
+        str(_vid("vid_01_cover_right.mp4")),
+        Inches(8.85), Inches(0.0), width=Inches(4.483), height=Inches(7.5),
+        poster_frame_image=str(_vid("poster_01_cover_right.jpg")),
+        mime_type="video/mp4",
+    )
     _rect(s25, 0, 0, 0.24, 7.5, AMBER)
     _rect(s25, 0.72, 0.68, 0.94, 0.94, WHITE, CYAN, rounded=True, adj=0.5, line_pt=1.5)
     _add_pic_fit(s25, _pic("logo_hcmute.png"), 0.80, 0.76, 0.78, 0.78)
-    _text(s25, 1.88, 0.84, 8.6, 0.64, "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH\nĐề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026", size=13.5, bold=True, color=RGBColor(186, 230, 253))
-    _text(s25, 0.72, 2.24, 8.4, 1.55, "XIN TRÂN TRỌNG CẢM ƠN\nQUÝ THẦY CÔ TRONG HỘI ĐỒNG!", size=34, bold=True, color=WHITE, line_spacing=1.15)
+    _text(s25, 1.88, 0.84, 6.80, 0.64, "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH\nĐề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026", size=13.2, bold=True, color=RGBColor(186, 230, 253))
+    _text(s25, 0.72, 2.24, 7.95, 1.55, "XIN TRÂN TRỌNG CẢM ƠN\nQUÝ THẦY CÔ TRONG HỘI ĐỒNG!", size=32.5, bold=True, color=WHITE, line_spacing=1.15)
     _text(s25, 0.72, 3.92, 7.9, 0.86, "Em rất mong nhận được những ý kiến đóng góp quý báu\nvà câu hỏi phản biện từ Hội đồng.", size=16.5, color=RGBColor(226, 232, 240), line_spacing=1.35)
     c25_box = _rect(s25, 0.72, 4.96, 8.10, 1.48, NAVY_MID, AMBER, rounded=True, adj=0.06, line_pt=1.6)
     c25_txt = _text(
@@ -1050,7 +1102,7 @@ def build_pptx(output_path: Path) -> None:
         "Nếu cần số liệu chi tiết từng năm CROHME, bấm phím mũi tên tới Slide 26 (Phụ lục Q&A ẩn)."
     )
     add_slide_transition(s25, kind="fade", speed="med")
-    add_fade_entrance_animations(s25, [group_ids(c25_box, c25_txt)])
+    add_fade_entrance_animations(s25, [group_ids(c25_box, c25_txt)], autoplay_video_spids=[v25.shape_id])
 
     # =========================================================================
     # SLIDE 26: Hidden Q&A Appendix (show="0") — Full Frozen Table + 4 Anchors

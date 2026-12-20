@@ -11,8 +11,8 @@
 
 ## 1. Bộ sản phẩm trình chiếu & bản in PDF sẵn sàng sử dụng ngay
 
-### Thư mục `Slide_Trinh_Chieu/` (Bộ 25+1 Slide chuẩn PPTAgent — Hiệu ứng OOXML, Thành quả Nổi bật & Speaker Notes)
-- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`** — Slide PowerPoint 16:9 chỉnh sửa trực tiếp (**25 slide chính + Slide 26 phụ lục Q&A ẩn `show="0"`**), có **hiệu ứng chuyển slide (`fade` / `push`) & xuất hiện theo nhịp bấm (`<p:timing>`) chuẩn OOXML**, **Slide 2 vinh danh 5 thành quả cốt lõi**, **chữ to rõ & khoảng cách thoáng**, ảnh minh họa khoa học chú thích trên **dữ liệu CROHME thật**, **10 biểu đồ 300-DPI & Gallery thật**, **logo HCMUTE chính thức** và **Speaker Notes 3 phần (`⏱` / `🎤` / `🎯`)** cho cả 26 slide.
+### Thư mục `Slide_Trinh_Chieu/` (Bộ 25+1 Slide chuẩn PPTAgent — Đồ họa động 30 FPS có ánh sáng, Hiệu ứng OOXML & Speaker Notes)
+- **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pptx`** — Slide PowerPoint 16:9 chỉnh sửa trực tiếp (**25 slide chính + Slide 26 phụ lục Q&A ẩn `show="0"`**), tích hợp **12 slide có đồ họa động 30 FPS (H.264 MP4 `yuv420p`, tự động phát, lặp vô tận, tắt tiếng)** kèm hiệu ứng ánh sáng (`glow / traveling photons / scanning light / pulse rings`) trên Slides `1, 4, 5, 8, 9, 10, 11, 12, 13, 23, 24, 25`, **hiệu ứng chuyển slide & xuất hiện theo nhịp bấm (`<p:timing>`) chuẩn OOXML**, **Slide 2 vinh danh 5 thành quả cốt lõi**, **chữ to rõ & khoảng cách thoáng**, **logo HCMUTE chính thức** và **Speaker Notes 3 phần (`⏱` / `🎤` / `🎯`)** cho cả 26 slide. *(Bấm chế độ **Slide Show** trong PowerPoint để xem trọn vẹn hiệu ứng ánh sáng 30 FPS mượt mà!)*
 - **`Slide_Trinh_Chieu/Slide_BaoVe_CNN_GNN_HMER_Chuan.pdf`** — Bản PDF 26 trang chuẩn 16:9 khớp bố cục mới, dùng dự phòng khi máy chiếu phòng hội đồng lỗi font PowerPoint.
 - **`Slide_Trinh_Chieu/assets/`** — Toàn bộ hình minh họa, biểu đồ 300-DPI, gallery thật và logo dùng trong bộ slide.
 
