@@ -332,97 +332,73 @@ def build_pptx(output_path: Path) -> None:
         "Kính thưa Chủ tịch Hội đồng và Quý Thầy Cô. Em là Phan Hoàng Khải, mã học viên 2531308, lớp KMT25A. "
         "Hôm nay em xin phép trình bày đề án Thạc sĩ ngành Khoa học máy tính: Nghiên cứu mô hình lai CNN–GNN trong nhận dạng biểu thức toán học viết tay, "
         "dưới sự hướng dẫn của Tiến sĩ Bùi Mạnh Quân.",
-        "Chuyển nhanh sang tóm tắt 5 kết quả chính của đề án."
+        "Chuyển sang lộ trình 5 phần của bài báo cáo."
     )
     add_slide_transition(s1, kind="fade", speed="med")
     add_fade_entrance_animations(s1, [group_ids(s1_box, s1_l, s1_r)], autoplay_video_spids=[v1.shape_id])
 
     # =========================================================================
-    # SLIDE 2: Tóm tắt 5 kết quả chính của đề án (khiêm tốn, khách quan, dễ nhớ)
+    # SLIDE 2: Lộ trình trình bày (5 phần — đặt ngay sau trang bìa!)
     # =========================================================================
     s2 = _content_slide(
-        prs, "TÓM TẮT KẾT QUẢ", "Tóm tắt 5 kết quả chính của đề án",
-        "Từ thiết kế mô hình CNN–GAT, thực nghiệm trên dữ liệu CROHME đến ứng dụng hỗ trợ gõ LaTeX",
+        prs, "LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo",
+        "Từ bài toán & bài báo gốc → Kiến trúc đề xuất → Dữ liệu & Thử nghiệm → Kết quả & Demo → Kết luận",
         2,
         _notes(
-            "[00:20–00:45 | 25s]",
-            "5 click mượt — điểm lướt nhanh 5 giây/thẻ, không sa đà.",
-            "Trước khi đi vào chi tiết, em xin tóm tắt 5 kết quả chính đạt được trong ngân sách thực nghiệm đồng nhất 100 epoch: "
-            "(1) Xây dựng trọn bộ 5 cấu hình M1–M5 trên 12.168 mẫu ảnh viết tay thật; "
-            "(2) Phát hiện nguyên tắc đặt mã hóa vị trí 2D sau GAT giúp phục hồi +1,33% (M2 → M3); "
-            "(3) M3 đạt kết quả tốt nhất trong nhóm có GAT và ổn định trên các tập kiểm thử độc lập; "
-            "(4) M4 đạt khoảng cách chỉnh sửa thấp nhất trung bình 3 năm (MED 2,06), hỗ trợ sửa tay nhanh; "
-            "(5) Xây dựng ứng dụng chạy thực tế từ ảnh chụp trang giấy.",
-            "Lưu ý giọng văn khiêm tốn, khách quan — lướt nhanh sang lộ trình trình bày."
-        ),
-    )
-    top_cards = [
-        ("01", "5 Cấu hình M1–M5", "Xây dựng trọn quy trình CNN–GAT\ntrên 12.168 mẫu ảnh viết tay thật", NAVY, WHITE),
-        ("02", "+1,33 điểm %", "Đặt tọa độ 2D sau GAT (M2 → M3)\nphục hồi độ chính xác rõ rệt", BLUE, SOFT_BLUE),
-        ("03", "Nhất nhóm có GAT", "M3 hoạt động tốt nhất nhóm GAT,\nổn định trên tập kiểm thử độc lập", TEAL, WHITE),
-    ]
-    bot_cards = [
-        ("04", "Giảm công sửa tay (MED 2,06)", "M4 đạt khoảng cách chỉnh sửa thấp nhất trung bình 3 năm\nGiúp người dùng sửa nhanh khi công thức chưa khớp 100%", GREEN, SOFT_GREEN),
-        ("05", "Ứng dụng chạy thực tế", "Công cụ Expression Page Explorer chạy trực tiếp mô hình đã huấn luyện\nLưu trữ đầy đủ kết quả đối chứng để kiểm tra lại", AMBER, SOFT_AMBER),
-    ]
-    s2_groups = []
-    cx = 0.50
-    for badge, hero, desc, col, bg_col in top_cards:
-        sh_card = _rect(s2, cx, 1.38, 3.91, 2.40, bg_col, col, rounded=True, adj=0.06, line_pt=1.8)
-        sh_bar = _rect(s2, cx, 1.38, 3.91, 0.14, col, col)
-        sh_bg = _rect(s2, cx + 1.64, 1.68, 0.62, 0.38, col, col, rounded=True, adj=0.25)
-        sh_no = _text(s2, cx + 1.64, 1.68, 0.62, 0.38, badge, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.0, margin_tb=0.0)
-        sh_hero = _text(s2, cx + 0.16, 2.16, 3.59, 0.62, hero, size=25.0, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        sh_desc = _text(s2, cx + 0.16, 2.86, 3.59, 0.78, desc, size=14.4, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
-        s2_groups.append(group_ids(sh_card, sh_bar, sh_bg, sh_no, sh_hero, sh_desc))
-        cx += 4.21
-
-    bx = 0.62
-    for badge, hero, desc, col, bg_col in bot_cards:
-        sh_card = _rect(s2, bx, 4.14, 5.86, 2.40, bg_col, col, rounded=True, adj=0.06, line_pt=1.8)
-        sh_bar = _rect(s2, bx, 4.14, 5.86, 0.14, col, col)
-        sh_bg = _rect(s2, bx + 2.62, 4.44, 0.62, 0.38, col, col, rounded=True, adj=0.25)
-        sh_no = _text(s2, bx + 2.62, 4.44, 0.62, 0.38, badge, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.0, margin_tb=0.0)
-        sh_hero = _text(s2, bx + 0.22, 4.92, 5.42, 0.60, hero, size=24.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        sh_desc = _text(s2, bx + 0.22, 5.60, 5.42, 0.80, desc, size=14.4, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.26)
-        s2_groups.append(group_ids(sh_card, sh_bar, sh_bg, sh_no, sh_hero, sh_desc))
-        bx += 6.23
-    add_fade_entrance_animations(s2, s2_groups)
-
-    # =========================================================================
-    # SLIDE 3: Lộ trình trình bày (5 phần — Việt hóa dễ theo dõi)
-    # =========================================================================
-    s3 = _content_slide(
-        prs, "LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo",
-        "Từ bài toán 2D → Kiến trúc đề xuất → Dữ liệu & Thử nghiệm → Kết quả & Demo → Kết luận",
-        3,
-        _notes(
-            "[00:45–00:55 | 10s]",
+            "[00:20–00:35 | 15s]",
             "2 click nhanh: Phần 01–03, rồi Phần 04–05.",
-            "Bài trình bày gồm 5 phần ngắn gọn; em sẽ đi nhanh các phần mở đầu và chuyển tiếp để dành trọng tâm cho cơ chế dịch ảnh sang LaTeX (Slide 9), đồ thị lưới & tọa độ 2D (Slide 11–12), và phần kết quả, đối chiếu bài báo gốc, demo (Slide 20–26).",
-            "Vào ngay Phần 1: thách thức của bài toán HMER."
+            "Bài trình bày gồm 5 phần mạch lạc từ đầu đến đuôi: mở đầu bằng dẫn nhập bài toán và bài báo gốc TAMER (Slide 3), "
+            "giải thích rõ cách dịch ảnh sang LaTeX (Slide 9), đồ thị lưới & tọa độ 2D (Slide 11–12), rồi đến kết quả, đối chiếu bài báo gốc và ứng dụng Demo (Slide 20–26).",
+            "Vào ngay Phần 1: Tổng quan đề tài (Slide 3)."
         ),
     )
     agenda = [
-        ("01", "Bài toán &\nMục tiêu", "Slide 4–6\n~1m 10s", "Thách thức 2D\nHướng tiếp cận\n4 câu hỏi nghiên cứu", BLUE),
-        ("02", "Kiến trúc\nđề xuất", "Slide 7–14\n~3m 30s", "Ảnh → LaTeX (không detect)\nĐồ thị lưới 8 hướng\nVị trí tọa độ 2D", NAVY),
-        ("03", "Dữ liệu &\nThử nghiệm", "Slide 15–18\n~1m 35s", "3 tập CROHME & ảnh thật\n5 mô hình M1–M5\nĐiều kiện chạy", TEAL),
-        ("04", "Kết quả,\nLỗi & Demo", "Slide 19–26\n~4m 40s", "ExpRate, MED & TAMER\nLỗi thường gặp\nChạy thử ứng dụng", AMBER),
+        ("01", "Dẫn nhập &\nMục tiêu", "Slide 3–6\n~1m 45s", "Tổng quan & bài báo gốc\nThách thức 2D & Đồ thị\n4 câu hỏi nghiên cứu", BLUE),
+        ("02", "Kiến trúc\nđề xuất", "Slide 7–14\n~3m 20s", "Ảnh → LaTeX (không detect)\nĐồ thị lưới 8 hướng\nVị trí tọa độ 2D", NAVY),
+        ("03", "Dữ liệu &\nThử nghiệm", "Slide 15–18\n~1m 30s", "3 tập CROHME & ảnh thật\n5 mô hình M1–M5\nĐiều kiện chạy", TEAL),
+        ("04", "Kết quả,\nLỗi & Demo", "Slide 19–26\n~4m 20s", "ExpRate, MED & TAMER\nLỗi thường gặp\nChạy thử ứng dụng", AMBER),
         ("05", "Kết luận &\nMở rộng", "Slide 27–28\n~1m 05s", "Đóng góp chính\nHạn chế & bài học\nTối ưu bộ nhớ", GREEN),
     ]
     ax = 0.50
     col_groups = []
     for no, tit, meta, desc, col in agenda:
-        c_bg = _rect(s3, ax, 1.56, 2.24, 4.62, WHITE, col, rounded=True, adj=0.05, line_pt=1.5)
-        c_hd = _rect(s3, ax, 1.56, 2.24, 1.05, col, col)
-        c_no = _text(s3, ax, 1.62, 2.24, 0.94, no, size=34, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        c_ti = _text(s3, ax + 0.12, 2.76, 2.00, 0.80, tit, size=16, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        c_mb = _rect(s3, ax + 0.20, 3.70, 1.84, 0.68, BG, BORDER, rounded=True, adj=0.16, line_pt=1.0)
-        c_mt = _text(s3, ax + 0.20, 3.72, 1.84, 0.64, meta, size=12.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        c_ds = _text(s3, ax + 0.10, 4.56, 2.04, 1.44, desc, size=13.8, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
+        c_bg = _rect(s2, ax, 1.56, 2.24, 4.62, WHITE, col, rounded=True, adj=0.05, line_pt=1.5)
+        c_hd = _rect(s2, ax, 1.56, 2.24, 1.05, col, col)
+        c_no = _text(s2, ax, 1.62, 2.24, 0.94, no, size=34, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        c_ti = _text(s2, ax + 0.12, 2.76, 2.00, 0.80, tit, size=16, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        c_mb = _rect(s2, ax + 0.20, 3.70, 1.84, 0.68, BG, BORDER, rounded=True, adj=0.16, line_pt=1.0)
+        c_mt = _text(s2, ax + 0.20, 3.72, 1.84, 0.64, meta, size=12.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        c_ds = _text(s2, ax + 0.10, 4.56, 2.04, 1.44, desc, size=13.5, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
         col_groups.append(group_ids(c_bg, c_hd, c_no, c_ti, c_mb, c_mt, c_ds))
         ax += 2.52
-    add_fade_entrance_animations(s3, [sum(col_groups[:3], []), sum(col_groups[3:], [])])
+    add_fade_entrance_animations(s2, [sum(col_groups[:3], []), sum(col_groups[3:], [])])
+
+    # =========================================================================
+    # SLIDE 3 (MỚI): Dẫn nhập đầu–đuôi (Bài toán -> TAMER -> Vấn đề -> Giải pháp)
+    # =========================================================================
+    s3 = _content_slide(
+        prs, "PHẦN 01 • DẪN NHẬP", "Tổng quan đề tài: Từ bài toán thực tế đến giải pháp đề xuất",
+        "Kế thừa nền tảng TAMER (2025), kiểm chứng đồ thị lưới GAT và phát triển ứng dụng chạy thật",
+        3,
+        _notes(
+            "[00:35–01:10 | 35s]",
+            "Click 1 hiện dải mạch nghiên cứu xuyên suốt bên dưới sau khi kể lần lượt 4 cột ① → ④.",
+            "Đi từ gốc vấn đề cho mạch lạc: "
+            "(1) Bài toán: chuyển ảnh biểu thức toán viết tay 2D (như tích phân trên ảnh tự chụp) thành mã LaTeX dùng ngay. "
+            "(2) Bài báo gốc kế thừa: TAMER (2025) dùng khung DenseNet → Transformer (mô hình gốc M1) đã rất mạnh, nhưng chưa có mạng đồ thị GNN để các vùng lân cận tự trao đổi ngữ cảnh theo trọng số học được. "
+            "(3) Vấn đề đặt ra: các hướng GNN cũ dựng đồ thị theo từng ký tự nên phải cắt từng chữ (dễ sai dây chuyền); còn nếu ghép GAT trực tiếp lên lưới đặc trưng thì chưa rõ vị trí tọa độ 2D nên đặt trước hay sau và tăng độ sâu có tốt hơn không. "
+            "(4) Giải pháp của em: xây dựng cầu nối đồ thị lưới 8 hướng + GAT không cần cắt chữ, đối chứng có kiểm soát 5 cấu hình M1–M5 trên 12.168 mẫu CROHME, và hoàn thiện ứng dụng số hóa trang giấy chạy thật.",
+            "Đi sâu hơn vào thách thức của công thức toán 2D ở Slide 4."
+        ),
+    )
+    _add_pic_fit(s3, _pic("chart_00_story_intro.png"), 0.50, 1.08, 12.33, 4.62, pad_border=True)
+    b3 = _rect(s3, 0.50, 5.94, 12.33, 0.92, SOFT_BLUE, BLUE, rounded=True, adj=0.10, line_pt=1.5)
+    t3 = _text(
+        s3, 0.78, 6.00, 11.77, 0.80,
+        "Mạch nghiên cứu xuyên suốt:  Kế thừa nền tảng TAMER (M1)  →  Kiểm chứng cầu nối Đồ thị lưới GAT (M2–M5)  →  Ứng dụng thực tế.",
+        size=13.5, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_fade_entrance_animations(s3, [group_ids(b3, t3)])
 
     # =========================================================================
     # SLIDE 4: HMER 2D -> 1D (60 FPS motion video)

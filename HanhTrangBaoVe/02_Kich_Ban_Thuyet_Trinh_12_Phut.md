@@ -10,11 +10,11 @@
 | Slide | Khung giờ | Thời lượng | Nhịp bấm & lời dẫn tự nhiên, khiêm tốn, dễ nói |
 | :-: | :---: | :-: | :--- |
 | **1** | `00:00–00:20` | 20s | **Trang bìa** (`[Click 1]`): Kính thưa Chủ tịch Hội đồng và Quý Thầy Cô. Em là **Phan Hoàng Khải** (`2531308`), lớp KMT25A. Xin trình bày đề án *"Nghiên cứu mô hình lai CNN–GNN trong nhận dạng biểu thức toán học viết tay"*, GVHD **TS. Bùi Mạnh Quân**. |
-| **2** | `00:20–00:45` | 25s | **Tóm tắt 5 kết quả chính** (`[Click 1→5]`): (1) 5 cấu hình M1–M5 trên 12.168 mẫu thật; (2) Đặt tọa độ 2D sau GAT phục hồi `+1,33%` (M2→M3); (3) M3 nhất nhóm có GAT và ổn định trên tập độc lập; (4) M4 ít bước sửa tay nhất (`MED 2,06`); (5) Ứng dụng chạy mô hình thật từ ảnh trang giấy. |
-| **3** | `00:45–00:55` | 10s | **Lộ trình 5 phần** (`[Click 1→2]`): Điểm nhanh 5 phần; dành trọng tâm cho Slide 9, 11–12 và Phần 04 (Slide 20–26). |
-| **4** | `00:55–01:20` | 25s | **Bối cảnh HMER** (`[Click 1→3]`): Khác OCR thường, sai 1 dấu ngoặc là cả công thức LaTeX tính sai `0%` — nên em đo song hành `ExpRate` lẫn `MED`. |
-| **5** | `01:20–01:45` | 25s | **Đồ thị lưới vs Đồ thị ký tự** (`[Click 1]`): Trên ảnh CROHME thật, bên trái cắt từng chữ cái (dễ lỗi dây chuyền); bên phải chia ảnh đặc trưng thành lưới 8 hướng — không cần khoanh khung ký tự. |
-| **6** | `01:45–02:10` | 25s | **4 câu hỏi & Phạm vi** (`[Click 1→3]`): Câu hỏi 2 (`M2 vs M3`) chỉ đổi duy nhất 1 yếu tố; câu 3–4 đổi tổ hợp kiểm chứng giới hạn. |
+| **2** | `00:20–00:35` | 15s | **Lộ trình 5 phần** (`[Click 1→2]`): Mở khung bài trình bày mạch lạc từ đầu đến đuôi; nhấn trọng tâm ở Slide 3, 9, 11–12 và Phần 04 (Slide 20–26). |
+| **3** | `00:35–01:10` | 35s | **Dẫn nhập — Tổng quan đề tài (MỚI)** (`[Click 1]`): Kể đúng 4 mắt xích: **(1) Bài toán:** ảnh công thức 2D → LaTeX dùng ngay; **(2) Bài báo gốc TAMER (2025):** DenseNet → Transformer (M1) rất mạnh nhưng chưa có GNN; **(3) Vấn đề đặt ra:** đồ thị ký tự cũ cắt từng chữ dễ sai dây chuyền, còn ghép GAT lên lưới chưa rõ tọa độ 2D & độ sâu; **(4) Giải pháp của em:** đồ thị lưới 8 hướng + GAT không cắt chữ, đối chứng 5 cấu hình M1–M5 và app trang giấy chạy thật. |
+| **4** | `01:10–01:30` | 20s | **Bối cảnh HMER** (`[Click 1→3]`): Khác OCR thường, sai 1 dấu ngoặc là cả công thức LaTeX tính sai `0%` — nên em đo song hành `ExpRate` lẫn `MED`. |
+| **5** | `01:30–01:50` | 20s | **Đồ thị lưới vs Đồ thị ký tự** (`[Click 1]`): Trên ảnh CROHME thật, bên trái cắt từng chữ cái (dễ lỗi dây chuyền); bên phải chia ảnh đặc trưng thành lưới 8 hướng — không cần khoanh khung ký tự. |
+| **6** | `01:50–02:10` | 20s | **4 câu hỏi & Phạm vi** (`[Click 1→3]`): Câu hỏi 2 (`M2 vs M3`) chỉ đổi duy nhất 1 yếu tố; câu 3–4 đổi tổ hợp kiểm chứng giới hạn. |
 | **7** | `02:10–02:15` | 5s | *Chuyển phần 02* (`push`, `[Click 1]`): Kiến trúc đề xuất. |
 | **8** | `02:15–02:45` | 30s | **Quy trình 5 bước** (`[Click 1→2]`): Ảnh xám → DenseNet 256 kênh → Đồ thị lưới 8 hướng → **Gắn tọa độ 2D SAU GAT** → Giải mã LaTeX. |
 | **9** | `02:45–03:15` | 30s | **Ảnh → LaTeX thế nào? (MỚI — 60 FPS)** (`[Click 1→2]`): **Khẳng định rõ:** bên trong mô hình **KHÔNG detect từng chữ cái** mà dùng Mã hóa – Giải mã dịch thẳng từ lưới đặc trưng (`anh03.jpg`) sang từng token LaTeX; bước OpenCV ở Slide 26 CHỈ tách từng cụm công thức trên trang nhiều dòng. |

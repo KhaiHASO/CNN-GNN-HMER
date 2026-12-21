@@ -820,10 +820,99 @@ def build_exprate_vs_med_meaning() -> None:
     _save(fig, "chart_03b_exprate_vs_med_meaning.png")
 
 
+def build_story_intro_diagram() -> None:
+    """Slide 3 narrative intro storyboard: (1) Problem -> (2) TAMER base paper -> (3) Gap -> (4) Our solution."""
+    fig = plt.figure(figsize=(11.8, 4.55), facecolor="#FFFFFF")
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="#FFFFFF")
+    ax.set_xlim(0, 11.8)
+    ax.set_ylim(0, 4.55)
+    ax.axis("off")
+
+    ax.text(5.90, 4.24, "Bức tranh tổng thể:  Đề tài làm gì, kế thừa từ đâu và giải quyết vấn đề nào?",
+            ha="center", va="center", fontsize=13.0, fontweight="bold", color=NAVY)
+
+    cols = [
+        (0.20, "①  Bài toán thực tế", "Ảnh viết tay → Mã LaTeX", BLUE, SOFT_BLUE,
+         "Học & soạn thảo toán nhanh",
+         "• Dịch ảnh biểu thức 2D\n  thành chuỗi LaTeX dùng ngay.\n• Khó vì phân số, căn, mũ\n  lồng ghép nhiều tầng."),
+        (3.14, "②  Bài báo gốc (TAMER)", "Khung nền kế thừa (2025)", NAVY, "#F1F5F9",
+         "DenseNet → Transformer",
+         "• Nền rất mạnh: giải mã\n  2 chiều + nhớ vùng đã đọc.\n• Chưa có mạng đồ thị (GNN)\n  để các ô trao đổi ngữ cảnh."),
+        (6.08, "③  Vấn đề đặt ra", "Khoảng trống nghiên cứu", RED, SOFT_RED,
+         "Đồ thị ký tự vs Đồ thị lưới",
+         "• Đồ thị ký tự phải cắt từng\n  chữ → dễ sai dây chuyền.\n• Ghép GAT lên lưới: chưa rõ\n  vị trí tọa độ 2D & độ sâu."),
+        (9.02, "④  Giải pháp của em", "Đóng góp thực nghiệm", GREEN, SOFT_GREEN,
+         "5 mô hình M1–M5 + App thật",
+         "• Đồ thị lưới 8 hướng + GAT\n  trực tiếp, không cắt chữ.\n• Đối chứng 12.168 mẫu +\n  app số hóa trang giấy."),
+    ]
+
+    col_w = 2.58
+    for idx, (x0, title, sub, col, bg, pill, body) in enumerate(cols):
+        # Outer card
+        ax.add_patch(FancyBboxPatch((x0, 0.56), col_w, 3.38, boxstyle="round,pad=0.04,rounding_size=0.12",
+                                    facecolor=bg, edgecolor=col, linewidth=1.8))
+        # Colored header bar
+        ax.add_patch(FancyBboxPatch((x0, 3.22), col_w, 0.72, boxstyle="round,pad=0.04,rounding_size=0.12",
+                                    facecolor=col, edgecolor=col, linewidth=1.0))
+        ax.text(x0 + col_w / 2, 3.66, title, ha="center", va="center", fontsize=11.0, fontweight="bold", color="#FFFFFF")
+        ax.text(x0 + col_w / 2, 3.38, sub, ha="center", va="center", fontsize=9.1, color="#E2E8F0", fontweight="bold")
+
+        # Middle visual slot (y = 2.02..3.06)
+        if idx == 0:
+            # Real cropped handwritten formula from DataDemo/anh03.jpg
+            crop = _crop_and_clean_photo(DATADEMO_DIR / "anh03.jpg", (45, 305, 765, 615), stretch=True)
+            ax_im = fig.add_axes([(x0 + 0.14) / 11.8, 2.18 / 4.55, (col_w - 0.28) / 11.8, 0.86 / 4.55])
+            ax_im.imshow(crop)
+            ax_im.set_xticks([]); ax_im.set_yticks([])
+            for sp in ax_im.spines.values():
+                sp.set_edgecolor(BLUE); sp.set_linewidth(1.3)
+            ax.text(x0 + col_w / 2, 1.98, r"$\rightarrow\ \int x^2 dx = \frac{x^3}{3} + C$",
+                    ha="center", va="center", fontsize=9.6, fontweight="bold", color=BLUE)
+        elif idx == 1:
+            ax.add_patch(FancyBboxPatch((x0 + 0.16, 2.48), col_w - 0.32, 0.50, boxstyle="round,pad=0.03,rounding_size=0.08",
+                                        facecolor="#FFFFFF", edgecolor=NAVY, linewidth=1.3))
+            ax.text(x0 + col_w / 2, 2.73, "DenseNet  →  Transformer", ha="center", va="center", fontsize=9.4, fontweight="bold", color=NAVY)
+            ax.add_patch(FancyBboxPatch((x0 + 0.42, 1.94), col_w - 0.84, 0.38, boxstyle="round,pad=0.02,rounding_size=0.07",
+                                        facecolor=NAVY, edgecolor=NAVY, linewidth=1.0))
+            ax.text(x0 + col_w / 2, 2.13, "Mô hình gốc (M1)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="#FDE68A")
+        elif idx == 2:
+            ax.add_patch(FancyBboxPatch((x0 + 0.16, 2.50), col_w - 0.32, 0.46, boxstyle="round,pad=0.03,rounding_size=0.08",
+                                        facecolor="#FFFFFF", edgecolor=RED, linewidth=1.3, linestyle="--"))
+            ax.text(x0 + col_w / 2, 2.73, "✕  Cắt chữ → lỗi dây chuyền", ha="center", va="center", fontsize=9.0, fontweight="bold", color=RED)
+            ax.add_patch(FancyBboxPatch((x0 + 0.16, 1.94), col_w - 0.32, 0.42, boxstyle="round,pad=0.03,rounding_size=0.08",
+                                        facecolor="#FFFBEB", edgecolor=AMBER, linewidth=1.3))
+            ax.text(x0 + col_w / 2, 2.15, "?  Tọa độ 2D: trước / sau GAT", ha="center", va="center", fontsize=8.6, fontweight="bold", color="#B45309")
+        else:
+            ax.add_patch(FancyBboxPatch((x0 + 0.16, 2.50), col_w - 0.32, 0.46, boxstyle="round,pad=0.03,rounding_size=0.08",
+                                        facecolor="#FFFFFF", edgecolor=GREEN, linewidth=1.3))
+            ax.text(x0 + 0.16 + (col_w - 0.32) / 2, 2.73, "✓  Lưới 8 hướng + GAT (M2–M5)", ha="center", va="center", fontsize=8.6, fontweight="bold", color=GREEN)
+            ax.add_patch(FancyBboxPatch((x0 + 0.16, 1.94), col_w - 0.32, 0.42, boxstyle="round,pad=0.03,rounding_size=0.08",
+                                        facecolor=GREEN, edgecolor=GREEN, linewidth=1.0))
+            ax.text(x0 + 0.16 + (col_w - 0.32) / 2, 2.15, "✓  Ứng dụng số hóa chạy thật", ha="center", va="center", fontsize=8.6, fontweight="bold", color="#FFFFFF")
+
+        # Divider line inside card
+        ax.plot([x0 + 0.18, x0 + col_w - 0.18], [1.78, 1.78], color=col, linewidth=1.0, alpha=0.45)
+
+        # Bottom body text (big legible bullets)
+        ax.text(x0 + 0.14, 1.18, body, ha="left", va="center", fontsize=9.4, color=SLATE, linespacing=1.38)
+
+        # Connecting arrow to next column
+        if idx < 3:
+            ax.add_patch(FancyArrowPatch((x0 + col_w + 0.05, 2.25), (x0 + col_w + 0.31, 2.25),
+                                         arrowstyle="-|>", mutation_scale=16, color=AMBER, linewidth=2.6))
+
+    # Clean bottom summary line
+    ax.text(5.90, 0.25, "Đi từ gốc vấn đề (bài báo TAMER)  →  nêu rõ khoảng trống  →  kiểm chứng khoa học  →  xây dựng ứng dụng thực tế.",
+            ha="center", va="center", fontsize=10.1, fontweight="bold", color=NAVY)
+
+    _save(fig, "chart_00_story_intro.png")
+
+
 def main() -> None:
     print("Loading real CROHME 2019 images from CROHME.zip...")
     imgs19 = _load_crohme_2019_images()
     print(f"Loaded {len(imgs19)} CROHME 2019 images.")
+    build_story_intro_diagram()
     build_img_to_latex_walkthrough()
     build_densenet_tensor_diagram()
     build_decoder_arm_diagram()
@@ -837,7 +926,7 @@ def main() -> None:
     build_m3_error_profile()
     build_real_m3_errors(imgs19)
     build_demo_pipeline_real()
-    print("All 13 scientific charts & real-data galleries generated successfully!")
+    print("All 14 scientific charts & real-data galleries generated successfully!")
 
 
 if __name__ == "__main__":

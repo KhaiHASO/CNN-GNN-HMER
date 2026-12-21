@@ -186,92 +186,41 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   </div>
 </div>
 
-<!-- SLIDE 2: Tóm tắt 5 kết quả chính -->
+<!-- SLIDE 2: Lộ trình trình bày -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("TÓM TẮT KẾT QUẢ", "Tóm tắt 5 kết quả chính của đề án", "Từ thiết kế mô hình CNN–GAT, thực nghiệm trên dữ liệu CROHME đến ứng dụng hỗ trợ gõ LaTeX")}
-  <div class="ach-top" style="margin-top:30px;">
-    <div class="ach-card" style="border-color:#0B1F3A;height:2.42in;text-align:center;">
-      <div class="ach-bar" style="background:#0B1F3A;"></div>
-      <div class="ach-body" style="padding:18px 20px;">
-        <span class="ach-badge" style="background:#0B1F3A;">01</span>
-        <div class="ach-hero" style="color:#0B1F3A;font-size:27px;">5 Cấu hình M1–M5</div>
-        <div class="ach-desc" style="font-size:16.2px;">Xây dựng trọn quy trình CNN–GAT<br/>trên 12.168 mẫu ảnh viết tay thật</div>
-      </div>
-    </div>
-    <div class="ach-card" style="border-color:#1D6FA5;background:#EFF6FF;height:2.42in;text-align:center;">
-      <div class="ach-bar" style="background:#1D6FA5;"></div>
-      <div class="ach-body" style="padding:18px 20px;">
-        <span class="ach-badge" style="background:#1D6FA5;">02</span>
-        <div class="ach-hero" style="color:#1D6FA5;font-size:29px;">+1,33 điểm %</div>
-        <div class="ach-desc" style="font-size:16.2px;">Đặt tọa độ 2D sau GAT (M2 → M3)<br/>phục hồi độ chính xác rõ rệt</div>
-      </div>
-    </div>
-    <div class="ach-card" style="border-color:#0D9488;height:2.42in;text-align:center;">
-      <div class="ach-bar" style="background:#0D9488;"></div>
-      <div class="ach-body" style="padding:18px 20px;">
-        <span class="ach-badge" style="background:#0D9488;">03</span>
-        <div class="ach-hero" style="color:#0D9488;font-size:26px;">Nhất nhóm có GAT</div>
-        <div class="ach-desc" style="font-size:16.2px;">M3 hoạt động tốt nhất nhóm GAT,<br/>ổn định trên tập kiểm thử độc lập</div>
-      </div>
-    </div>
-  </div>
-  <div class="ach-bot" style="margin-top:26px;">
-    <div class="ach-card" style="border-color:#15803D;background:#F0FDF4;height:2.42in;text-align:center;">
-      <div class="ach-bar" style="background:#15803D;"></div>
-      <div class="ach-body" style="padding:18px 22px;">
-        <span class="ach-badge" style="background:#15803D;">04</span>
-        <div class="ach-hero" style="color:#15803D;font-size:26px;">Giảm công sửa tay (MED 2,06)</div>
-        <div class="ach-desc" style="font-size:16.2px;">M4 đạt khoảng cách chỉnh sửa thấp nhất trung bình 3 năm<br/>Giúp người dùng sửa nhanh khi công thức chưa khớp 100%</div>
-      </div>
-    </div>
-    <div class="ach-card" style="border-color:#D97706;background:#FFFBEB;height:2.42in;text-align:center;">
-      <div class="ach-bar" style="background:#D97706;"></div>
-      <div class="ach-body" style="padding:18px 22px;">
-        <span class="ach-badge" style="background:#D97706;">05</span>
-        <div class="ach-hero" style="color:#D97706;font-size:26px;">Ứng dụng chạy thực tế</div>
-        <div class="ach-desc" style="font-size:16.2px;">Công cụ Expression Page Explorer chạy trực tiếp mô hình đã huấn luyện<br/>Lưu trữ đầy đủ kết quả đối chứng để kiểm tra lại</div>
-      </div>
-    </div>
-  </div>
-  {_footer("2 / 28")}
-</div>
-
-<!-- SLIDE 3: Lộ trình trình bày -->
-<div class="slide">
-  <div class="topbar"></div>
-  {_header("LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo", "Từ bài toán 2D → Kiến trúc đề xuất → Dữ liệu & Thử nghiệm → Kết quả & Demo → Kết luận")}
+  {_header("LỘ TRÌNH TRÌNH BÀY", "5 Phần trọng tâm trong 12 phút báo cáo", "Từ bài toán & bài báo gốc → Kiến trúc đề xuất → Dữ liệu & Thử nghiệm → Kết quả & Demo → Kết luận")}
   <div class="agenda5">
     <div class="card" style="padding:0;overflow:hidden;border-color:#1D6FA5;height:4.55in;">
       <div style="background:#1D6FA5;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">01</div>
       <div style="padding:18px 14px;text-align:center;">
-        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Bài toán &amp;<br/>Mục tiêu</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#1D6FA5;">Slide 4–6<br/>~1m 10s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Thách thức 2D<br/>Hướng tiếp cận<br/>4 câu hỏi nghiên cứu</div>
+        <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Dẫn nhập &amp;<br/>Mục tiêu</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#1D6FA5;">Slide 3–6<br/>~1m 45s</div>
+        <div style="font-size:14.4px;line-height:1.55;margin-top:14px;">Tổng quan &amp; bài báo gốc<br/>Thách thức 2D &amp; Đồ thị<br/>4 câu hỏi nghiên cứu</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#0B1F3A;height:4.55in;">
       <div style="background:#0B1F3A;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">02</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kiến trúc<br/>đề xuất</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0B1F3A;">Slide 7–14<br/>~3m 30s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Ảnh → LaTeX (không detect)<br/>Đồ thị lưới 8 hướng<br/>Vị trí tọa độ 2D</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0B1F3A;">Slide 7–14<br/>~3m 20s</div>
+        <div style="font-size:14.4px;line-height:1.55;margin-top:14px;">Ảnh → LaTeX (không detect)<br/>Đồ thị lưới 8 hướng<br/>Vị trí tọa độ 2D</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#0D9488;height:4.55in;">
       <div style="background:#0D9488;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">03</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Dữ liệu &amp;<br/>Thử nghiệm</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0D9488;">Slide 15–18<br/>~1m 35s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">3 tập CROHME &amp; ảnh thật<br/>5 mô hình M1–M5<br/>Điều kiện chạy</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#0D9488;">Slide 15–18<br/>~1m 30s</div>
+        <div style="font-size:14.4px;line-height:1.55;margin-top:14px;">3 tập CROHME &amp; ảnh thật<br/>5 mô hình M1–M5<br/>Điều kiện chạy</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#D97706;height:4.55in;">
       <div style="background:#D97706;color:#fff;font-size:38px;font-weight:800;text-align:center;padding:24px 0;">04</div>
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết quả,<br/>Lỗi &amp; Demo</div>
-        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#D97706;">Slide 19–26<br/>~4m 40s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">ExpRate, MED &amp; TAMER<br/>Lỗi thường gặp<br/>Chạy thử ứng dụng</div>
+        <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#D97706;">Slide 19–26<br/>~4m 20s</div>
+        <div style="font-size:14.4px;line-height:1.55;margin-top:14px;">ExpRate, MED &amp; TAMER<br/>Lỗi thường gặp<br/>Chạy thử ứng dụng</div>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden;border-color:#15803D;height:4.55in;">
@@ -279,10 +228,19 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       <div style="padding:18px 14px;text-align:center;">
         <div style="font-size:18px;font-weight:800;color:#0B1F3A;">Kết luận &amp;<br/>Mở rộng</div>
         <div style="margin:16px auto;padding:8px 10px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-weight:700;color:#15803D;">Slide 27–28<br/>~1m 05s</div>
-        <div style="font-size:14.8px;line-height:1.55;margin-top:14px;">Đóng góp chính<br/>Hạn chế & bài học<br/>Tối ưu bộ nhớ</div>
+        <div style="font-size:14.4px;line-height:1.55;margin-top:14px;">Đóng góp chính<br/>Hạn chế &amp; bài học<br/>Tối ưu bộ nhớ</div>
       </div>
     </div>
   </div>
+  {_footer("2 / 28")}
+</div>
+
+<!-- SLIDE 3 (MỚI): Dẫn nhập đầu–đuôi -->
+<div class="slide">
+  <div class="topbar"></div>
+  {_header("PHẦN 01 • DẪN NHẬP", "Tổng quan đề tài: Từ bài toán thực tế đến giải pháp đề xuất", "Kế thừa nền tảng TAMER (2025), kiểm chứng đồ thị lưới GAT và phát triển ứng dụng chạy thật")}
+  <div class="pic-frame" style="height:4.62in;"><img src="{u('chart_00_story_intro.png')}" /></div>
+  <div class="card soft-blue" style="margin-top:18px;text-align:center;font-size:15.2px;color:#0B1F3A;"><strong>Mạch nghiên cứu xuyên suốt:</strong> Kế thừa nền tảng TAMER (M1) &nbsp;→&nbsp; Kiểm chứng cầu nối Đồ thị lưới GAT (M2–M5) &nbsp;→&nbsp; Ứng dụng thực tế.</div>
   {_footer("3 / 28")}
 </div>
 
