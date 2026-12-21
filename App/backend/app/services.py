@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from .detector import detect_expression_candidates
+from .detector import detect_expression_candidates, preprocess_paper_to_binary_bow
 from .models import BBox, ExpressionBox, ExpressionQuality, PageItem, Project, now_iso
 from .storage import CROPS_DIR, DATA_DIR, EXPORTS_DIR, PROCESSED_DIR, UPLOADS_DIR, clamp_bbox
 
@@ -244,7 +244,7 @@ def scan_page(page: PageItem) -> PageItem:
 
 def refresh_expression(page: PageItem, expr: ExpressionBox) -> ExpressionBox:
     image = cv2.imread(str(static_to_path(page.imageUrl)))
-    binary = binarize(image) if image is not None else None
+    binary = preprocess_paper_to_binary_bow(image)[2] if image is not None else None
     if binary is not None:
         expr.quality = quality_for(binary, clamp_bbox(expr.bbox, page.width, page.height), binary.shape)
         expr.warnings = expr.quality.warnings

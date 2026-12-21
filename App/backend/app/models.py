@@ -89,6 +89,8 @@ class ExpressionBox(BaseModel):
     latexClean: Optional[str] = None
     latexStatus: LatexStatus = "not_run"
     latexConfidence: Optional[float] = None
+    latexModel: Optional[str] = None
+    latexElapsedMs: Optional[int] = None
     latexRenderSvgUrl: Optional[str] = None
     latexRenderPngUrl: Optional[str] = None
     recognitionHistory: List[Dict[str, Any]] = Field(default_factory=list)
@@ -170,6 +172,10 @@ class NormalizeAllRequest(BaseModel):
 class LatexPatchRequest(BaseModel):
     latex_clean: str
     manual_override: bool = True
+
+
+class RecognizeRequest(BaseModel):
+    model: str = "m4"
 
 
 class CrohmeM4ExportRequest(BaseModel):

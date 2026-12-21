@@ -8,8 +8,10 @@ pydantic
 requests
 torch
 torchvision
-pytorch-lightning
-torchmetrics
+pytorch-lightning>=1.9,<2.0
+torchmetrics>=0.7,<0.12
 einops
 editdistance
 wandb
+setuptools<81
+packaging<25

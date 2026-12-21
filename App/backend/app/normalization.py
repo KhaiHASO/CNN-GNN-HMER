@@ -7,20 +7,21 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .detector import is_already_crohme_dark_bg, preprocess_paper_to_binary_bow
 from .models import BBox, ExpressionBox, ExpressionQuality, PageItem, now_iso
 from .services import static_to_path
 from .storage import DATA_DIR, clamp_bbox
 
 
 NORMALIZATION_PROFILE = {
-    "name": "m4_crohme_like",
+    "name": "m4_crohme_like_soft_aa",
     "background_value": 0,
     "foreground_value": 255,
     "padding_px": 16,
     "min_padding_px": 8,
     "target_height": 128,
     "max_width": 1024,
-    "component_min_area": 12,
+    "component_min_area": 20,
     "save_debug_steps": True,
 }
 
@@ -46,46 +47,78 @@ def normalize_page_expression(page: PageItem, expr: ExpressionBox) -> Normalizat
 
 def normalize_expression_crop(image_bgr: np.ndarray, page: PageItem, expr: ExpressionBox) -> NormalizationResult:
     out_dir = expression_dir(expr)
-    bbox = clamp_bbox(BBox(x=expr.bbox.x - 4, y=expr.bbox.y - 4, width=expr.bbox.width + 8, height=expr.bbox.height + 8), page.width, page.height)
+    bbox = clamp_bbox(
+        BBox(x=expr.bbox.x - 4, y=expr.bbox.y - 4, width=expr.bbox.width + 8, height=expr.bbox.height + 8),
+        page.width,
+        page.height,
+    )
     x, y, w, h = map(int, [bbox.x, bbox.y, bbox.width, bbox.height])
     original = image_bgr[y : y + h, x : x + w]
     cv2.imwrite(str(out_dir / "original_crop.png"), original)
 
     gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
-    background = cv2.GaussianBlur(gray, (0, 0), 25)
-    cleaned = cv2.divide(gray, background, scale=255)
-    cleaned = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(cleaned)
-    cleaned = cv2.medianBlur(cleaned, 3)
-    cv2.imwrite(str(out_dir / "cleaned_crop.png"), cleaned)
-
-    binary = cv2.adaptiveThreshold(cleaned, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 35, 14)
-    if np.mean(binary == 0) > 0.5:
-        binary = 255 - binary
-    binary = _remove_noise_black_on_white(binary, NORMALIZATION_PROFILE["component_min_area"])
-    cv2.imwrite(str(out_dir / "binary_black_on_white.png"), binary)
-
-    content = _crop_to_foreground(binary)
     warnings: list[str] = []
-    if content is None:
-        content = np.full((NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["target_height"]), 255, dtype=np.uint8)
-        warnings.append("EMPTY_AFTER_NORMALIZE")
-    content = _pad_white(content, NORMALIZATION_PROFILE["padding_px"])
-    resized, width_too_large = _resize_to_height(content, NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["max_width"])
-    if width_too_large:
-        warnings.append("TOO_WIDE")
-    normalized = 255 - resized
-    normalized = np.where(normalized > 127, 255, 0).astype(np.uint8)
-    cv2.imwrite(str(out_dir / "normalized_crohme.png"), normalized)
+
+    if is_already_crohme_dark_bg(gray):
+        # Ảnh đã ở chuẩn CROHME nền đen nét trắng -> giữ nguyên chất lượng nét anti-aliased gốc!
+        cleaned = 255 - gray
+        binary = np.where(gray > 20, 0, 255).astype(np.uint8)
+        cv2.imwrite(str(out_dir / "cleaned_crop.png"), cleaned)
+        cv2.imwrite(str(out_dir / "binary_black_on_white.png"), binary)
+        content_inv = _crop_to_white_fg(gray)
+        if content_inv is None:
+            content_inv = np.zeros(
+                (NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["target_height"]), dtype=np.uint8
+            )
+            warnings.append("EMPTY_AFTER_NORMALIZE")
+        content_inv = cv2.copyMakeBorder(content_inv, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=0)
+        normalized, width_too_large = _resize_soft_to_height(
+            content_inv, NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["max_width"]
+        )
+        if width_too_large:
+            warnings.append("TOO_WIDE")
+        cv2.imwrite(str(out_dir / "normalized_crohme.png"), normalized)
+    else:
+        _, cleaned, binary_inv = preprocess_paper_to_binary_bow(original)
+        cv2.imwrite(str(out_dir / "cleaned_crop.png"), cleaned)
+
+        binary_bow = 255 - binary_inv
+        binary_bow = _remove_noise_black_on_white(binary_bow, NORMALIZATION_PROFILE["component_min_area"])
+        cv2.imwrite(str(out_dir / "binary_black_on_white.png"), binary_bow)
+
+        content_inv = _crop_to_white_fg(255 - binary_bow)
+        if content_inv is None:
+            content_inv = np.zeros(
+                (NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["target_height"]), dtype=np.uint8
+            )
+            warnings.append("EMPTY_AFTER_NORMALIZE")
+        content_inv = cv2.copyMakeBorder(
+            content_inv,
+            NORMALIZATION_PROFILE["padding_px"],
+            NORMALIZATION_PROFILE["padding_px"],
+            NORMALIZATION_PROFILE["padding_px"],
+            NORMALIZATION_PROFILE["padding_px"],
+            cv2.BORDER_CONSTANT,
+            value=0,
+        )
+        # Giữ anti-aliased grayscale (không threshold cứng >127 sau resize) để bảo toàn nét mảnh và hình dạng chữ.
+        normalized, width_too_large = _resize_soft_to_height(
+            content_inv, NORMALIZATION_PROFILE["target_height"], NORMALIZATION_PROFILE["max_width"]
+        )
+        if width_too_large:
+            warnings.append("TOO_WIDE")
+        cv2.imwrite(str(out_dir / "normalized_crohme.png"), normalized)
+        binary = binary_bow
 
     comp_debug, component_count = _components_debug(binary)
     cv2.imwrite(str(out_dir / "components_debug.png"), comp_debug)
 
-    foreground_ratio = float(np.count_nonzero(normalized)) / max(1, normalized.size)
+    foreground_ratio = float(np.count_nonzero(normalized > 25)) / max(1, normalized.size)
     touch = bool(
-        np.any(normalized[0, :] > 0)
-        or np.any(normalized[-1, :] > 0)
-        or np.any(normalized[:, 0] > 0)
-        or np.any(normalized[:, -1] > 0)
+        np.any(normalized[0, :] > 25)
+        or np.any(normalized[-1, :] > 25)
+        or np.any(normalized[:, 0] > 25)
+        or np.any(normalized[:, -1] > 25)
     )
     if touch:
         warnings.append("TOUCH_BORDER")
@@ -95,7 +128,7 @@ def normalize_expression_crop(image_bgr: np.ndarray, page: PageItem, expr: Expre
         warnings.append("HIGH_FOREGROUND_RATIO")
     if normalized.shape[1] < 24:
         warnings.append("TOO_SMALL")
-    is_multiline = _looks_multiline(255 - resized)
+    is_multiline = _looks_multiline(255 - np.where(normalized > 40, 255, 0).astype(np.uint8))
     if is_multiline:
         warnings.append("MULTILINE_BLOCK")
 
@@ -111,7 +144,7 @@ def normalize_expression_crop(image_bgr: np.ndarray, page: PageItem, expr: Expre
         isMultiline=is_multiline,
         isFragment=expr.candidateType == "fragment",
         emptyAfterNormalize="EMPTY_AFTER_NORMALIZE" in warnings,
-        warnings=sorted(set([*expr.quality.warnings, *expr.warnings, *warnings])),
+        warnings=sorted(set(warnings)),
     )
 
     debug = {
@@ -138,10 +171,8 @@ def normalize_expression_crop(image_bgr: np.ndarray, page: PageItem, expr: Expre
     expr.warnings = quality.warnings
     if expr.candidateType == "uncertain" and not is_multiline and not quality.maybeNoise:
         expr.candidateType = "single_expression"
-    if is_multiline and expr.candidateType != "noise":
-        expr.candidateType = "multiline_block"
-        if expr.status not in ("rejected", "noise", "fragment"):
-            expr.status = "need_review"
+    if not is_multiline and expr.candidateType == "multiline_block":
+        expr.candidateType = "single_expression"
     expr.history.append({"at": now_iso(), "action": "normalize_m4_ready", "by": "auto", "payload": {"warnings": quality.warnings}})
     expr.updatedAt = now_iso()
     return NormalizationResult(expression=expr, debug_path=debug_path)
@@ -157,36 +188,33 @@ def _remove_noise_black_on_white(binary: np.ndarray, min_area: int) -> np.ndarra
     return 255 - keep
 
 
-def _crop_to_foreground(binary: np.ndarray) -> np.ndarray | None:
-    foreground = np.where(binary < 128, 255, 0).astype(np.uint8)
+def _crop_to_white_fg(gray_wob: np.ndarray) -> np.ndarray | None:
+    foreground = np.where(gray_wob > 20, 255, 0).astype(np.uint8)
     coords = cv2.findNonZero(foreground)
     if coords is None:
         return None
     x, y, w, h = cv2.boundingRect(coords)
-    return binary[y : y + h, x : x + w]
+    return gray_wob[y : y + h, x : x + w]
 
 
-def _pad_white(image: np.ndarray, pad: int) -> np.ndarray:
-    return cv2.copyMakeBorder(image, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255)
-
-
-def _resize_to_height(image: np.ndarray, target_height: int, max_width: int) -> tuple[np.ndarray, bool]:
-    scale = target_height / max(1, image.shape[0])
-    width = max(1, int(round(image.shape[1] * scale)))
+def _resize_soft_to_height(image_wob: np.ndarray, target_height: int, max_width: int) -> tuple[np.ndarray, bool]:
+    scale = target_height / max(1, image_wob.shape[0])
+    width = max(16, int(round(image_wob.shape[1] * scale)))
     width_too_large = width > max_width
     if width_too_large:
         width = max_width
-    resized = cv2.resize(image, (width, target_height), interpolation=cv2.INTER_AREA)
-    return np.where(resized > 127, 255, 0).astype(np.uint8), width_too_large
+    interp = cv2.INTER_AREA if scale < 1.0 else cv2.INTER_LINEAR
+    resized = cv2.resize(image_wob, (width, target_height), interpolation=interp)
+    return resized.astype(np.uint8), width_too_large
 
 
 def _components_debug(binary: np.ndarray) -> tuple[np.ndarray, int]:
     foreground = 255 - binary
-    _, labels, stats, _ = cv2.connectedComponentsWithStats(foreground, 8)
+    _, _, stats, _ = cv2.connectedComponentsWithStats(foreground, 8)
     debug = cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)
     count = 0
     for x, y, w, h, area in stats[1:]:
-        if area < 8:
+        if area < 12:
             continue
         count += 1
         cv2.rectangle(debug, (x, y), (x + w, y + h), (37, 99, 235), 1)
@@ -196,17 +224,22 @@ def _components_debug(binary: np.ndarray) -> tuple[np.ndarray, int]:
 def _looks_multiline(binary_black_on_white: np.ndarray) -> bool:
     foreground = binary_black_on_white < 128
     projection = np.count_nonzero(foreground, axis=1).astype(np.float32)
-    if projection.max(initial=0) <= 0:
+    peak = float(projection.max(initial=0))
+    if peak <= 0:
         return False
     projection = cv2.GaussianBlur(projection.reshape(-1, 1), (1, 9), 0).ravel()
-    active = projection > max(2.0, projection.max() * 0.13)
-    runs = 0
-    in_run = False
-    for value in active:
-        if value and not in_run:
-            runs += 1
-            in_run = True
-        elif not value:
-            in_run = False
-    return runs >= 2 and binary_black_on_white.shape[0] > 72
-
+    active = projection > max(3.0, peak * 0.08)
+    runs: list[tuple[int, int]] = []
+    start = None
+    for idx, value in enumerate(active):
+        if value and start is None:
+            start = idx
+        elif not value and start is not None:
+            if idx - start >= 18:
+                runs.append((start, idx))
+            start = None
+    if start is not None and len(active) - start >= 18:
+        runs.append((start, len(active)))
+    if len(runs) < 2:
+        return False
+    return (runs[1][0] - runs[0][1]) >= 10

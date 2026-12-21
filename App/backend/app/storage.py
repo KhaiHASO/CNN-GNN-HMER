@@ -7,7 +7,7 @@ from typing import Iterable, Optional
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .models import BBox, ExpressionBox, PageItem, Project, now_iso
 
@@ -145,24 +145,29 @@ def next_id(prefix: str, existing: Iterable[str]) -> str:
     return f"{prefix}_{(max(numbers) + 1) if numbers else 1:03d}"
 
 
-async def save_upload(project: Project, upload: UploadFile) -> PageItem:
-    suffix = Path(upload.filename or "page.jpg").suffix.lower() or ".jpg"
+def save_file_as_page(project: Project, src_path: Path, display_name: str) -> PageItem:
+    suffix = Path(display_name or src_path.name).suffix.lower() or ".jpg"
     page_id = next_id("page", [p.id for p in project.pages])
     upload_token = uuid4().hex[:10]
     file_name = f"{page_id}_{upload_token}{suffix}"
     file_path = UPLOADS_DIR / file_name
-    with file_path.open("wb") as out:
-        shutil.copyfileobj(upload.file, out)
 
-    with Image.open(file_path) as image:
+    with Image.open(src_path) as raw_image:
+        image = ImageOps.exif_transpose(raw_image)
         width, height = image.size
-        image.thumbnail((360, 480))
+        if suffix in (".jpg", ".jpeg"):
+            image.convert("RGB").save(file_path, quality=95)
+        else:
+            image.save(file_path)
+
+        thumb = image.copy()
+        thumb.thumbnail((360, 480))
         thumb_name = f"{page_id}_{upload_token}_thumb.jpg"
-        image.convert("RGB").save(UPLOADS_DIR / thumb_name, quality=88)
+        thumb.convert("RGB").save(UPLOADS_DIR / thumb_name, quality=88)
 
     return PageItem(
         id=page_id,
-        fileName=upload.filename or file_name,
+        fileName=display_name or file_name,
         imageUrl=f"/static/uploads/{file_name}",
         thumbnailUrl=f"/static/uploads/{thumb_name}",
         width=width,
@@ -170,6 +175,18 @@ async def save_upload(project: Project, upload: UploadFile) -> PageItem:
         status="unscanned",
         layers={"original": f"/static/uploads/{file_name}"},
     )
+
+
+async def save_upload(project: Project, upload: UploadFile) -> PageItem:
+    suffix = Path(upload.filename or "page.jpg").suffix.lower() or ".jpg"
+    temp_path = UPLOADS_DIR / f"_tmp_{uuid4().hex[:10]}{suffix}"
+    try:
+        with temp_path.open("wb") as out:
+            shutil.copyfileobj(upload.file, out)
+        return save_file_as_page(project, temp_path, upload.filename or f"page{suffix}")
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
 
 
 def clamp_bbox(bbox: BBox, width: int, height: int) -> BBox:

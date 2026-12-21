@@ -6,9 +6,9 @@ import {
   BoxSelect,
   Check,
   ChevronsUpDown,
+  Copy,
   Download,
-  Eye,
-  FileJson,
+  GitCompareArrows,
   Hand,
   ImagePlus,
   Layers,
@@ -16,7 +16,7 @@ import {
   MousePointer2,
   ScanLine,
   Scissors,
-  Settings,
+  Sparkles,
   Trash2,
   X
 } from "lucide-react";
@@ -24,16 +24,18 @@ import katex from "katex";
 import {
   assetUrl,
   clearPageExpressions,
+  compareExpression,
   createExpression,
   deleteExpression,
   deletePage,
   ensureProject,
   exportCrohmeM4,
-  exportProject,
+  getDemoSamples,
+  getModelHealth,
   getPage,
+  loadDemoSample,
   mergeExpressions,
   normalizeExpression,
-  normalizePage,
   patchExpression,
   recognizeAccepted,
   recognizeExpression,
@@ -44,7 +46,19 @@ import {
   uploadPages
 } from "./api";
 import { clampBBox, normalizeBBox } from "./geometry";
-import type { BBox, ExpressionBox, ExpressionStatus, LayerKey, PageItem, Project, Tool } from "./types";
+import type {
+  BBox,
+  CompareResultItem,
+  DemoSample,
+  ExpressionBox,
+  ExpressionStatus,
+  LayerKey,
+  ModelHealth,
+  ModelKey,
+  PageItem,
+  Project,
+  Tool
+} from "./types";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "katex/dist/katex.min.css";
 import "./styles.css";
@@ -83,12 +97,34 @@ const boxColor: Record<ExpressionStatus, string> = {
 };
 
 const candidateLabel = {
-  single_expression: "Single Expression",
-  multiline_block: "Multi-line: cần split",
-  fragment: "Fragment",
-  noise: "Noise",
-  uncertain: "Uncertain"
+  single_expression: "Biểu thức đơn",
+  multiline_block: "Nhiều dòng",
+  fragment: "Mảnh nhỏ",
+  noise: "Nhiễu",
+  uncertain: "Cần xem"
 } as const;
+
+const layerLabels: { key: LayerKey; label: string }[] = [
+  { key: "original", label: "Ảnh gốc" },
+  { key: "cleaned", label: "Khử nền" },
+  { key: "binary", label: "Nhị phân" },
+  { key: "components", label: "Thành phần" }
+];
+
+const MODEL_OPTIONS: { key: ModelKey; label: string }[] = [
+  { key: "m4", label: "M4 · GAT 1L-4H (MED 2,06)" },
+  { key: "m3", label: "M3 · PE sau GAT (Chính)" },
+  { key: "m5", label: "M5 · GAT 2L-8H" }
+];
+
+function extractError(error: unknown, fallback: string): string {
+  if (typeof error === "object" && error && "response" in error) {
+    const detail = (error as { response?: { data?: { detail?: string } } }).response?.data?.detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
 
 function useImage(url?: string) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -100,6 +136,7 @@ function useImage(url?: string) {
     const img = new window.Image();
     img.crossOrigin = "anonymous";
     img.onload = () => setImage(img);
+    img.onerror = () => setImage(null);
     img.src = assetUrl(url);
   }, [url]);
   return image;
@@ -111,14 +148,41 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tool, setTool] = useState<Tool>("select");
   const [layer, setLayer] = useState<LayerKey>("original");
+  const [selectedModel, setSelectedModel] = useState<ModelKey>("m4");
+  const [modelHealth, setModelHealth] = useState<ModelHealth | null>(null);
+  const [demoSamples, setDemoSamples] = useState<DemoSample[]>([]);
+  const [compareMap, setCompareMap] = useState<Record<string, CompareResultItem[]>>({});
   const [isBusy, setBusy] = useState(false);
-  const [message, setMessage] = useState("Sẵn sàng xử lý ảnh trang giấy.");
+  const [message, setMessage] = useState("Sẵn sàng. Chọn ảnh mẫu DataDemo hoặc upload ảnh mới.");
+  const [initError, setInitError] = useState<string>();
+
+  const pollHealth = async () => {
+    try {
+      const h = await getModelHealth();
+      setModelHealth(h);
+    } catch {
+      setModelHealth({
+        online: false,
+        ok: false,
+        default_model: "m4",
+        loaded_models: [],
+        available_models: [],
+        device: "offline"
+      });
+    }
+  };
 
   useEffect(() => {
-    ensureProject().then((p) => {
-      setProject(p);
-      setCurrentPageId(p.pages[0]?.id);
-    });
+    ensureProject()
+      .then((p) => {
+        setProject(p);
+        setCurrentPageId(p.pages[0]?.id);
+      })
+      .catch((err) => setInitError(extractError(err, "Không kết nối được backend API (cổng 8000).")));
+    getDemoSamples().then(setDemoSamples).catch(() => setDemoSamples([]));
+    void pollHealth();
+    const timer = window.setInterval(() => void pollHealth(), 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const currentPage = useMemo(() => project?.pages.find((p) => p.id === currentPageId), [project, currentPageId]);
@@ -131,271 +195,343 @@ function App() {
     return currentPage?.expressions.find((expr) => expr.id === activeId);
   }, [currentPage, selectedIds]);
 
-  const refreshPage = async (pageId = currentPageId) => {
-    if (!project || !pageId) return;
+  const refreshPage = async (pageId = currentPageId): Promise<PageItem | undefined> => {
+    if (!project || !pageId) return undefined;
     const page = await getPage(pageId);
     setProject((current) => {
       if (!current) return current;
       return { ...current, pages: current.pages.map((item) => (item.id === page.id ? page : item)) };
     });
+    return page;
   };
 
-  const handleUpload = async (files: FileList | null) => {
+  const runAction = async (busyText: string, fn: () => Promise<string | void>) => {
+    setBusy(true);
+    setMessage(busyText);
+    try {
+      const doneMsg = await fn();
+      if (doneMsg) setMessage(doneMsg);
+    } catch (err) {
+      setMessage(`Lỗi: ${extractError(err, "Không thực hiện được thao tác.")}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUpload = (files: FileList | null) => {
     if (!project || !files?.length) return;
-    setBusy(true);
-    setMessage("Đang tải ảnh lên backend...");
-    const pages = await uploadPages(project.id, files);
-    setProject((current) => (current ? { ...current, pages: [...current.pages, ...pages] } : current));
-    setCurrentPageId(pages[0].id);
-    setSelectedIds([]);
-    setMessage(`Đã tải ${pages.length} ảnh. Chọn Auto Scan để phát hiện biểu thức.`);
-    setBusy(false);
+    void runAction("Đang tải ảnh lên...", async () => {
+      const pages = await uploadPages(project.id, files);
+      setProject((current) => (current ? { ...current, pages: [...current.pages, ...pages] } : current));
+      setCurrentPageId(pages[0].id);
+      setSelectedIds([]);
+      setLayer("original");
+      return `Đã tải ${pages.length} ảnh. Bấm "Quét vùng" để OpenCV tách công thức.`;
+    });
   };
 
-  const handleScan = async () => {
+  const handleLoadDemo = (sample: DemoSample) => {
+    if (!project) return;
+    void runAction(`Đang nạp mẫu ${sample.filename}...`, async () => {
+      const page = await loadDemoSample(project.id, sample.filename);
+      setProject((current) => (current ? { ...current, pages: [...current.pages, page] } : current));
+      setCurrentPageId(page.id);
+      setSelectedIds([]);
+      setLayer("original");
+      // Tự động quét vùng luôn cho demo 1-click cực mượt!
+      await scanPage(page.id);
+      const updated = await refreshPage(page.id);
+      const firstGood =
+        updated?.expressions.find((e) => e.candidateType === "single_expression") ?? updated?.expressions[0];
+      if (firstGood) setSelectedIds([firstGood.id]);
+      return `Đã nạp & quét xong ${sample.filename} (${updated?.expressions.length ?? 0} vùng công thức).`;
+    });
+  };
+
+  const handleScan = () => {
     if (!currentPage) return;
-    setBusy(true);
-    setMessage("Đang quét ảnh bằng OpenCV và gom connected components...");
-    await scanPage(currentPage.id);
-    await refreshPage(currentPage.id);
-    setSelectedIds([]);
-    setMessage("Đã quét xong. Kiểm tra các bbox màu vàng trước khi xuất.");
-    setBusy(false);
+    void runAction("Đang quét ảnh bằng OpenCV (khử nền & gom vùng công thức)...", async () => {
+      await scanPage(currentPage.id);
+      const updated = await refreshPage(currentPage.id);
+      const firstGood =
+        updated?.expressions.find((e) => e.candidateType === "single_expression") ?? updated?.expressions[0];
+      setSelectedIds(firstGood ? [firstGood.id] : []);
+      return `Đã phát hiện ${updated?.expressions.length ?? 0} vùng. Chọn bbox rồi bấm "Nhận dạng AI".`;
+    });
+  };
+
+  const handleRecognizePage = () => {
+    if (!currentPage) return;
+    void runAction(`Đang chạy ${selectedModel.toUpperCase()} cho các vùng công thức trên trang...`, async () => {
+      const recognized = await recognizeAccepted(currentPage.id, selectedModel);
+      const updated = await refreshPage(currentPage.id);
+      if (recognized.length && !selectedIds.length) {
+        setSelectedIds([recognized[0].id]);
+      } else if (updated && recognized.length) {
+        setSelectedIds([recognized[0].id]);
+      }
+      return `Hoàn tất nhận dạng ${recognized.length} công thức bằng ${selectedModel.toUpperCase()}.`;
+    });
   };
 
   const updateExpr = async (id: string, payload: { bbox?: BBox; status?: ExpressionStatus }) => {
-    await patchExpression(id, payload);
-    await refreshPage();
+    try {
+      await patchExpression(id, payload);
+      await refreshPage();
+    } catch (err) {
+      setMessage(`Lỗi: ${extractError(err, "Không cập nhật được bbox.")}`);
+    }
   };
 
-  const setStatus = async (status: ExpressionStatus) => {
-    setBusy(true);
-    for (const expr of selectedExpressions) await patchExpression(expr.id, { status });
-    await refreshPage();
-    setMessage(status === "accepted" ? "Đã duyệt biểu thức đã chọn." : "Đã cập nhật trạng thái biểu thức.");
-    setBusy(false);
+  const setStatus = (status: ExpressionStatus) => {
+    if (!selectedExpressions.length) return;
+    void runAction("Đang cập nhật trạng thái...", async () => {
+      for (const expr of selectedExpressions) await patchExpression(expr.id, { status });
+      await refreshPage();
+      return status === "accepted" ? "Đã duyệt biểu thức." : "Đã cập nhật trạng thái bbox.";
+    });
   };
 
-  const rejectOrDelete = async () => {
-    setBusy(true);
-    for (const id of selectedIds) await patchExpression(id, { status: "rejected" });
-    await refreshPage();
-    setMessage("Đã đánh dấu loại bỏ bbox đã chọn.");
-    setBusy(false);
+  const hardDelete = () => {
+    if (!selectedIds.length) return;
+    void runAction("Đang xóa bbox...", async () => {
+      for (const id of selectedIds) await deleteExpression(id);
+      setSelectedIds([]);
+      await refreshPage();
+      return "Đã xóa bbox khỏi trang.";
+    });
   };
 
-  const hardDelete = async () => {
-    setBusy(true);
-    for (const id of selectedIds) await deleteExpression(id);
-    setSelectedIds([]);
-    await refreshPage();
-    setMessage("Đã xóa bbox khỏi trang.");
-    setBusy(false);
-  };
-
-  const handleClearQueue = async () => {
+  const handleClearQueue = () => {
     if (!currentPage) return;
-    if (!window.confirm(`Xóa toàn bộ Expression Queue của "${currentPage.fileName}"? Thao tác này sẽ xóa cả crop/normalized/debug của page này.`)) return;
-    setBusy(true);
-    await clearPageExpressions(currentPage.id);
-    await refreshPage(currentPage.id);
-    setSelectedIds([]);
-    setMessage("Đã xóa toàn bộ Expression Queue của page hiện tại.");
-    setBusy(false);
+    if (!window.confirm(`Xóa toàn bộ bbox của "${currentPage.fileName}"?`)) return;
+    void runAction("Đang xóa danh sách vùng...", async () => {
+      await clearPageExpressions(currentPage.id);
+      await refreshPage(currentPage.id);
+      setSelectedIds([]);
+      return "Đã xóa toàn bộ vùng công thức của trang.";
+    });
   };
 
-  const handleDeletePage = async (pageId: string) => {
+  const handleDeletePage = (pageId: string) => {
     if (!project) return;
     const page = project.pages.find((item) => item.id === pageId);
     if (!page) return;
-    if (!window.confirm(`Xóa ảnh đã upload "${page.fileName}" và toàn bộ dữ liệu liên quan?`)) return;
-    setBusy(true);
-    await deletePage(pageId);
-    const nextPages = project.pages.filter((item) => item.id !== pageId);
-    setProject({ ...project, pages: nextPages });
-    setCurrentPageId((current) => (current === pageId ? nextPages[0]?.id : current));
-    setSelectedIds([]);
-    setMessage("Đã xóa ảnh upload và toàn bộ dữ liệu liên quan.");
-    setBusy(false);
+    if (!window.confirm(`Xóa ảnh "${page.fileName}"?`)) return;
+    void runAction("Đang xóa ảnh...", async () => {
+      await deletePage(pageId);
+      const nextPages = project.pages.filter((item) => item.id !== pageId);
+      setProject({ ...project, pages: nextPages });
+      setCurrentPageId((current) => (current === pageId ? nextPages[0]?.id : current));
+      setSelectedIds([]);
+      return "Đã xóa ảnh.";
+    });
   };
 
-  const handleMerge = async () => {
+  const handleMerge = () => {
     if (!currentPage || selectedIds.length < 2) return;
-    setBusy(true);
-    const result = await mergeExpressions(currentPage.id, selectedIds);
-    setSelectedIds([result.mergedExpression.id]);
-    await refreshPage();
-    setMessage("Đã gộp các bbox được chọn thành một biểu thức.");
-    setBusy(false);
+    void runAction("Đang gộp bbox...", async () => {
+      const result = await mergeExpressions(currentPage.id, selectedIds);
+      setSelectedIds([result.mergedExpression.id]);
+      await refreshPage();
+      return "Đã gộp các bbox thành một biểu thức.";
+    });
   };
 
-  const handleSplit = async (mode: "horizontal" | "vertical") => {
+  const handleSplit = (mode: "horizontal" | "vertical") => {
     if (!selectedExpression) return;
-    setBusy(true);
-    const result = await splitExpression(selectedExpression.id, mode, 0.5);
-    setSelectedIds(result.createdExpressions.map((expr) => expr.id));
-    await refreshPage();
-    setMessage(mode === "horizontal" ? "Đã tách bbox theo chiều ngang." : "Đã tách bbox theo chiều dọc.");
-    setBusy(false);
+    void runAction("Đang tách bbox...", async () => {
+      const result = await splitExpression(selectedExpression.id, mode, 0.5);
+      setSelectedIds(result.createdExpressions.map((expr) => expr.id));
+      await refreshPage();
+      return mode === "horizontal" ? "Đã tách bbox theo chiều ngang." : "Đã tách bbox theo chiều dọc.";
+    });
   };
 
-  const handleExport = async () => {
+  const handleExportM4 = () => {
     if (!project) return;
-    setBusy(true);
-    const url = await exportProject(project.id);
-    window.open(assetUrl(url), "_blank");
-    setMessage("Đã xuất metadata và crop cho các biểu thức đã duyệt.");
-    setBusy(false);
+    void runAction("Đang xuất bộ dữ liệu CROHME-like...", async () => {
+      const url = await exportCrohmeM4(project.id, "all");
+      window.open(assetUrl(url), "_blank");
+      return "Đã xuất dataset CROHME-like (ảnh crop, ảnh chuẩn hóa, LaTeX).";
+    });
   };
-
-  const handleNormalizeAll = async () => {
-    if (!currentPage) return;
-    setBusy(true);
-    setMessage("Đang chuẩn hóa các expression thành ảnh M4-ready nền đen chữ trắng...");
-    const normalized = await normalizePage(currentPage.id);
-    await refreshPage(currentPage.id);
-    setMessage(`Đã normalize ${normalized.length} expression sang chuẩn CROHME-like/M4-ready.`);
-    setBusy(false);
-  };
-
-  const handleRecognizeAccepted = async () => {
-    if (!currentPage) return;
-    setBusy(true);
-    setMessage("Đang chạy M4 cho các expression đã accepted...");
-    const recognized = await recognizeAccepted(currentPage.id);
-    await refreshPage(currentPage.id);
-    setMessage(`Đã chạy M4 cho ${recognized.length} expression accepted.`);
-    setBusy(false);
-  };
-
-  const handleExportM4 = async () => {
-    if (!project) return;
-    setBusy(true);
-    const url = await exportCrohmeM4(project.id, "accepted_recognized");
-    window.open(assetUrl(url), "_blank");
-    setMessage("Đã xuất dataset CROHME-like/M4-ready.");
-    setBusy(false);
-  };
-
-  const stats = useMemo(() => {
-    const pages = project?.pages ?? [];
-    const expressions = pages.flatMap((p) => p.expressions);
-    return {
-      pages: pages.length,
-      expressions: expressions.length,
-      accepted: expressions.filter((e) => e.status === "accepted").length,
-      review: expressions.filter((e) => e.status === "need_review").length,
-      rejected: expressions.filter((e) => e.status === "rejected").length
-    };
-  }, [project]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "v" || event.key === "V") setTool("select");
       if (event.key === "b" || event.key === "B") setTool("draw");
-      if (event.key === " ") setTool("pan");
-      if (event.key === "a" || event.key === "A") void setStatus("accepted");
-      if (event.key === "r" || event.key === "R") void setStatus("rejected");
-      if (event.key === "Delete") void rejectOrDelete();
-      if (event.key === "m" || event.key === "M") void handleMerge();
-      if (event.key === "s" || event.key === "S") void handleSplit("horizontal");
-      if (event.key >= "1" && event.key <= "4") setLayer(["original", "cleaned", "binary", "components"][Number(event.key) - 1] as LayerKey);
+      if (event.key === " ") {
+        event.preventDefault();
+        setTool("pan");
+      }
+      if (event.key === "a" || event.key === "A") setStatus("accepted");
+      if (event.key === "r" || event.key === "R") setStatus("rejected");
+      if (event.key === "Delete") hardDelete();
+      if (event.key === "m" || event.key === "M") handleMerge();
+      if (event.key === "s" || event.key === "S") handleSplit("horizontal");
+      if (event.key >= "1" && event.key <= "4") {
+        setLayer(layerLabels[Number(event.key) - 1].key);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (!project) return <div className="loading">Đang mở Expression Page Explorer...</div>;
+  if (initError) {
+    return (
+      <div className="loading error-state">
+        <div>
+          <h2>Không thể mở Demo</h2>
+          <p>{initError}</p>
+        </div>
+      </div>
+    );
+  }
+  if (!project) return <div className="loading">Đang khởi động CNN–GNN HMER Demo...</div>;
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div>
-          <h1>Expression Page Explorer</h1>
-          <p>Project: {project.name} · Page Splitter Workspace</p>
+        <div className="brand">
+          <h1>CNN–GNN HMER Demo</h1>
+          <p>OpenCV tách vùng trang · DenseNet + Coord-Aware GAT + TAMER</p>
         </div>
+
+        <div className="model-bar">
+          <span className={`model-dot ${modelHealth?.online ? "online" : "offline"}`}>
+            <i />
+            {modelHealth?.online
+              ? `Model thật: Sẵn sàng (${modelHealth.device.toUpperCase()})`
+              : "Model server offline"}
+          </span>
+          <select
+            className="model-select"
+            aria-label="Chọn mô hình nhận dạng"
+            value={selectedModel}
+            onChange={(e) => setSelectedModel(e.target.value as ModelKey)}
+          >
+            {MODEL_OPTIONS.map((opt) => (
+              <option key={opt.key} value={opt.key}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="top-actions">
-          <label className="button primary">
-            <ImagePlus size={17} />
-            Upload Images
+          <label className="button">
+            <ImagePlus size={16} />
+            Upload ảnh
             <input
               hidden
               type="file"
               accept="image/*"
               multiple
               onChange={(e) => {
-                void handleUpload(e.target.files);
+                handleUpload(e.target.files);
                 e.currentTarget.value = "";
               }}
             />
           </label>
           <button className="button" onClick={handleScan} disabled={!currentPage || isBusy}>
-            <ScanLine size={17} /> Auto Scan
+            <ScanLine size={16} /> Quét vùng
           </button>
-          <button className="button" onClick={() => setSelectedIds(currentPage?.expressions.filter((e) => e.status === "need_review").map((e) => e.id) ?? [])}>
-            <Eye size={17} /> Review Warnings
+          <button className="button primary" onClick={handleRecognizePage} disabled={!currentPage || isBusy}>
+            <Sparkles size={16} /> Nhận dạng trang
           </button>
-          <button className="button" onClick={handleExport}>
-            <Download size={17} /> Export
+          <button className="button" onClick={handleExportM4} disabled={isBusy || !project.pages.length}>
+            <Download size={16} /> Xuất Dataset
           </button>
-          <button className="button" onClick={handleNormalizeAll} disabled={!currentPage || isBusy}>
-            <FileJson size={17} /> Normalize All
-          </button>
-          <button className="button" onClick={handleRecognizeAccepted} disabled={!currentPage || isBusy}>
-            <ScanLine size={17} /> Run M4 Accepted
-          </button>
-          <button className="button" onClick={handleExportM4} disabled={isBusy}>
-            <Download size={17} /> Export M4 Dataset
-          </button>
-          <button className="button ghost">
-            <Settings size={17} /> Settings
-          </button>
-        </div>
-        <div className="stats">
-          Pages: {stats.pages} | Expressions: {stats.expressions} | Accepted: {stats.accepted} | Need Review: {stats.review} | Rejected: {stats.rejected}
         </div>
       </header>
 
       <main className="workspace">
         <aside className="sidebar">
-          <div className="panel-title">
-            <span>Page List</span>
-            <small>All pages</small>
-          </div>
-          {project.pages.length === 0 ? (
-            <div className="empty">Chưa có ảnh. Hãy upload ảnh trang giấy A4 để bắt đầu.</div>
-          ) : (
-            project.pages.map((page) => (
-              <button key={page.id} className={`page-card ${page.id === currentPageId ? "active" : ""}`} onClick={() => { setCurrentPageId(page.id); setSelectedIds([]); }}>
-                <div>
-                  <strong>{page.fileName}</strong>
-                  <span>{page.expressions.length} expressions</span>
-                  <small>{page.expressions.filter((e) => e.status === "accepted").length} accepted | {page.expressions.filter((e) => e.status === "need_review").length} warn</small>
-                </div>
-                {page.thumbnailUrl && <img src={assetUrl(page.thumbnailUrl)} alt={page.fileName} />}
-                <em className={`page-status ${page.status}`}>{page.status}</em>
-                <span
-                  className="page-delete"
-                  role="button"
-                  tabIndex={0}
-                  title="Xóa ảnh upload"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void handleDeletePage(page.id);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.stopPropagation();
-                      void handleDeletePage(page.id);
-                    }
+          {demoSamples.length > 0 && (
+            <div className="sidebar-section">
+              <div className="panel-title">
+                <span>Ảnh mẫu DataDemo</span>
+                <small>1-click</small>
+              </div>
+              <div className="sample-list">
+                {demoSamples.map((sample) => (
+                  <button
+                    key={sample.filename}
+                    className={`sample-card ${sample.recommended ? "recommended" : ""}`}
+                    disabled={isBusy}
+                    onClick={() => handleLoadDemo(sample)}
+                    title={sample.desc}
+                  >
+                    <div className="sample-head">
+                      <strong>{sample.title}</strong>
+                      {sample.badge && (
+                        <em className={`sample-badge ${sample.recommended ? "gold" : ""}`}>{sample.badge}</em>
+                      )}
+                    </div>
+                    <small>{sample.filename}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="sidebar-section">
+            <div className="panel-title">
+              <span>Trang đã nạp</span>
+              <small>{project.pages.length} trang</small>
+            </div>
+            {project.pages.length === 0 ? (
+              <div className="empty">Chọn 1 ảnh mẫu ở trên hoặc bấm Upload ảnh để bắt đầu.</div>
+            ) : (
+              project.pages.map((page) => (
+                <button
+                  key={page.id}
+                  className={`page-card ${page.id === currentPageId ? "active" : ""}`}
+                  onClick={() => {
+                    setCurrentPageId(page.id);
+                    const first =
+                      page.expressions.find((e) => e.candidateType === "single_expression") ?? page.expressions[0];
+                    setSelectedIds(first ? [first.id] : []);
                   }}
                 >
-                  <Trash2 size={14} /> Xóa ảnh
-                </span>
-              </button>
-            ))
-          )}
+                  <div className="page-meta">
+                    <strong title={page.fileName}>{page.fileName}</strong>
+                    <span>{page.expressions.length} vùng</span>
+                  </div>
+                  {page.thumbnailUrl && <img src={assetUrl(page.thumbnailUrl)} alt={page.fileName} />}
+                  <span
+                    className="page-delete"
+                    role="button"
+                    tabIndex={0}
+                    title="Xóa ảnh"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleDeletePage(page.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.stopPropagation();
+                        handleDeletePage(page.id);
+                      }
+                    }}
+                  >
+                    <Trash2 size={13} />
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
         </aside>
 
         <section className="viewer-section">
@@ -405,12 +541,10 @@ function App() {
             selectedCount={selectedIds.length}
             onTool={setTool}
             onLayer={setLayer}
-            onAccept={() => void setStatus("accepted")}
-            onReject={() => void rejectOrDelete()}
-            onDelete={() => void hardDelete()}
-            onClearQueue={() => void handleClearQueue()}
-            onMerge={() => void handleMerge()}
+            onClearQueue={handleClearQueue}
+            onMerge={handleMerge}
             onSplit={handleSplit}
+            onDelete={hardDelete}
           />
           <PageViewer
             page={currentPage}
@@ -420,9 +554,14 @@ function App() {
             onSelect={setSelectedIds}
             onCreate={async (bbox) => {
               if (!currentPage) return;
-              const expr = await createExpression(currentPage.id, bbox);
-              setSelectedIds([expr.id]);
-              await refreshPage(currentPage.id);
+              try {
+                const expr = await createExpression(currentPage.id, bbox);
+                setSelectedIds([expr.id]);
+                await refreshPage(currentPage.id);
+                setMessage(`Đã thêm bbox thủ công ${expr.id}.`);
+              } catch (err) {
+                setMessage(`Lỗi: ${extractError(err, "Không tạo được bbox.")}`);
+              }
             }}
             onPatch={updateExpr}
           />
@@ -441,40 +580,52 @@ function App() {
         <Inspector
           expression={selectedExpression}
           selectedCount={selectedIds.length}
-          onAccept={() => void setStatus("accepted")}
-          onReject={() => void setStatus("rejected")}
+          selectedModel={selectedModel}
+          compareResults={selectedExpression ? compareMap[selectedExpression.id] : undefined}
+          isBusy={isBusy}
+          onAccept={() => setStatus("accepted")}
+          onReject={() => setStatus("rejected")}
           onSplit={handleSplit}
           onMerge={handleMerge}
-          onNormalize={async (id) => {
-            setBusy(true);
-            await normalizeExpression(id);
-            await refreshPage();
-            setMessage("Đã tạo M4-ready crop nền đen chữ trắng.");
-            setBusy(false);
-          }}
-          onRecognize={async (id) => {
-            setBusy(true);
-            try {
-              await recognizeExpression(id);
+          onNormalize={(id) =>
+            void runAction("Đang chuẩn hóa sang ảnh CROHME (nền đen nét trắng)...", async () => {
+              await normalizeExpression(id);
               await refreshPage();
-              setMessage("Đã chạy M4 bằng ảnh M4-ready và cập nhật LaTeX.");
-            } catch (error) {
-              const detail = typeof error === "object" && error && "response" in error ? (error as { response?: { data?: { detail?: string } } }).response?.data?.detail : undefined;
-              setMessage(detail || "Không chạy được M4. Hãy kiểm tra M4-ready crop và M4 server.");
-            } finally {
-              setBusy(false);
-            }
-          }}
-          onSaveLatex={async (id, latex) => {
-            setBusy(true);
-            await updateLatex(id, latex);
-            await refreshPage();
-            setMessage("Đã lưu LaTeX thủ công.");
-            setBusy(false);
-          }}
+              return "Đã tạo ảnh chuẩn CROHME (nền đen nét trắng, giữ anti-aliasing).";
+            })
+          }
+          onRecognize={(id) =>
+            void runAction(`Đang nhận dạng bằng ${selectedModel.toUpperCase()}...`, async () => {
+              const updated = await recognizeExpression(id, selectedModel);
+              await refreshPage();
+              const ms = updated.latexElapsedMs ? ` · ${updated.latexElapsedMs}ms` : "";
+              const conf =
+                updated.latexConfidence != null ? ` · độ tin cậy ${(updated.latexConfidence * 100).toFixed(1)}%` : "";
+              return `Hoàn tất ${selectedModel.toUpperCase()}${ms}${conf}.`;
+            })
+          }
+          onCompare={(id) =>
+            void runAction("Đang so sánh song song M4 (GAT 1L-4H) và M3 (PE sau GAT)...", async () => {
+              const data = await compareExpression(id);
+              setCompareMap((prev) => ({ ...prev, [id]: data.results }));
+              await refreshPage();
+              return "Đã xong so sánh M4 vs M3 trên cùng một ảnh chuẩn CROHME.";
+            })
+          }
+          onSaveLatex={(id, latex) =>
+            void runAction("Đang lưu LaTeX đã hậu kiểm...", async () => {
+              await updateLatex(id, latex);
+              await refreshPage();
+              return "Đã lưu LaTeX hậu kiểm thủ công.";
+            })
+          }
+          onNotify={setMessage}
         />
       </main>
-      <footer className="statusbar">{isBusy ? "Đang xử lý..." : message}</footer>
+      <footer className="statusbar">
+        <span className={isBusy ? "busy-dot" : ""}>{isBusy ? "Đang xử lý... " : ""}{message}</span>
+        <small>Phím tắt: V chọn · B vẽ box · 1–4 đổi layer (khi không gõ trong ô LaTeX)</small>
+      </footer>
     </div>
   );
 }
@@ -485,51 +636,40 @@ function Toolbar(props: {
   selectedCount: number;
   onTool: (tool: Tool) => void;
   onLayer: (layer: LayerKey) => void;
-  onAccept: () => void;
-  onReject: () => void;
-  onDelete: () => void;
   onClearQueue: () => void;
   onMerge: () => void;
   onSplit: (mode: "horizontal" | "vertical") => void;
+  onDelete: () => void;
 }) {
   return (
     <div className="toolbar">
-      <button className={props.tool === "select" ? "active" : ""} onClick={() => props.onTool("select")} title="Select">
-        <MousePointer2 size={16} /> Select
+      <button className={props.tool === "select" ? "active" : ""} onClick={() => props.onTool("select")}>
+        <MousePointer2 size={15} /> Chọn
       </button>
-      <button className={props.tool === "pan" ? "active" : ""} onClick={() => props.onTool("pan")} title="Pan">
-        <Hand size={16} /> Pan
+      <button className={props.tool === "pan" ? "active" : ""} onClick={() => props.onTool("pan")}>
+        <Hand size={15} /> Kéo
       </button>
-      <button className={props.tool === "draw" ? "active" : ""} onClick={() => props.onTool("draw")} title="Draw Box">
-        <BoxSelect size={16} /> Draw Box
+      <button className={props.tool === "draw" ? "active" : ""} onClick={() => props.onTool("draw")}>
+        <BoxSelect size={15} /> Vẽ box
       </button>
-      <button onClick={() => props.onSplit("horizontal")} disabled={props.selectedCount !== 1}>
-        <Scissors size={16} /> Split H
+      <button onClick={() => props.onSplit("horizontal")} disabled={props.selectedCount !== 1} title="Tách ngang">
+        <Scissors size={15} /> Tách ngang
       </button>
-      <button onClick={() => props.onSplit("vertical")} disabled={props.selectedCount !== 1}>
-        <Scissors size={16} /> Split V
+      <button onClick={props.onMerge} disabled={props.selectedCount < 2} title="Gộp các bbox đang chọn">
+        <ChevronsUpDown size={15} /> Gộp
       </button>
-      <button onClick={props.onMerge} disabled={props.selectedCount < 2}>
-        <ChevronsUpDown size={16} /> Merge
-      </button>
-      <button onClick={props.onReject} disabled={!props.selectedCount}>
-        <X size={16} /> Reject
-      </button>
-      <button onClick={props.onDelete} disabled={!props.selectedCount}>
-        <Trash2 size={16} /> Delete
-      </button>
-      <button onClick={props.onClearQueue}>
-        <Trash2 size={16} /> Clear Queue
-      </button>
-      <button onClick={props.onAccept} disabled={!props.selectedCount}>
-        <Check size={16} /> Accept
+      <button onClick={props.onDelete} disabled={!props.selectedCount} title="Xóa bbox đang chọn">
+        <Trash2 size={15} /> Xóa
       </button>
       <span className="toolbar-divider" />
-      {(["original", "cleaned", "binary", "components", "normalized", "m4_ready"] as LayerKey[]).map((key) => (
-        <button key={key} className={props.layer === key ? "active" : ""} onClick={() => props.onLayer(key)}>
-          <Layers size={16} /> {key}
+      {layerLabels.map((item) => (
+        <button key={item.key} className={props.layer === item.key ? "active" : ""} onClick={() => props.onLayer(item.key)}>
+          <Layers size={15} /> {item.label}
         </button>
       ))}
+      <button className="ghost-tool" onClick={props.onClearQueue} title="Xóa toàn bộ bbox của trang">
+        Xóa tất cả
+      </button>
     </div>
   );
 }
@@ -547,7 +687,7 @@ function PageViewer(props: {
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const rectRefs = useRef<Record<string, Konva.Rect | null>>({});
-  const [size, setSize] = useState({ width: 900, height: 640 });
+  const [size, setSize] = useState({ width: 800, height: 540 });
   const [scale, setScale] = useState(1);
   const [pos, setPos] = useState({ x: 20, y: 20 });
   const [draft, setDraft] = useState<BBox | null>(null);
@@ -566,9 +706,12 @@ function PageViewer(props: {
 
   useEffect(() => {
     if (!props.page || !size.width) return;
-    const nextScale = Math.min((size.width - 48) / props.page.width, (size.height - 48) / props.page.height, 1);
+    const nextScale = Math.min((size.width - 40) / props.page.width, (size.height - 40) / props.page.height, 1.2);
     setScale(nextScale);
-    setPos({ x: Math.max(24, (size.width - props.page.width * nextScale) / 2), y: 24 });
+    setPos({
+      x: Math.max(20, (size.width - props.page.width * nextScale) / 2),
+      y: Math.max(20, (size.height - props.page.height * nextScale) / 2)
+    });
   }, [props.page?.id, size.width, size.height]);
 
   useEffect(() => {
@@ -578,21 +721,26 @@ function PageViewer(props: {
   }, [props.selectedIds, props.page?.expressions]);
 
   const stageToImage = () => {
-    const stage = stageRef.current;
-    const pointer = stage?.getPointerPosition();
+    const pointer = stageRef.current?.getPointerPosition();
     if (!pointer) return null;
     return { x: (pointer.x - pos.x) / scale, y: (pointer.y - pos.y) / scale };
   };
 
   const onWheel = (event: Konva.KonvaEventObject<WheelEvent>) => {
     event.evt.preventDefault();
-    const direction = event.evt.deltaY > 0 ? -1 : 1;
-    const factor = direction > 0 ? 1.08 : 0.92;
-    setScale((value) => Math.max(0.08, Math.min(5, value * factor)));
+    const factor = event.evt.deltaY > 0 ? 0.92 : 1.08;
+    setScale((value) => Math.max(0.1, Math.min(5, value * factor)));
   };
 
   if (!props.page) {
-    return <div className="viewer empty-viewer">Upload ảnh để xem trang và chỉnh bbox.</div>;
+    return (
+      <div className="viewer empty-viewer">
+        <div className="empty-card">
+          <h3>Chưa chọn trang ảnh</h3>
+          <p>Nhấp vào 1 ảnh mẫu trong cột trái (ví dụ <strong>Tích phân + phân số</strong>) để tự động tách vùng và chạy AI thật.</p>
+        </div>
+      </div>
+    );
   }
   const page = props.page;
 
@@ -640,15 +788,14 @@ function PageViewer(props: {
                 width={expr.bbox.width}
                 height={expr.bbox.height}
                 stroke={props.selectedIds.includes(expr.id) ? "#0284C7" : boxColor[expr.status]}
-                strokeWidth={props.selectedIds.includes(expr.id) ? 4 / scale : 2 / scale}
+                strokeWidth={props.selectedIds.includes(expr.id) ? 4 / scale : 2.5 / scale}
                 dash={expr.status === "rejected" ? [8 / scale, 6 / scale] : undefined}
-                fill={props.selectedIds.includes(expr.id) ? "rgba(2,132,199,0.08)" : "rgba(37,99,235,0.04)"}
+                fill={props.selectedIds.includes(expr.id) ? "rgba(2,132,199,0.09)" : "rgba(37,99,235,0.03)"}
                 draggable={props.tool === "select"}
                 onClick={(event) => {
                   event.cancelBubble = true;
                   props.onSelect(event.evt.shiftKey ? Array.from(new Set([...props.selectedIds, expr.id])) : [expr.id]);
                 }}
-                onDblClick={() => window.open(assetUrl(expr.cropPreviewUrl), "_blank")}
                 onDragEnd={(event) => {
                   const bbox = clampBBox({ ...expr.bbox, x: event.target.x(), y: event.target.y() }, page.width, page.height);
                   void props.onPatch(expr.id, { bbox, status: "edited" });
@@ -672,10 +819,11 @@ function PageViewer(props: {
               />
               <Text
                 x={expr.bbox.x}
-                y={Math.max(0, expr.bbox.y - 20 / scale)}
-                text={`${expr.id} · ${statusLabel[expr.status]}`}
+                y={Math.max(0, expr.bbox.y - 22 / scale)}
+                text={`#${expr.order} · ${statusLabel[expr.status]}`}
                 fontSize={13 / scale}
-                fill={props.selectedIds.includes(expr.id) ? "#0284C7" : boxColor[expr.status]}
+                fontStyle="bold"
+                fill={props.selectedIds.includes(expr.id) ? "#0369A1" : boxColor[expr.status]}
                 listening={false}
               />
             </React.Fragment>
@@ -692,147 +840,202 @@ function PageViewer(props: {
           <Transformer ref={transformerRef} rotateEnabled={false} boundBoxFunc={(_, next) => (next.width < 8 || next.height < 8 ? _ : next)} />
         </Layer>
       </Stage>
-      <button className="fit-button" onClick={() => {
-        const nextScale = Math.min((size.width - 48) / page.width, (size.height - 48) / page.height, 1);
-        setScale(nextScale);
-        setPos({ x: Math.max(24, (size.width - page.width * nextScale) / 2), y: 24 });
-      }}>
-        <Maximize size={16} /> Fit Page
+      <button
+        className="fit-button"
+        onClick={() => {
+          const nextScale = Math.min((size.width - 40) / page.width, (size.height - 40) / page.height, 1.2);
+          setScale(nextScale);
+          setPos({
+            x: Math.max(20, (size.width - page.width * nextScale) / 2),
+            y: Math.max(20, (size.height - page.height * nextScale) / 2)
+          });
+        }}
+      >
+        <Maximize size={15} /> Vừa khung
       </button>
       <div className="zoom-indicator">{Math.round(scale * 100)}%</div>
     </div>
   );
 }
 
+function renderKatexSafe(tex: string): string {
+  if (!tex.trim()) return "";
+  try {
+    return katex.renderToString(tex, { throwOnError: false, displayMode: true });
+  } catch {
+    return "";
+  }
+}
+
 function Inspector(props: {
   expression?: ExpressionBox;
   selectedCount: number;
+  selectedModel: ModelKey;
+  compareResults?: CompareResultItem[];
+  isBusy: boolean;
   onAccept: () => void;
   onReject: () => void;
   onSplit: (mode: "horizontal" | "vertical") => void;
   onMerge: () => void;
-  onNormalize: (id: string) => Promise<void>;
-  onRecognize: (id: string) => Promise<void>;
-  onSaveLatex: (id: string, latex: string) => Promise<void>;
+  onNormalize: (id: string) => void;
+  onRecognize: (id: string) => void;
+  onCompare: (id: string) => void;
+  onSaveLatex: (id: string, latex: string) => void;
+  onNotify: (msg: string) => void;
 }) {
   const expr = props.expression;
   const [latexDraft, setLatexDraft] = useState("");
   useEffect(() => {
     setLatexDraft(expr?.latexClean ?? expr?.latexRaw ?? "");
   }, [expr?.id, expr?.latexClean, expr?.latexRaw]);
-  const renderedLatex = useMemo(() => {
-    if (!latexDraft.trim()) return "";
-    try {
-      return katex.renderToString(latexDraft, { throwOnError: false, displayMode: true });
-    } catch {
-      return "";
-    }
-  }, [latexDraft]);
-  const latestRecognitionError = useMemo(() => {
+
+  const renderedLatex = useMemo(() => renderKatexSafe(latexDraft), [latexDraft]);
+  const latestError = useMemo(() => {
     const history = expr?.recognitionHistory ?? [];
     const last = history[history.length - 1];
     return typeof last?.error === "string" ? last.error : "";
   }, [expr?.recognitionHistory]);
-  const canRunM4 =
-    !!expr &&
-    !!(expr.normalizedUrl ?? expr.normalizedPreviewUrl) &&
-    expr.candidateType === "single_expression" &&
-    !["rejected", "noise", "fragment"].includes(expr.status) &&
-    !expr.quality.emptyAfterNormalize;
-  const m4BlockReason = !expr
-    ? ""
-    : !(expr.normalizedUrl ?? expr.normalizedPreviewUrl)
-      ? "Chưa có M4-ready crop. Hãy bấm Normalize Preview trước."
-      : expr.candidateType !== "single_expression"
-        ? "M4 chỉ nhận single_expression. Hãy split/merge/chỉnh bbox trước."
-        : ["rejected", "noise", "fragment"].includes(expr.status)
-          ? "Expression đang bị rejected/noise/fragment."
-          : expr.quality.emptyAfterNormalize
-            ? "Ảnh normalize rỗng hoặc lỗi. Hãy chỉnh bbox rồi normalize lại."
-            : "";
+
   return (
     <aside className="inspector">
       <div className="panel-title">
-        <span>Inspector</span>
-        <small>{props.selectedCount ? `${props.selectedCount} bbox đang chọn` : "Chưa chọn bbox"}</small>
+        <span>Kiểm tra & Nhận dạng</span>
+        <small>{props.selectedCount ? `${props.selectedCount} vùng đang chọn` : "Chưa chọn"}</small>
       </div>
+
       {!expr ? (
-        <div className="empty">Chọn một bbox để xem crop preview, quality và lịch sử chỉnh sửa.</div>
+        <div className="empty">Chọn một vùng công thức trên ảnh để xem tiền xử lý CROHME và chạy mô hình.</div>
       ) : (
         <>
-          <section>
-            <h2>Selected: {expr.id}</h2>
-            <span className={`badge ${statusClass[expr.status]}`}>{statusLabel[expr.status]}</span>
-            <span className={`badge candidate-${expr.candidateType}`}>{candidateLabel[expr.candidateType]}</span>
+          <section className="insp-header">
+            <div className="insp-title-row">
+              <h2>Vùng #{expr.order}</h2>
+              <span className={`badge ${statusClass[expr.status]}`}>{statusLabel[expr.status]}</span>
+              <span className={`badge candidate-${expr.candidateType}`}>{candidateLabel[expr.candidateType]}</span>
+            </div>
+            <div className="primary-actions">
+              <button className="button primary" disabled={props.isBusy} onClick={() => props.onRecognize(expr.id)}>
+                <Sparkles size={16} /> Nhận dạng AI ({props.selectedModel.toUpperCase()})
+              </button>
+              <button className="button compare-btn" disabled={props.isBusy} onClick={() => props.onCompare(expr.id)}>
+                <GitCompareArrows size={16} /> So sánh M4 vs M3
+              </button>
+            </div>
           </section>
-          {expr.candidateType === "multiline_block" && (
-            <section className="warning-callout">
-              Block này có vẻ chứa nhiều dòng/biểu thức. M4 chỉ nhận một biểu thức/lần. Hãy dùng Split ngang trước khi Run M4.
+
+          <section className="recognition-panel">
+            <div className="rec-head">
+              <h3>Kết quả công thức (KaTeX)</h3>
+              <div className="rec-meta">
+                {expr.latexModel && <span className="pill-model">{expr.latexModel.toUpperCase()}</span>}
+                {expr.latexElapsedMs != null && <span className="pill-meta">{expr.latexElapsedMs} ms</span>}
+                {expr.latexConfidence != null && (
+                  <span className="pill-meta pill-conf">{(expr.latexConfidence * 100).toFixed(1)}%</span>
+                )}
+              </div>
+            </div>
+
+            {expr.latexStatus === "model_error" && latestError && (
+              <div className="warning-callout">Lỗi nhận dạng: {latestError}</div>
+            )}
+
+            <div
+              className="latex-render"
+              dangerouslySetInnerHTML={{
+                __html: renderedLatex || '<span class="render-empty">Bấm "Nhận dạng AI" để chạy model thật</span>'
+              }}
+            />
+
+            <label className="latex-label">Sửa nhanh LaTeX (cập nhật KaTeX tức thì)</label>
+            <textarea
+              className="latex-editor"
+              value={latexDraft}
+              onChange={(event) => setLatexDraft(event.target.value)}
+              placeholder="Sửa nhanh ký tự nếu model lệch 1–2 token..."
+            />
+            <div className="latex-actions">
+              <button className="button" onClick={() => props.onSaveLatex(expr.id, latexDraft)} disabled={!latexDraft.trim() || props.isBusy}>
+                <Check size={14} /> Lưu hậu kiểm
+              </button>
+              <button
+                className="button"
+                onClick={() => {
+                  void navigator.clipboard.writeText(latexDraft);
+                  props.onNotify("Đã copy chuỗi LaTeX.");
+                }}
+                disabled={!latexDraft.trim()}
+              >
+                <Copy size={14} /> Copy LaTeX
+              </button>
+            </div>
+          </section>
+
+          {props.compareResults && props.compareResults.length > 0 && (
+            <section className="compare-panel">
+              <h3>So sánh trực tiếp M4 vs M3 (cùng ảnh CROHME)</h3>
+              <div className="compare-grid">
+                {props.compareResults.map((item) => (
+                  <div key={item.model_key} className="compare-card">
+                    <div className="compare-card-head">
+                      <strong>{item.model_key.toUpperCase()}</strong>
+                      <span>
+                        {item.elapsed_ms} ms
+                        {item.confidence != null ? ` · ${(item.confidence * 100).toFixed(1)}%` : ""}
+                      </span>
+                    </div>
+                    <div
+                      className="compare-katex"
+                      dangerouslySetInnerHTML={{
+                        __html: renderKatexSafe(item.latex_clean) || `<em>${item.error || "Không có output"}</em>`
+                      }}
+                    />
+                    <code className="compare-raw">{item.latex_clean || item.error}</code>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
+
           <section>
-            <h3>Preview</h3>
+            <div className="rec-head">
+              <h3>Pipeline tiền xử lý ảnh</h3>
+              <button className="mini-link" disabled={props.isBusy} onClick={() => props.onNormalize(expr.id)}>
+                Chuẩn hóa lại
+              </button>
+            </div>
             <div className="preview-grid">
-              <PreviewImage label="Original crop" url={expr.cropPreviewUrl} version={`${expr.id}-${expr.updatedAt}-original`} />
-              <PreviewImage label="Cleaned crop" url={expr.cleanedPreviewUrl} version={`${expr.id}-${expr.updatedAt}-cleaned`} />
-              <PreviewImage label="Binary crop" url={expr.binaryPreviewUrl} version={`${expr.id}-${expr.updatedAt}-binary`} />
-              <PreviewImage label="M4-ready crop" url={expr.normalizedPreviewUrl ?? expr.normalizedUrl} version={`${expr.id}-${expr.updatedAt}-m4`} m4 />
+              <PreviewImage label="1. Ảnh cắt gốc" url={expr.cropPreviewUrl} version={`${expr.id}-${expr.updatedAt}-o`} />
+              <PreviewImage label="2. Khử bóng nền" url={expr.cleanedPreviewUrl} version={`${expr.id}-${expr.updatedAt}-c`} />
+              <PreviewImage label="3. Nhị phân" url={expr.binaryPreviewUrl} version={`${expr.id}-${expr.updatedAt}-b`} />
+              <PreviewImage label="4. Chuẩn CROHME" url={expr.normalizedPreviewUrl ?? expr.normalizedUrl} version={`${expr.id}-${expr.updatedAt}-m4`} m4 />
             </div>
           </section>
-          <section className="quality-grid">
-            <h3>Quality</h3>
-            <span>Width</span><strong>{Math.round(expr.bbox.width)} px</strong>
-            <span>Height</span><strong>{Math.round(expr.bbox.height)} px</strong>
-            <span>Aspect ratio</span><strong>{expr.quality.aspectRatio ?? "N/A"}</strong>
-            <span>Foreground</span><strong>{expr.quality.foregroundRatio != null ? `${(expr.quality.foregroundRatio * 100).toFixed(1)}%` : "N/A"}</strong>
-            <span>Touch border</span><strong>{expr.quality.touchBorder ? "Có" : "Không"}</strong>
-            <span>Multiple</span><strong>{expr.quality.maybeMultipleExpressions ? "Có thể" : "Không rõ"}</strong>
-            <span>Components</span><strong>{expr.quality.componentCount ?? "N/A"}</strong>
+
+          <section className="bbox-tools">
+            <button className="button" onClick={props.onAccept} disabled={props.isBusy}>
+              <Check size={14} /> Duyệt
+            </button>
+            <button className="button" onClick={props.onReject} disabled={props.isBusy}>
+              <X size={14} /> Loại
+            </button>
+            <button className="button" onClick={() => props.onSplit("horizontal")} disabled={props.isBusy}>
+              <Scissors size={14} /> Tách ngang
+            </button>
+            <button className="button" onClick={props.onMerge} disabled={props.selectedCount < 2 || props.isBusy}>
+              <ChevronsUpDown size={14} /> Gộp
+            </button>
           </section>
-          <section>
-            <h3>Warnings</h3>
-            <div className="warning-list">
-              {[...new Set([...(expr.quality.warnings ?? []), ...(expr.warnings ?? [])])].length
-                ? [...new Set([...(expr.quality.warnings ?? []), ...(expr.warnings ?? [])])].map((warn) => <span key={warn}>{warn}</span>)
-                : <em>Không có cảnh báo.</em>}
-            </div>
-          </section>
-          <section className="action-grid">
-            <button className="button primary" onClick={props.onAccept}><Check size={16} /> Accept</button>
-            <button className="button" onClick={props.onReject}><X size={16} /> Reject</button>
-            <button className="button" onClick={() => props.onSplit("horizontal")}><Scissors size={16} /> Split ngang</button>
-            <button className="button" onClick={() => props.onSplit("vertical")}><Scissors size={16} /> Split dọc</button>
-            <button className="button" onClick={props.onMerge} disabled={props.selectedCount < 2}><ChevronsUpDown size={16} /> Merge</button>
-            <button className="button" onClick={() => void props.onNormalize(expr.id)}><FileJson size={16} /> 1. Normalize Preview</button>
-            <button className="button primary" onClick={() => void props.onRecognize(expr.id)} disabled={!canRunM4} title={m4BlockReason}><ScanLine size={16} /> 2. Run M4</button>
-          </section>
-          {m4BlockReason && <section className="m4-gate-note">{m4BlockReason}</section>}
-          <section className="recognition-panel">
-            <h3>Recognition</h3>
-            <div className="quality-grid">
-              <span>Status</span><strong>{expr.latexStatus ?? "not_run"}</strong>
-              <span>Confidence</span><strong>{expr.latexConfidence != null ? `${Math.round(expr.latexConfidence * 100)}%` : "N/A"}</strong>
-            </div>
-            {expr.latexStatus === "model_error" && latestRecognitionError && (
-              <div className="warning-callout">Lỗi M4: {latestRecognitionError}</div>
-            )}
-            <label className="latex-label">Latex Raw</label>
-            <pre className="latex-raw">{expr.latexRaw || "Chưa chạy M4."}</pre>
-            <label className="latex-label">Latex Clean/Edit</label>
-            <textarea className="latex-editor" value={latexDraft} onChange={(event) => setLatexDraft(event.target.value)} placeholder="Nhập hoặc sửa LaTeX tại đây" />
-            <div className="latex-actions">
-              <button className="button" onClick={() => void props.onSaveLatex(expr.id, latexDraft)} disabled={!latexDraft.trim()}>Save LaTeX</button>
-              <button className="button" onClick={() => void navigator.clipboard.writeText(latexDraft)} disabled={!latexDraft.trim()}>Copy LaTeX</button>
-              <button className="button" onClick={() => void navigator.clipboard.writeText(`$${latexDraft}$`)} disabled={!latexDraft.trim()}>Copy Markdown</button>
-            </div>
-            <div className="latex-render" dangerouslySetInnerHTML={{ __html: renderedLatex || "<span>Chưa có LaTeX để render.</span>" }} />
-          </section>
-          <section>
-            <h3>History</h3>
-            <ul className="history">
-              {expr.history.slice(-5).reverse().map((item, index) => <li key={`${item.at}-${index}`}>{item.action} · {item.by}</li>)}
-            </ul>
-          </section>
+
+          {expr.warnings.length > 0 && (
+            <section>
+              <h3>Cảnh báo kỹ thuật</h3>
+              <div className="warning-list">
+                {Array.from(new Set(expr.warnings)).map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
     </aside>
@@ -850,7 +1053,7 @@ function PreviewImage(props: { label: string; url?: string; version?: string; m4
   return (
     <div className={props.m4 ? "preview-card preview-card-m4" : "preview-card"}>
       <span>{props.label}</span>
-      {props.url ? <img key={src} src={src} alt={props.label} /> : <em>Chưa có</em>}
+      {props.url ? <img key={src} src={src} alt={props.label} /> : <em>Chưa tạo</em>}
     </div>
   );
 }
@@ -866,12 +1069,12 @@ function ExpressionQueue(props: {
   return (
     <div className="queue">
       <div className="queue-title">
-        <strong>Expression Queue</strong>
-        <span>Thứ tự đọc: từ trên xuống dưới, từ trái sang phải. Có thể kéo thả để đổi thứ tự.</span>
+        <strong>Danh sách vùng công thức ({expressions.length})</strong>
+        <span>Kéo thả để đổi thứ tự đọc</span>
       </div>
       <div className="queue-list">
         {expressions.length === 0 ? (
-          <div className="empty queue-empty">Chưa có expression. Hãy Auto Scan hoặc Draw Box.</div>
+          <div className="empty queue-empty">Chưa có vùng nào. Bấm "Quét vùng" hoặc dùng "Vẽ box".</div>
         ) : (
           expressions.map((expr) => (
             <button
@@ -891,12 +1094,12 @@ function ExpressionQueue(props: {
                 setDragId(undefined);
               }}
             >
-              <span>#{expr.order}</span>
+              <div className="queue-card-top">
+                <span>#{expr.order}</span>
+                {expr.latexModel && <em>{expr.latexModel.toUpperCase()}</em>}
+              </div>
               {expr.cropPreviewUrl && <img src={assetUrl(expr.cropPreviewUrl)} alt={expr.id} />}
-              <strong>{expr.id}</strong>
-              <em className={`badge ${statusClass[expr.status]}`}>{statusLabel[expr.status]}</em>
-              <em className={`badge candidate-${expr.candidateType}`}>{candidateLabel[expr.candidateType]}</em>
-              {expr.quality.warnings.length > 0 && <small>{expr.quality.warnings.length} cảnh báo</small>}
+              <small className={`badge ${statusClass[expr.status]}`}>{candidateLabel[expr.candidateType]}</small>
             </button>
           ))
         )}

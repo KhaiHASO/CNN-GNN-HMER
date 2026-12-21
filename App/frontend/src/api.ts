@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { BBox, ExpressionBox, ExpressionStatus, PageItem, Project } from "./types";
+import type { BBox, CompareResponse, DemoSample, ExpressionBox, ExpressionStatus, ModelHealth, ModelKey, PageItem, Project } from "./types";
 
 export const api = axios.create({ baseURL: "" });
 
@@ -8,6 +8,21 @@ export const assetUrl = (url?: string) => (url ? url : "");
 export async function ensureProject(): Promise<Project> {
   const { data } = await api.get<Project[]>("/api/projects");
   return data[0];
+}
+
+export async function getModelHealth(): Promise<ModelHealth> {
+  const { data } = await api.get<ModelHealth>("/api/model/health");
+  return data;
+}
+
+export async function getDemoSamples(): Promise<DemoSample[]> {
+  const { data } = await api.get<{ samples: DemoSample[] }>("/api/demo-samples");
+  return data.samples;
+}
+
+export async function loadDemoSample(projectId: string, filename: string): Promise<PageItem> {
+  const { data } = await api.post<{ page: PageItem }>(`/api/projects/${projectId}/pages/load-demo/${encodeURIComponent(filename)}`);
+  return data.page;
 }
 
 export async function uploadPages(projectId: string, files: FileList): Promise<PageItem[]> {
@@ -68,37 +83,23 @@ export async function reorderExpressions(pageId: string, orderedExpressionIds: s
   return data;
 }
 
-export async function exportProject(projectId: string) {
-  const { data } = await api.post<{ downloadUrl: string }>(`/api/projects/${projectId}/export`, {
-    includeStatuses: ["accepted"],
-    includeCrops: true,
-    includeOverlays: true,
-    format: "jsonl"
-  });
-  return data.downloadUrl;
-}
-
 export async function normalizeExpression(expressionId: string): Promise<ExpressionBox> {
   const { data } = await api.post<{ expression: ExpressionBox }>(`/api/expressions/${expressionId}/normalize`);
   return data.expression;
 }
 
-export async function normalizePage(pageId: string): Promise<ExpressionBox[]> {
-  const { data } = await api.post<{ normalized: ExpressionBox[] }>(`/api/pages/${pageId}/normalize-all`, {
-    only_status: ["accepted", "need_review", "edited", "auto_detected"],
-    skip_noise: true,
-    profile: "m4_crohme_like"
-  });
-  return data.normalized;
-}
-
-export async function recognizeExpression(expressionId: string): Promise<ExpressionBox> {
-  const { data } = await api.post<{ expression: ExpressionBox }>(`/api/expressions/${expressionId}/recognize`);
+export async function recognizeExpression(expressionId: string, model: ModelKey = "m4"): Promise<ExpressionBox> {
+  const { data } = await api.post<{ expression: ExpressionBox }>(`/api/expressions/${expressionId}/recognize`, { model });
   return data.expression;
 }
 
-export async function recognizeAccepted(pageId: string): Promise<ExpressionBox[]> {
-  const { data } = await api.post<{ recognized: ExpressionBox[] }>(`/api/pages/${pageId}/recognize-accepted`);
+export async function compareExpression(expressionId: string): Promise<CompareResponse> {
+  const { data } = await api.post<CompareResponse>(`/api/expressions/${expressionId}/compare`);
+  return data;
+}
+
+export async function recognizeAccepted(pageId: string, model: ModelKey = "m4"): Promise<ExpressionBox[]> {
+  const { data } = await api.post<{ recognized: ExpressionBox[] }>(`/api/pages/${pageId}/recognize-accepted`, { model });
   return data.recognized;
 }
 

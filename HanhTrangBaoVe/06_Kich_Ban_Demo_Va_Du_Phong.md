@@ -1,88 +1,79 @@
-# Kịch Bản Chạy Demo Trực Tiếp & Phương Án Dự Phòng (Plan B)
+# Kịch bản Demo Live & Phương án Dự phòng (Đã kiểm chứng thực tế)
 
-> [!IMPORTANT]
-> **Mục tiêu thực tế:** Demo là **điểm cộng trực quan** minh họa cách mô hình `CNN-GNN-HMER` đọc ảnh viết tay và xuất LaTeX/render KaTeX. Tuy nhiên, không bao giờ để sự cố máy chiếu/môi trường làm mất bình tĩnh — luôn chuẩn bị sẵn **Video Demo quay trước (Plan B)**.
-
----
-
-## 1. Kiến trúc Demo trong `App/`
-
-Hệ thống `Expression Page Explorer` gồm **3 tiến trình cục bộ**:
-1. **Model Server (`7860`):** `App/backend/tools/real_m4_server.py` — nạp checkpoint `LitTAMER` thật (`M4` mặc định, hoặc chuyển sang `M3` qua biến môi trường `M4_CKPT_PATH`).
-2. **App Backend (`8000`):** `App/backend/app/main.py` (FastAPI) — quản lý ảnh trang giấy, quét OpenCV tách bbox biểu thức, chuẩn hóa bitmap nền đen chữ trắng, gọi sang cổng `7860` để nhận LaTeX và validate cú pháp.
-3. **Frontend (`5173`):** `App/frontend/` (React + Vite + Konva + KaTeX) — giao diện vẽ/chỉnh bbox, xem LaTeX và công thức render trực tiếp.
-
-**Checkpoints sẵn có trong repo (đã tải qua Git LFS):**
-- **M3 (Mô hình chính luận văn):** `chuyende_tamer_temp/KetQua/3_Corrected_GNN_PE_After/checkpoints/best_model.ckpt` (`97 MB`)
-- **M4 (Mặc định của server vì MED thấp nhất `2,06`):** `chuyende_tamer_temp/KetQua/4_Coord_Aware_GAT_1L_4H/checkpoints/best_model.ckpt` (`96 MB`)
+> Cập nhật sau khi chạy kiểm thử End-to-End **thật** trên máy Mac hiện tại với cả 3 checkpoint `.ckpt` (`M4`, `M3`, `M5`).
 
 ---
 
-## 2. Lệnh cài đặt & khởi chạy trên macOS Apple Silicon (Chạy thử ngày 18–19/12)
+## 1. Kiến trúc Demo (`App/`)
 
-*(Vì mới clone repo, chưa có `.venv` và `node_modules` — cần chạy bước cài đặt 1 lần trước ngày bảo vệ).*
-
-### Bước 1: Cài môi trường Python & Node.js (chạy 1 lần)
-```bash
-cd /Users/macbookprom1max/Projects/CNN-GNN-HMER/App/backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e ../../chuyende_tamer_temp/1-cnn-gnn
-
-cd /Users/macbookprom1max/Projects/CNN-GNN-HMER/App/frontend
-npm install
-```
-*(Lưu ý quan trọng: vì macOS không có CUDA, khi chạy `real_m4_server.py`, `torch.cuda.is_available()` trả về `False` nên server tự động chạy trên `cpu` — đủ mượt cho từng biểu thức đơn lẻ, thường mất ~0.5–2 giây/biểu thức).*
-
-### Bước 2: Mở 3 cửa sổ Terminal để chạy Demo
-
-**Terminal 1 — Model Server (Cổng `7860`):**
-```bash
-cd /Users/macbookprom1max/Projects/CNN-GNN-HMER/App/backend
-source .venv/bin/activate
-# Mặc định chạy M4 (MED tốt nhất); muốn demo M3 thì bỏ comment dòng dưới:
-# export M4_CKPT_PATH="/Users/macbookprom1max/Projects/CNN-GNN-HMER/chuyende_tamer_temp/KetQua/3_Corrected_GNN_PE_After/checkpoints/best_model.ckpt"
-uvicorn tools.real_m4_server:app --host 127.0.0.1 --port 7860
-```
-Kiểm tra nhanh model đã nạp thành công:
-```bash
-curl http://127.0.0.1:7860/health
-```
-*(Phải trả về `"ok": true` và đường dẫn checkpoint).*
-
-**Terminal 2 — App Backend (Cổng `8000`):**
-```bash
-cd /Users/macbookprom1max/Projects/CNN-GNN-HMER/App/backend
-source .venv/bin/activate
-export M4_BACKEND=local_http
-export M4_API_URL=http://127.0.0.1:7860/recognize
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-**Terminal 3 — Frontend UI (Cổng `5173`):**
-```bash
-cd /Users/macbookprom1max/Projects/CNN-GNN-HMER/App/frontend
-npm run dev
-```
-Mở trình duyệt tại `http://localhost:5173`.
+| Thành phần | Địa chỉ | Chức năng |
+| --- | --- | --- |
+| **Model Server thật** | `http://127.0.0.1:7860` | Chạy `real_m4_server.py`, preload **M4** (`4_Coord_Aware_GAT_1L_4H`), lazy-load & cache **M3** (`3_Corrected_GNN_PE_After`) và **M5** (`5_Coord_Aware_GAT_2L_8H`) trên CPU ổn định (`~1s–2,3s`/công thức). |
+| **Backend API** | `http://127.0.0.1:8000` | FastAPI + OpenCV: khử bóng nền (không dùng `CLAHE`), tách vùng công thức trang, chuẩn hóa CROHME (nền đen nét trắng **giữ anti-aliasing**), gọi model thật, kiểm ngoặc LaTeX, so sánh song song `M4 vs M3`, xuất dataset ZIP. |
+| **Frontend UI** | `http://localhost:5173` | React + Vite + Konva + KaTeX: chọn mẫu `DataDemo` **1-click**, xem 4 lớp tiền xử lý, sửa bbox, so sánh `M4 vs M3`, hậu kiểm LaTeX tức thì với KaTeX. |
 
 ---
 
-## 3. Kịch bản trình diễn 90 giây trước Hội đồng
+## 2. Cách chạy nhanh trước giờ bảo vệ (1 lệnh duy nhất)
 
-1. **Chọn 1 ảnh mẫu sạch đã test thành công trước từ `DataDemo/`** (`anh01.jpg`..`anh06.jpg`, hoặc `anh04_crohme_h128_black.png`).
-2. **Bước 1 (15s):** Upload ảnh vào app $\rightarrow$ giải thích nhanh bước OpenCV tự động dò vùng biểu thức trên trang giấy (nhấn mạnh đây là tách biểu thức cấp trang giấy, không phải nhận diện ký hiệu).
-3. **Bước 2 (20s):** Chọn 1 biểu thức đơn đã được tách $\rightarrow$ cho Hội đồng thấy ảnh sau chuẩn hóa nền đen chữ trắng chuẩn CROHME.
-4. **Bước 3 (35s):** Bấm nhận dạng $\rightarrow$ hiển thị chuỗi LaTeX thô và công thức render bằng KaTeX.
-5. **Bước 4 (20s — Xử lý tình huống thông minh nếu có lỗi 1 ký tự):**
-   - Nếu ra đúng 100%: *"Hệ thống đã giải mã khớp hoàn toàn cấu trúc phân số/căn thức sang LaTeX."*
-   - Nếu lệch 1 ký tự (ví dụ nhầm chữ hoa/thường hoặc `m/n`): *"Kính thưa Hội đồng, đây chính là ví dụ thực tế minh họa cho phần phân tích lỗi ở Chương 5: cấu trúc phân thức/căn thức được giữ nguyên và chỉ lệch 1 token (edit=1), người dùng có thể sửa trực tiếp ngay trên giao diện trong 2 giây thay vì phải gõ lại toàn bộ mã LaTeX."*
+Mở Terminal và chạy:
+
+```bash
+cd /Users/macbookprom1max/Projects/CNN-GNN-HMER
+./App/start_demo.sh
+```
+
+Script tự động:
+1. Kiểm tra cổng `7860`, `8000`, `5173`.
+2. Khởi chạy Model Server thật (chờ `ok: true` với checkpoint `M4`).
+3. Khởi chạy FastAPI Backend (`:8000`).
+4. Khởi chạy React Frontend (`http://localhost:5173`).
+5. Nhấn **`Ctrl+C`** để tắt sạch cả 3 dịch vụ cùng lúc.
+
+> **Mẹo sân khấu:** Nên mở sẵn `./App/start_demo.sh` và tải `http://localhost:5173` trước khi bước vào phần demo ~2 phút. M4 đã được preload sẵn; bấm **So sánh M4 vs M3** 1 lần ở hậu trường nếu muốn M3 cũng nằm sẵn trong RAM.
 
 ---
 
-## 4. Phương án dự phòng (Plan B — Bắt buộc chuẩn bị trước 21/12)
+## 3. Bảng kết quả kiểm thử thực tế trên `DataDemo/` (CPU Apple Silicon)
 
-1. **Quay màn hình 1 video `.mp4` dài 60–90 giây** ghi lại toàn bộ luồng chạy thành công trên `DataDemo/`, đặt tên `Demo_Backup_CNN_GNN_HMER.mp4`, lưu cả trên Desktop và trong USB.
-2. **Chụp sẵn 3 ảnh màn hình** kết quả nhận dạng đẹp (kèm chuỗi LaTeX & KaTeX) và **3 ảnh các ca lỗi mẫu** trong `errors_2019.json` để mở ngay nếu không tiện chuyển cửa sổ.
-3. **Trước 07:45 sáng 22/12:** Bật sẵn cả 3 terminal ở nhà/tại phòng chờ nếu có pin tốt, chạy thử 1 lượt `anh04` trước để mô hình warm-up sẵn trên RAM. Nếu mạng/máy có sự cố lúc bảo vệ, bật ngay video `Demo_Backup_CNN_GNN_HMER.mp4` và thuyết minh đè lên video — tuyệt đối không loay hoay debug terminal trước mặt Hội đồng!
+| Ảnh mẫu | Đặc điểm | Số vùng OpenCV | Kết quả **M4** (mặc định) | Kết quả **M3** (mô hình chính) | Xếp hạng Demo |
+| --- | --- | :---: | --- | --- | --- |
+| **`anh03.jpg`** | Tích phân + phân số (`∫ x² dx = x³/3 + C`) | 2 *(vùng #2 chính)* | **100% đúng** (`95,4%`, `~0,96–1,26s`) | **100% đúng** (`85,8%`, `~1,00–1,15s`) | **★ Mẫu vàng số 1** |
+| **`anh04.jpg`** | Hằng đẳng thức giấy thật (`(a+b)² = a²+2ab+b²`) | 1 | **100% đúng** (`99,9%`, `~2,33s`) | **100% đúng** (`95,0%`, `~2,10s`) | **★ Mẫu vàng số 2** |
+| **`anh04_crohme_h128_black.png`** | Ảnh chuẩn CROHME nền đen nét trắng | 1 | **100% đúng** (`100,0%`, `~1,89s`) | **100% đúng** (`92,3%`, `~1,79s`) | **★ Đối chứng parity** |
+| **`anh05.jpg`** | Giấy in xuyên thấu chữ mặt sau (2 dòng) | 2 | Dòng 1 **100% đúng** (`99,7%`); Dòng 2 lệch đầu dòng (`39,4%`) | Dòng 1 **100% đúng** (`98,7%`); **Dòng 2 100% đúng** (`85,5%`, `~1,75s`) | **★ So sánh M3 vs M4 cực đắt** |
+| **`anh02.jpg`** | Có bóng đổ đậm (`a³+b³=(a+b)(a²-ab+b²)`) | 3 *(vùng #2 chính)* | Thiếu đúng **1 dấu `(`** (`MED = 1`, tự báo `syntax_error`, `80,7%`) | Lệch đúng **1 token `\neq`** (`MED = 1`, `90,0%`) | Minh họa hậu kiểm 2 giây (`57,8%` lỗi `≤ 2` ký tự) |
+| **`anh01.jpg`** | Trang 3 dòng (Nhị thức Newton + 2 tích phân) | 3 *(cần tách dòng 2–3 nếu demo)* | Nhận được cấu trúc tổng quát nhưng nhiễu với biểu thức quá dài | Tương tự | Ca khó (không nên chọn mở màn) |
+| **`anh06.jpg`** | Tích phân có 2 cận phân số lồng nhau | 1 | Bị nén cận quá nhỏ ở `h=128` | Bắt được khung `\int` + cận trên gần đúng | Ca khó — dùng trả lời phản biện trung thực về giới hạn độ phân giải |
+
+---
+
+## 4. Kịch bản demo 90 giây trên sân khấu (gọn — đúng trọng tâm)
+
+1. **Mở đầu (10s):** Chỉ vào thanh trên cùng — chấm xanh **`Model thật: Sẵn sàng (CPU)`** và câu phụ đề *"OpenCV tách vùng trang · DenseNet + Coord-Aware GAT + TAMER"* để khẳng định rõ ranh giới: **OpenCV chỉ tách vùng trên trang**, còn **bên trong model không cắt ký tự**.
+2. **Demo chính — `anh03.jpg` (35s):**
+   - Nhấp **1-click** mẫu **`Tích phân + phân số` (`anh03.jpg`)** ở cột trái → OpenCV tự khử nền và khoanh chuẩn vùng `#2`.
+   - Bấm **`Nhận dạng AI (M4)`** → hiện ảnh **`4. Chuẩn CROHME`** nền đen nét trắng + công thức KaTeX **`∫ x² dx = x³/3 + C`** (`~1 giây`, độ tin cậy `95,4%`).
+   - Bấm **`So sánh M4 vs M3`** → hai mô hình đều trả đúng 100% trên cùng một crop chuẩn CROHME.
+3. **Demo giá trị thực tiễn — `anh05.jpg` hoặc `anh02.jpg` (30s):**
+   - Bấm **`Xuyên thấu mặt sau` (`anh05.jpg`)** → OpenCV vẫn lọc sạch chữ mặt sau; ở dòng 2 cho thấy rõ **M3** nhận đúng `(a-b)(a+b)=a²-b²` trong khi **M4** lệch đầu dòng (so sánh khách quan!).
+   - Hoặc bấm **`Ảnh có bóng đổ đậm` (`anh02.jpg`)** → chỉ ra mô hình chỉ lệch **1 ký tự** (`MED = 1`) và sửa trực tiếp ngay trong ô **`Sửa nhanh LaTeX`** (KaTeX cập nhật tức thì → minh chứng `57,8%` lỗi sửa trong 2 giây).
+4. **Kết (15s):** Nhắc lại rằng nếu hội đồng muốn thử ảnh viết tay mới, chỉ cần bấm **`Upload ảnh`** ngay trên topbar.
+
+---
+
+## 5. Phương án dự phòng (khi có sự cố)
+
+1. **Cổng `7860/8000/5173` bị chiếm:** `lsof -nP -iTCP:7860 -sTCP:LISTEN` rồi `kill <PID>` và chạy lại `./App/start_demo.sh`.
+2. **Phòng thi không có Internet:** Toàn bộ font KaTeX, checkpoint `M4/M3/M5`, ảnh mẫu `DataDemo` và từ điển `dictionary.txt` đều nằm **100% offline trên máy** — không cần Wi-Fi!
+3. **Phương án dự phòng cuối (nếu máy treo):** Chuyển sang Slide trình chiếu (`HanhTrangBaoVe/Slide_Trinh_Chieu/BaoVe_ThacSi_PhanHoangKhai.pptx`) có sẵn các hình/video 60 FPS của `anh03.jpg`, `anh01.jpg`, `anh05.jpg`.
+
+---
+
+## 6. Ghi chú kỹ thuật đã xử lý trong lần kiểm thử này
+
+- **Lỗi môi trường:** Đã pin `pytorch-lightning>=1.9,<2.0`, `torchmetrics>=0.7,<0.12`, `setuptools<81`, `packaging<25` trong `App/backend/requirements.txt` và tự giải nén `dictionary.txt` từ `CROHME.zip`.
+- **Lỗi tiền xử lý `CLAHE`:** Code cũ khuếch đại chữ mờ mặt sau và nhiễu hạt giấy (`anh01.jpg` từng ra **23 bbox nhiễu**). Đã thay bằng Gaussian background division + adaptive threshold `C=22` kết hợp Otsu mask → `anh03`, `anh04`, `anh05`, `anh06` tách sạch đúng từng biểu thức.
+- **Lỗi ép ngưỡng nhị phân cứng `gray > 127`:** Code cũ biến `anh04_crohme_h128_black.png` từ chữ `a` thành chữ `x`. Đã giữ nguyên anti-aliased grayscale nền đen nét trắng → đạt lại **100,0% chính xác**.
+- **Lỗi xung đột phím tắt:** Khi gõ sửa LaTeX trong `<textarea>`, trước đây các phím `a/r/s/m/Space` kích hoạt nhầm hành động. Đã chặn hoàn toàn khi focus trong `input`/`textarea`/`select`.
+- **Checkpoint `M3`:** Chỉ thiếu 2 tensor `rel_bias` (khởi tạo `0.0` trong `GATLayer`, tương đương toán học 100% với bản PE sau GAT không có `rel_bias`).

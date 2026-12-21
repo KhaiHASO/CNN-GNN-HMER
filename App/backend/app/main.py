@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -17,6 +18,7 @@ from .models import (
     MergeRequest,
     NormalizeAllRequest,
     Project,
+    RecognizeRequest,
     ReorderRequest,
     ScanRequest,
     SplitRequest,
@@ -24,8 +26,8 @@ from .models import (
 )
 from .latex_tools import clean_latex, validate_latex_basic
 from .normalization import normalize_page_expression
-from .recognition import run_recognition
-from .services import export_crohme_m4_dataset, export_project, refresh_expression, scan_page, union_bbox
+from .recognition import fetch_model_health, recognize_image_direct, run_recognition
+from .services import export_crohme_m4_dataset, export_project, refresh_expression, scan_page, static_to_path, union_bbox
 from .storage import (
     DATA_DIR,
     clamp_bbox,
@@ -39,13 +41,62 @@ from .storage import (
     remove_expression_files,
     remove_page,
     replace_page,
+    save_file_as_page,
     save_project,
     save_upload,
 )
 
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEMO_DIR = REPO_ROOT / "DataDemo"
+
+DEMO_CATALOG: dict[str, dict] = {
+    "anh03.jpg": {
+        "title": "Tích phân + phân số",
+        "desc": "∫ x² dx = x³/3 + C — giấy trắng sắc nét",
+        "recommended": True,
+        "badge": "Khuyên dùng",
+    },
+    "anh04.jpg": {
+        "title": "Hằng đẳng thức (giấy)",
+        "desc": "(a+b)² = a²+2ab+b² — chụp thực tế",
+        "recommended": True,
+        "badge": "Khuyên dùng",
+    },
+    "anh04_crohme_h128_black.png": {
+        "title": "Chuẩn CROHME gốc",
+        "desc": "Nền đen nét trắng — đối chứng parity",
+        "recommended": True,
+        "badge": "Chuẩn CROHME",
+    },
+    "anh02.jpg": {
+        "title": "Ảnh có bóng đổ đậm",
+        "desc": "a³+b³ = (a+b)(a²−ab+b²) — thử khử bóng",
+        "recommended": False,
+        "badge": "Khử bóng",
+    },
+    "anh05.jpg": {
+        "title": "Xuyên thấu mặt sau",
+        "desc": "2 dòng công thức — so sánh M3 vs M4 rõ nét",
+        "recommended": True,
+        "badge": "So sánh M3/M4",
+    },
+    "anh01.jpg": {
+        "title": "Trang 3 dòng phức tạp",
+        "desc": "Nhị thức Newton + 2 tích phân",
+        "recommended": False,
+        "badge": "Nhiều dòng",
+    },
+    "anh06.jpg": {
+        "title": "Tích phân 2 cận phân số",
+        "desc": "Mẫu khó — minh họa giới hạn độ phân giải",
+        "recommended": False,
+        "badge": "Ca khó",
+    },
+}
+
 ensure_dirs()
-app = FastAPI(title="Expression Page Explorer API")
+app = FastAPI(title="CNN-GNN-HMER Demo API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -58,7 +109,49 @@ app.mount("/static", StaticFiles(directory=DATA_DIR), name="static")
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "message": "Expression Page Explorer API sẵn sàng"}
+    return {"ok": True, "message": "CNN-GNN-HMER Demo API sẵn sàng"}
+
+
+@app.get("/api/model/health")
+def model_health():
+    return fetch_model_health()
+
+
+@app.get("/api/demo-samples")
+def list_demo_samples():
+    if not DEMO_DIR.exists():
+        return {"samples": []}
+    order = list(DEMO_CATALOG.keys())
+    files = [p for p in DEMO_DIR.iterdir() if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}]
+    files.sort(key=lambda p: (order.index(p.name) if p.name in order else 999, p.name))
+    samples = []
+    for p in files:
+        meta = DEMO_CATALOG.get(p.name, {})
+        samples.append(
+            {
+                "filename": p.name,
+                "title": meta.get("title", p.stem),
+                "desc": meta.get("desc", "Ảnh mẫu thực tế"),
+                "recommended": bool(meta.get("recommended", False)),
+                "badge": meta.get("badge", ""),
+                "sizeKb": round(p.stat().st_size / 1024, 1),
+            }
+        )
+    return {"samples": samples}
+
+
+@app.post("/api/projects/{project_id}/pages/load-demo/{filename}")
+def load_demo_page(project_id: str, filename: str):
+    if "/" in filename or "\\" in filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Tên file không hợp lệ")
+    src = (DEMO_DIR / filename).resolve()
+    if not src.exists() or src.parent != DEMO_DIR.resolve():
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy ảnh mẫu {filename}")
+    project = get_project(project_id)
+    page = save_file_as_page(project, src, filename)
+    project.pages.append(page)
+    save_project(project)
+    return {"page": page}
 
 
 @app.post("/api/projects")
@@ -71,7 +164,7 @@ def create_project(req: CreateProjectRequest):
 def get_projects():
     projects = list_projects()
     if not projects:
-        projects.append(save_project(Project(id="project_default", name="CROHME-like A4 Dataset")))
+        projects.append(save_project(Project(id="project_default", name="CNN-GNN-HMER Defense Demo")))
     return projects
 
 
@@ -322,29 +415,53 @@ def normalize_all(page_id: str, req: NormalizeAllRequest = NormalizeAllRequest()
 
 
 @app.post("/api/expressions/{expression_id}/recognize")
-def recognize_expression(expression_id: str):
+def recognize_expression(expression_id: str, req: RecognizeRequest | None = None):
     project, page, expr = find_expression(expression_id)
+    model_key = (req.model if req else "m4").strip().lower()
+    # Tự động chuẩn hóa CROHME nếu chưa có normalizedUrl để thao tác 1 click luôn mượt.
     if not expr.normalizedUrl:
-        raise HTTPException(status_code=400, detail="Chưa có ảnh M4-ready. Hãy bấm Normalize Preview trước khi Run M4.")
+        expr = normalize_page_expression(page, expr).expression
+        _save_expression(project, page, expr)
     if expr.quality.emptyAfterNormalize:
-        raise HTTPException(status_code=400, detail="Ảnh M4-ready rỗng hoặc lỗi normalize. Hãy chỉnh bbox rồi normalize lại.")
-    expr = run_recognition(expr)
+        raise HTTPException(status_code=400, detail="Ảnh chuẩn CROHME rỗng. Hãy chỉnh bbox rồi thử lại.")
+    expr = run_recognition(expr, model_key=model_key)
     _save_expression(project, page, expr)
     return {"expression": expr}
 
 
+@app.post("/api/expressions/{expression_id}/compare")
+def compare_expression_models(expression_id: str):
+    """So sánh trực tiếp M4 (GAT 1L-4H) và M3 (PE sau GAT) trên cùng một ảnh crop đã chuẩn hóa."""
+    project, page, expr = find_expression(expression_id)
+    if not expr.normalizedUrl:
+        expr = normalize_page_expression(page, expr).expression
+        _save_expression(project, page, expr)
+    if expr.quality.emptyAfterNormalize:
+        raise HTTPException(status_code=400, detail="Ảnh chuẩn CROHME rỗng. Hãy chỉnh bbox rồi thử lại.")
+    image_path = static_to_path(expr.normalizedUrl)
+    m4_res = recognize_image_direct(image_path, model_key="m4")
+    m3_res = recognize_image_direct(image_path, model_key="m3")
+    return {
+        "expressionId": expr.id,
+        "normalizedUrl": expr.normalizedUrl,
+        "results": [m4_res, m3_res],
+    }
+
+
 @app.post("/api/pages/{page_id}/recognize-accepted")
-def recognize_accepted(page_id: str):
+def recognize_accepted(page_id: str, req: RecognizeRequest | None = None):
     project, page = find_page(page_id)
+    model_key = (req.model if req else "m4").strip().lower()
     recognized = []
     for index, expr in enumerate(page.expressions):
-        if expr.status != "accepted":
+        if expr.status in ("rejected", "noise") or expr.candidateType in ("noise", "fragment"):
             continue
         if not expr.normalizedUrl:
-            continue
+            expr = normalize_page_expression(page, expr).expression
         if expr.quality.emptyAfterNormalize:
+            page.expressions[index] = expr
             continue
-        expr = run_recognition(expr)
+        expr = run_recognition(expr, model_key=model_key)
         page.expressions[index] = expr
         if expr.latexStatus in ("ok", "syntax_error", "model_error"):
             recognized.append(expr)
