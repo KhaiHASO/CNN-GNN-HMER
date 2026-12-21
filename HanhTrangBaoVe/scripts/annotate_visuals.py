@@ -50,14 +50,14 @@ def annotate_02_hmer_2d_to_1d() -> None:
     ax.imshow(im, aspect="auto")
     ax.axis("off")
 
-    _badge(ax, 0.18, 0.14, "1. Ảnh biểu thức 2D\n(phân số, căn, mũ)", "#EFF6FF", BLUE, NAVY, fs=11.4, pad=0.014)
-    _badge(ax, 0.50, 0.14, "2. Cây cấu trúc 2D\n(trên/dưới, lồng nhau)", "#F0FDFA", TEAL, NAVY, fs=11.4, pad=0.014)
-    _badge(ax, 0.82, 0.14, "3. Chuỗi LaTeX 1D\n(tuyến tính, nhạy ngoặc)", "#FFFBEB", AMBER, NAVY, fs=11.4, pad=0.014)
+    _badge(ax, 0.18, 0.14, "1. Ảnh biểu thức 2D\n(phân số, căn, mũ)", "#EFF6FF", BLUE, NAVY, fs=13.7, pad=0.014)
+    _badge(ax, 0.50, 0.14, "2. Cây cấu trúc 2D\n(trên/dưới, lồng nhau)", "#F0FDFA", TEAL, NAVY, fs=13.7, pad=0.014)
+    _badge(ax, 0.82, 0.14, "3. Chuỗi LaTeX 1D\n(tuyến tính, nhạy ngoặc)", "#FFFBEB", AMBER, NAVY, fs=13.7, pad=0.014)
 
-    # Bottom exact LaTeX example strip
-    _badge(ax, 0.18, 0.86, "Đầu vào: Ảnh xám 1 kênh", "#F1F5F9", "#94A3B8", SLATE, fs=10.8, pad=0.014)
-    _badge(ax, 0.50, 0.86, "Sai 1 ký tự / thiếu '{' → hỏng cả bài", "#FEF2F2", RED, RED, fs=10.4, pad=0.014)
-    _badge(ax, 0.82, 0.86, r"VD: $\frac{x_i^2}{\sqrt{a_i} + b}$", "#F0FDF4", GREEN, NAVY, fs=14.8, pad=0.020)
+    # Bottom exact LaTeX example strip (well-spaced, zero overlap)
+    _badge(ax, 0.16, 0.87, "Đầu vào: Ảnh xám 1 kênh", "#F1F5F9", "#94A3B8", SLATE, fs=11.0, pad=0.012)
+    _badge(ax, 0.52, 0.87, "Sai 1 ngoặc '{' → hỏng cả bài", "#FEF2F2", RED, RED, fs=11.0, pad=0.012)
+    _badge(ax, 0.86, 0.87, r"VD: $\frac{x_i^2}{\sqrt{a_i} + b}$", "#F0FDF4", GREEN, NAVY, fs=14.8, pad=0.015)
 
     _save_fig(fig, "ann_02_hmer_2d_to_1d.png")
 
@@ -139,17 +139,17 @@ def annotate_03_grid_vs_symbol() -> None:
                 ax2.plot(nx_p, ny_p, "o", color=GREEN, markersize=6.0, markeredgecolor="#FFFFFF", markeredgewidth=0.9, zorder=7)
 
     # Headings & Bottom Badges (plain Vietnamese, big projector-ready fonts, generous padding)
-    fig.text(0.245, 0.905, "A. Đồ thị ký tự (Symbol Graph)", ha="center", va="center", fontsize=12.4, fontweight="bold", color=RED,
+    fig.text(0.245, 0.905, "A. Đồ thị ký tự (Symbol Graph)", ha="center", va="center", fontsize=14.1, fontweight="bold", color=RED,
              bbox=dict(boxstyle="round,pad=0.38", facecolor="#FEF2F2", edgecolor=RED, linewidth=1.7))
-    fig.text(0.245, 0.805, "Cắt & khoanh từng chữ cái riêng lẻ\n✗ Sai một chữ là sai dây chuyền", ha="center", va="center", fontsize=10.8, color=SLATE, fontweight="bold")
+    fig.text(0.245, 0.805, "Cắt & khoanh từng chữ cái riêng lẻ\n✗ Sai một chữ là sai dây chuyền", ha="center", va="center", fontsize=13.0, color=SLATE, fontweight="bold")
 
-    fig.text(0.755, 0.905, "B. Đồ thị lưới đặc trưng (Đề xuất)", ha="center", va="center", fontsize=12.4, fontweight="bold", color=NAVY,
+    fig.text(0.755, 0.905, "B. Đồ thị lưới đặc trưng (Đề xuất)", ha="center", va="center", fontsize=14.1, fontweight="bold", color=NAVY,
              bbox=dict(boxstyle="round,pad=0.38", facecolor="#EFF6FF", edgecolor=BLUE, linewidth=1.7))
-    fig.text(0.755, 0.805, "Chia lưới trực tiếp trên ảnh đặc trưng\n✓ KHÔNG cần khoanh khung ký tự", ha="center", va="center", fontsize=10.8, color=GREEN, fontweight="bold")
+    fig.text(0.755, 0.805, "Chia lưới trực tiếp trên ảnh đặc trưng\n✓ KHÔNG cần khoanh khung ký tự", ha="center", va="center", fontsize=13.0, color=GREEN, fontweight="bold")
 
-    fig.text(0.245, 0.065, "Minh họa đồ thị ký tự trên ảnh CROHME thật", ha="center", va="center", fontsize=10.4, fontweight="bold", color=RED,
+    fig.text(0.245, 0.065, "Minh họa đồ thị ký tự trên ảnh CROHME thật", ha="center", va="center", fontsize=12.9, fontweight="bold", color=RED,
              bbox=dict(boxstyle="round,pad=0.34", facecolor="#FFF1F2", edgecolor=RED, linewidth=1.5))
-    fig.text(0.755, 0.065, "Mỗi ô = 1 nút  |  Nối 8 hướng & chính nó", ha="center", va="center", fontsize=10.4, fontweight="bold", color=GREEN,
+    fig.text(0.755, 0.065, "Mỗi ô = 1 nút  |  Nối 8 hướng & chính nó", ha="center", va="center", fontsize=12.9, fontweight="bold", color=GREEN,
              bbox=dict(boxstyle="round,pad=0.34", facecolor="#F0FDF4", edgecolor=GREEN, linewidth=1.5))
 
     _save_fig(fig, "ann_03_grid_vs_symbol.png", pad_inches=0.16)
@@ -173,8 +173,8 @@ def annotate_04_pipeline_hero() -> None:
         (0.895, "⑤ Giải mã", "Transformer\n→ Chuỗi LaTeX", "#0B1F3A", NAVY, "#FDE68A"),
     ]
     for x, title, sub, fc, ec, tc in stages:
-        _badge(ax, x, 0.88, title, fc, ec, tc, fs=11.0, pad=0.015)
-        _badge(ax, x, 0.11, sub, "#FFFFFF", ec, SLATE, fs=9.8, bold=True, pad=0.014)
+        _badge(ax, x, 0.88, title, fc, ec, tc, fs=13.2, pad=0.015)
+        _badge(ax, x, 0.11, sub, "#FFFFFF", ec, SLATE, fs=12.2, bold=True, pad=0.014)
 
     _save_fig(fig, "ann_04_pipeline_hero.png")
 
@@ -190,10 +190,10 @@ def annotate_05_grid_8neighbor() -> None:
     ax.imshow(im, aspect="auto")
     ax.axis("off")
 
-    _badge(ax, 0.50, 0.93, "Lưới H×W → Đồ thị N nút (8 hướng + chính nó)", "#EFF6FF", BLUE, NAVY, fs=11.0, pad=0.018)
-    _badge(ax, 0.17, 0.11, "Nút tâm (r, c)\nô đang xét", "#FFFBEB", AMBER, NAVY, fs=10.2, pad=0.016)
-    _badge(ax, 0.50, 0.08, "8 ô lân cận\n+ chính nó", "#F0FDF4", GREEN, GREEN, fs=10.0, pad=0.016)
-    _badge(ax, 0.83, 0.11, "Ô vùng đệm\nngắt kết nối", "#FEF2F2", RED, RED, fs=10.0, pad=0.016)
+    _badge(ax, 0.50, 0.93, "Lưới H×W → Đồ thị N nút (8 hướng + chính nó)", "#EFF6FF", BLUE, NAVY, fs=13.2, pad=0.018)
+    _badge(ax, 0.17, 0.11, "Nút tâm (r, c)\nô đang xét", "#FFFBEB", AMBER, NAVY, fs=12.6, pad=0.016)
+    _badge(ax, 0.50, 0.08, "8 ô lân cận\n+ chính nó", "#F0FDF4", GREEN, GREEN, fs=12.4, pad=0.016)
+    _badge(ax, 0.83, 0.11, "Ô vùng đệm\nngắt kết nối", "#FEF2F2", RED, RED, fs=12.4, pad=0.016)
 
     _save_fig(fig, "ann_05_grid_8neighbor.png")
 
@@ -207,11 +207,11 @@ def annotate_06_pe_before_after() -> None:
     ax.imshow(cropped, aspect="auto")
     ax.axis("off")
 
-    _badge(ax, 0.255, 0.90, "M2: Tọa độ TRƯỚC GAT | 47,84% | MED 2,21", "#FEF2F2", RED, RED, fs=11.6, pad=0.015)
-    _badge(ax, 0.745, 0.90, "M3 (Chính): Tọa độ SAU GAT | 49,17% | MED 2,14", "#F0FDF4", GREEN, GREEN, fs=11.6, pad=0.015)
+    _badge(ax, 0.255, 0.90, "M2: Tọa độ TRƯỚC GAT | 47,84% | MED 2,21", "#FEF2F2", RED, RED, fs=13.9, pad=0.015)
+    _badge(ax, 0.745, 0.90, "M3 (Chính): Tọa độ SAU GAT | 49,17% | MED 2,14", "#F0FDF4", GREEN, GREEN, fs=13.9, pad=0.015)
 
-    _badge(ax, 0.255, 0.11, "Trộn lẫn tọa độ khi truyền tin qua đồ thị\n−2,26 đpt so với M1 gốc (50,10%)", "#FFF1F2", RED, SLATE, fs=10.6, pad=0.018)
-    _badge(ax, 0.745, 0.11, "Giữ tọa độ 2D sắc nét ngay trước giải mã\n+1,33 đpt & −0,07 MED so với M2", "#F0FDF4", GREEN, SLATE, fs=10.6, pad=0.018)
+    _badge(ax, 0.255, 0.11, "Trộn lẫn tọa độ khi truyền tin qua đồ thị\n−2,26 đpt so với M1 gốc (50,10%)", "#FFF1F2", RED, SLATE, fs=12.7, pad=0.018)
+    _badge(ax, 0.745, 0.11, "Giữ tọa độ 2D sắc nét ngay trước giải mã\n+1,33 đpt & −0,07 MED so với M2", "#F0FDF4", GREEN, SLATE, fs=12.7, pad=0.018)
 
     _save_fig(fig, "ann_06_pe_before_after.png")
 
@@ -227,11 +227,11 @@ def annotate_07_bias_oversmooth() -> None:
     ax.imshow(im, aspect="auto")
     ax.axis("off")
 
-    _badge(ax, 0.255, 0.91, "A. Trọng số định hướng 9 chiều (M4 / M5)", "#EFF6FF", BLUE, NAVY, fs=11.8, pad=0.015)
-    _badge(ax, 0.745, 0.91, "B. So sánh M4 (1 lớp) vs M5 (2 lớp)", "#FFFBEB", AMBER, NAVY, fs=11.8, pad=0.015)
+    _badge(ax, 0.255, 0.91, "A. Trọng số định hướng 9 chiều (M4 / M5)", "#EFF6FF", BLUE, NAVY, fs=14.2, pad=0.015)
+    _badge(ax, 0.745, 0.91, "B. So sánh M4 (1 lớp) vs M5 (2 lớp)", "#FFFBEB", AMBER, NAVY, fs=14.2, pad=0.015)
 
-    _badge(ax, 0.255, 0.09, "9 hướng lân cận (trên, dưới, trái, phải, chéo)\nPhân biệt rõ vị trí tương đối giữa các ô", "#F8FAFC", BLUE, SLATE, fs=10.2, pad=0.016)
-    _badge(ax, 0.745, 0.09, "M4 (1 lớp): MED 2,06 thấp nhất (đổi tổ hợp)\nM5 (2 lớp): 43,35% (−5,63 đpt) — khó hội tụ", "#FEF2F2", RED, SLATE, fs=10.2, pad=0.016)
+    _badge(ax, 0.255, 0.09, "9 hướng lân cận (trên, dưới, trái, phải, chéo)\nPhân biệt rõ vị trí tương đối giữa các ô", "#F8FAFC", BLUE, SLATE, fs=12.6, pad=0.016)
+    _badge(ax, 0.745, 0.09, "M4 (1 lớp): MED 2,06 (cân bằng tốt nhất)\nM5 (2 lớp): 43,35% (−5,63 đpt) — khó hội tụ", "#FEF2F2", RED, SLATE, fs=12.6, pad=0.016)
 
     _save_fig(fig, "ann_07_bias_oversmooth.png")
 
@@ -243,11 +243,11 @@ def annotate_08_sparse_future() -> None:
     ax.imshow(im, aspect="auto")
     ax.axis("off")
 
-    _badge(ax, 0.25, 0.90, "Hiện tại: Kết nối dày (N×N)", "#FEF2F2", RED, RED, fs=12.8, pad=0.016)
-    _badge(ax, 0.75, 0.90, "Hướng mới: Đồ thị thưa + nối xa", "#F0FDFA", TEAL, TEAL, fs=12.8, pad=0.016)
+    _badge(ax, 0.25, 0.90, "Hiện tại: Kết nối dày (N×N)", "#FEF2F2", RED, RED, fs=14.6, pad=0.016)
+    _badge(ax, 0.75, 0.90, "Hướng mới: Đồ thị thưa + nối xa", "#F0FDFA", TEAL, TEAL, fs=14.6, pad=0.016)
 
-    _badge(ax, 0.25, 0.11, "Tốn bộ nhớ khi ảnh dài\n(tăng theo bình phương)", "#FFF1F2", RED, SLATE, fs=11.4, pad=0.016)
-    _badge(ax, 0.75, 0.11, "Nhẹ bộ nhớ hơn nhiều\nNối cặp ngoặc ở xa nhau", "#F0FDF4", GREEN, SLATE, fs=11.4, pad=0.016)
+    _badge(ax, 0.25, 0.11, "Tốn bộ nhớ khi ảnh dài\n(tăng theo bình phương)", "#FFF1F2", RED, SLATE, fs=13.7, pad=0.016)
+    _badge(ax, 0.75, 0.11, "Nhẹ bộ nhớ hơn nhiều\nNối cặp ngoặc ở xa nhau", "#F0FDF4", GREEN, SLATE, fs=13.7, pad=0.016)
 
     _save_fig(fig, "ann_08_sparse_future.png")
 

@@ -157,7 +157,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
           <div class="ahead" style="background:{col};">{no}</div>
           <div class="atitle">{tit_html}</div>
           <div class="ameta" style="color:{col};">{_esc(meta)}</div>
-          {_render_bullets_html(bullets, font_px=12.6, gap_px=7.5)}
+          {_render_bullets_html(bullets, font_px=14.4, gap_px=8.0)}
         </div>"""
 
     s8_html = ""
@@ -170,9 +170,9 @@ def build_presentation_pdf(pdf_path: Path) -> None:
         io_bg = "#FFFFFF" if idx == 3 else "#F1F5F9"
         bw = "2px" if idx == 3 else "1.5px"
         s8_html += f"""
-        <div class="dcard" style="border-color:{acc};background:{bg};border-width:{bw};height:2.48in;">
+        <div class="dcard" style="border-color:{acc};background:{bg};border-width:{bw};height:2.74in;">
           <div class="dbar" style="background:{acc};"></div>
-          <div class="dtitle" style="color:{acc};font-size:13px;text-align:center;">{_esc(ft)}</div>
+          <div class="dtitle" style="color:{acc};font-size:14.4px;text-align:center;">{_esc(ft)}</div>
           <div class="iobox" style="background:{io_bg};color:{io_color};">{io_html}</div>
           <div class="s8desc">{desc_html}</div>
         </div>"""
@@ -185,8 +185,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
         s29_qa_html += f"""
         <div class="dcard" style="border-color:#1D6FA5;background:#FFFFFF;height:2.28in;">
           <div class="dbar" style="background:#1D6FA5;"></div>
-          <div class="dtitle" style="color:#0B1F3A;font-size:13.4px;">{_esc(qq)}</div>
-          <div style="font-size:12.6px;line-height:1.42;color:#1E293B;margin-top:4px;">{qa_html}</div>
+          <div class="dtitle" style="color:#0B1F3A;font-size:14.8px;">{_esc(qq)}</div>
+          <div style="font-size:14.0px;line-height:1.38;color:#1E293B;margin-top:4px;">{qa_html}</div>
         </div>"""
 
     html_doc = f"""<!DOCTYPE html>
@@ -210,14 +210,14 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   .tag-row {{ display: flex; align-items: center; gap: 12px; }}
   .stag {{
     background: #EFF6FF; color: #1D6FA5; border: 1px solid #1D6FA5;
-    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    padding: 4px 12px; border-radius: 999px; font-size: 12.2px; font-weight: 800; white-space: nowrap;
   }}
-  .sh h2 {{ margin: 0; font-size: 23px; color: #0B1F3A; line-height: 1.16; }}
-  .sh .sub {{ margin-top: 4px; font-size: 13.5px; color: #64748B; }}
+  .sh h2 {{ margin: 0; font-size: 25.5px; color: #0B1F3A; line-height: 1.16; }}
+  .sh .sub {{ margin-top: 4px; font-size: 15.2px; color: #64748B; }}
   .sf {{
     position: absolute; left: 0.50in; right: 0.50in; bottom: 0.13in;
     border-top: 1px solid #CBD5E1; padding-top: 5px;
-    display: flex; justify-content: space-between; font-size: 10.5px; color: #64748B;
+    display: flex; justify-content: space-between; font-size: 12.0px; color: #64748B;
   }}
   .sf strong {{ color: #0B1F3A; }}
   .pic-frame {{
@@ -240,13 +240,13 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   .agenda5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 22px; height: 5.58in; }}
   .acard {{ border: 1.6px solid #CBD5E1; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column; }}
   .ahead {{ color: #FFFFFF; font-size: 36px; font-weight: 800; text-align: center; padding: 18px 0; }}
-  .atitle {{ font-size: 17px; font-weight: 800; color: #0B1F3A; text-align: center; padding: 14px 8px 8px; line-height: 1.22; }}
-  .ameta {{ margin: 0 12px 14px; padding: 6px 6px; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 11.6px; font-weight: 700; text-align: center; }}
+  .atitle {{ font-size: 18.5px; font-weight: 800; color: #0B1F3A; text-align: center; padding: 14px 8px 8px; line-height: 1.22; }}
+  .ameta {{ margin: 0 10px 12px; padding: 6px 6px; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.0px; font-weight: 700; text-align: center; }}
   .acard .dlist {{ padding: 0 12px 0 26px; }}
   .s8grid {{ display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr 22px 1fr; align-items: center; margin-top: 14px; }}
   .s8arr {{ text-align: center; color: #D97706; font-size: 20px; font-weight: 800; }}
-  .iobox {{ border: 1px solid #CBD5E1; border-radius: 7px; padding: 6px 6px; text-align: center; font-weight: 800; font-size: 11.6px; line-height: 1.25; margin-bottom: 8px; }}
-  .s8desc {{ font-size: 12px; line-height: 1.38; color: #1E293B; }}
+  .iobox {{ border: 1px solid #CBD5E1; border-radius: 7px; padding: 6px 6px; text-align: center; font-weight: 800; font-size: 13.0px; line-height: 1.25; margin-bottom: 8px; }}
+  .s8desc {{ font-size: 13.4px; line-height: 1.38; color: #1E293B; }}
   .kpi4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 12px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13.0px; margin-top: 12px; }}
   th, td {{ border: 1px solid #CBD5E1; padding: 7px 9px; text-align: center; }}
@@ -264,11 +264,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   .divider {{ background: #0B1F3A; color: #FFFFFF; padding: 0; display: flex; align-items: center; justify-content: space-between; }}
   .div-left {{ padding-left: 0.88in; width: 7.8in; }}
   .div-kicker {{ font-size: 15px; font-weight: 800; color: #FDE68A; letter-spacing: 0.5px; }}
-  .div-left h1 {{ margin: 16px 0; font-size: 38px; line-height: 1.18; }}
-  .div-left p {{ font-size: 17.5px; color: #CBD5E1; line-height: 1.5; }}
+  .div-left h1 {{ margin: 16px 0; font-size: 42px; line-height: 1.18; }}
+  .div-left p {{ font-size: 19.5px; color: #CBD5E1; line-height: 1.5; }}
   .div-right {{ width: 4.10in; height: 5.00in; margin-right: 0.58in; background: #15325B; border: 1.8px solid #38BDF8; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; }}
   .big-no {{ font-size: 106px; font-weight: 800; color: #60AFE8; line-height: 1; }}
-  .div-bullets {{ margin-top: 18px; font-size: 15.5px; color: #F1F5F9; line-height: 1.80; }}
+  .div-bullets {{ margin-top: 18px; font-size: 17.0px; color: #F1F5F9; line-height: 1.80; }}
   .div-pg {{ position: absolute; right: 0.50in; bottom: 0.22in; font-size: 11px; color: #94A3B8; font-weight: 700; }}
 </style>
 </head>
@@ -308,8 +308,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 01 • DẪN NHẬP", "Tổng quan đề tài: Từ bài toán thực tế đến giải pháp đề xuất", "Kế thừa nền tảng TAMER (2025), kiểm chứng cầu nối đồ thị lưới GAT và phát triển ứng dụng chạy thật")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_00_story_intro.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s3_cards"], 4, height_in=2.48, title_px=15.0, body_px=13.5, gap_px=7.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_00_story_intro.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s3_cards"], 4, height_in=2.72, title_px=16.4, body_px=14.8, gap_px=7.0, mt_px=14)}
   {_footer("3 / 28")}
 </div>
 
@@ -319,7 +319,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 01 • BỐI CẢNH", "HMER phải hiểu cấu trúc 2D, không chỉ đọc từng ký tự", "Sai một dấu ngoặc, mũ hay chỉ số dưới là toàn bộ biểu thức LaTeX bị tính 0 điểm (Exact Match)")}
   <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:18px;margin-top:12px;">
     <div class="pic-frame" style="height:5.78in;margin-top:0;"><img src="{u('ann_02_hmer_2d_to_1d.png')}" /></div>
-    {_render_card_col(SLIDES_CARDS["s4_cards"], height_in=5.78, title_px=16.0, body_px=14.4, gap_px=8.0, col_gap=14)}
+    {_render_card_col(SLIDES_CARDS["s4_cards"], height_in=5.78, title_px=17.2, body_px=15.6, gap_px=8.0, col_gap=14)}
   </div>
   {_footer("4 / 28")}
 </div>
@@ -328,8 +328,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 01 • KHOẢNG TRỐNG", "Vì sao chọn Đồ thị lưới thay cho Đồ thị ký tự?", "Tận dụng thẳng bản đồ đặc trưng CNN thành đồ thị 8 hướng, loại bỏ hoàn toàn bước cắt từng chữ cái")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('ann_03_grid_vs_symbol.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s5_cards"], 3, height_in=2.48, title_px=15.4, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('ann_03_grid_vs_symbol.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s5_cards"], 3, height_in=2.72, title_px=16.8, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("5 / 28")}
 </div>
 
@@ -338,7 +338,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   <div class="topbar"></div>
   {_header("PHẦN 01 • MỤC TIÊU", "Bốn câu hỏi nghiên cứu & Phạm vi đề án", "Mỗi câu hỏi gắn trực tiếp với một cặp đối chứng M1–M5 và ghi rõ thiết kế đơn biến hay tổ hợp")}
   <div style="display:grid;grid-template-columns:1.92fr 1fr;gap:20px;margin-top:14px;">
-    <table style="margin-top:0;height:4.50in;font-size:13.5px;">
+    <table style="margin-top:0;height:4.50in;font-size:14.8px;">
       <thead><tr><th>Câu hỏi nghiên cứu &amp; Mục tiêu kiểm chứng</th><th>Cặp so sánh</th><th>Thước đo</th><th>Thiết kế thử nghiệm</th></tr></thead>
       <tbody>
         <tr><td>1. Thêm GAT lên lưới 8 hướng có vượt mô hình gốc TAMER?</td><td>M1 vs M3</td><td>ExpRate, MED</td><td>M1 làm mốc đối chứng</td></tr>
@@ -348,8 +348,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       </tbody>
     </table>
     <div style="display:flex;flex-direction:column;gap:16px;height:4.50in;">
-      {_render_card("✓  Trong phạm vi đề án", "blue", "soft_blue", [("Dữ liệu:", "Ảnh công thức viết tay tĩnh (1 kênh xám)."), ("Mô hình:", "DenseNet + Đồ thị lưới GAT + Transformer."), ("Sản phẩm:", "Đánh giá định lượng, phân tích lỗi & app Demo.")], title_px=15, body_px=13.2, gap_px=6.5)}
-      {_render_card("✕  Ngoài phạm vi đề án", "red", "soft_red", [("Không online:", "Không xử lý chuỗi nét vẽ thời gian thực."), ("Không detect chữ:", "Không khoanh khung / gán nhãn từng ký tự."), ("Không giải toán:", "Chỉ xuất mã LaTeX, không tính kết quả.")], title_px=15, body_px=13.2, gap_px=6.5)}
+      {_render_card("✓  Trong phạm vi đề án", "blue", "soft_blue", [("Dữ liệu:", "Ảnh công thức viết tay tĩnh (1 kênh xám)."), ("Mô hình:", "DenseNet + Đồ thị lưới GAT + Transformer."), ("Sản phẩm:", "Đánh giá định lượng, phân tích lỗi & app Demo.")], title_px=16.5, body_px=14.6, gap_px=6.5)}
+      {_render_card("✕  Ngoài phạm vi đề án", "red", "soft_red", [("Không online:", "Không xử lý chuỗi nét vẽ thời gian thực."), ("Không detect chữ:", "Không khoanh khung / gán nhãn từng ký tự."), ("Không giải toán:", "Chỉ xuất mã LaTeX, không tính kết quả.")], title_px=16.5, body_px=14.6, gap_px=6.5)}
     </div>
   </div>
   <div class="navy-bar">Nguyên tắc khoa học xuyên suốt: Mọi cấu hình M1–M5 đều chạy chung ngân sách 100 epochs / seed = 7 / LR = 1,0.<br/>Báo cáo trung thực cả kết quả tích cực lẫn những cấu hình suy giảm để tránh kết luận phóng đại.</div>
@@ -362,8 +362,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <!-- SLIDE 8 -->
 <div class="slide">
   <div class="topbar"></div>
-  {_header("PHẦN 02 • KIẾN TRÚC", "Quy trình 5 bước: Ảnh xám → DenseNet → Đồ thị → Tọa độ 2D → LaTeX", "Mỗi bước đều ghi rõ dạng dữ liệu và kích thước để người đọc theo dõi xuyên suốt luồng xử lý")}
-  <div class="pic-frame" style="height:3.16in;"><img src="{u('ann_04_pipeline_hero.png')}" /></div>
+  {_header("PHẦN 02 • KIẾN TRÚC", "Quy trình 5 bước: Ảnh → DenseNet → GAT → Tọa độ → LaTeX", "Mỗi bước đều ghi rõ dạng dữ liệu và kích thước để người đọc theo dõi xuyên suốt luồng xử lý")}
+  <div class="pic-frame" style="height:2.96in;"><img src="{u('ann_04_pipeline_hero.png')}" /></div>
   <div class="s8grid">{s8_html}</div>
   {_footer("8 / 28")}
 </div>
@@ -372,8 +372,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • CƠ CHẾ DỊCH ẢNH", "Từ ảnh viết tay ra LaTeX thế nào? (Không detect từng ký tự)", "Cơ chế Mã hóa – Giải mã dịch thẳng ảnh 2 chiều sang chuỗi LaTeX bằng cách sinh tuần tự từng ký hiệu")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_08_img_to_latex_walkthrough.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s9_cards"], 3, height_in=2.48, title_px=15.4, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_08_img_to_latex_walkthrough.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s9_cards"], 3, height_in=2.72, title_px=16.8, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("9 / 28")}
 </div>
 
@@ -381,8 +381,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • ĐỌC ẢNH CNN", "Bước 2: Trích xuất đặc trưng ảnh với DenseNet", "Giữ trọn nét mảnh (dấu chấm, dấu trừ, mũ nhỏ) trước khi dựng đồ thị và loại bỏ nhiễu vùng nền trống")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_densenet_tensor.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s10_cards"], 3, height_in=2.48, title_px=15.2, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_densenet_tensor.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s10_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("10 / 28")}
 </div>
 
@@ -392,7 +392,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 02 • ĐỒ THỊ LƯỚI", "Bước 3: Đồ thị lưới 8 hướng & Cơ chế chú ý GAT", "Mỗi ô trên bản đồ đặc trưng tự học trọng số chú ý tới 8 ô lân cận — giữ an toàn bằng kết nối tắt Residual")}
   <div style="display:grid;grid-template-columns:1.02fr 1fr;gap:18px;margin-top:12px;">
     <div class="pic-frame" style="height:5.78in;margin-top:0;"><img src="{u('ann_05_grid_8neighbor.png')}" /></div>
-    {_render_card_col(SLIDES_CARDS["s11_cards"], height_in=5.78, title_px=15.0, body_px=13.6, gap_px=6.5, col_gap=11)}
+    {_render_card_col(SLIDES_CARDS["s11_cards"], height_in=5.78, title_px=16.4, body_px=14.9, gap_px=6.5, col_gap=11)}
   </div>
   {_footer("11 / 28")}
 </div>
@@ -401,8 +401,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • PHÁT HIỆN CHÍNH", "Bước 4: Tọa độ 2D đặt trước GAT (M2) hay sau GAT (M3)?", "Thử nghiệm đối chứng đơn biến (cùng 2 lớp, 8 heads, dropout 0,1) chứng minh chênh lệch +1,33 điểm %")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('ann_06_pe_before_after.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s12_cards"], 3, height_in=2.48, title_px=15.0, body_px=13.9, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('ann_06_pe_before_after.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s12_cards"], 3, height_in=2.72, title_px=16.4, body_px=15.2, gap_px=7.5, mt_px=14)}
   {_footer("12 / 28")}
 </div>
 
@@ -410,8 +410,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • MỞ RỘNG", "Mở rộng: Trọng số định hướng 9 chiều (M4 & M5)", "Bổ sung độ lệch học được b_h(Δy, Δx) để GAT phân biệt rõ quan hệ TRÊN / DƯỚI / TRÁI / PHẢI / CHÉO")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('ann_07_bias_oversmooth.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s13_cards"], 3, height_in=2.48, title_px=15.0, body_px=13.8, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('ann_07_bias_oversmooth.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s13_cards"], 3, height_in=2.72, title_px=16.4, body_px=15.1, gap_px=7.5, mt_px=14)}
   {_footer("13 / 28")}
 </div>
 
@@ -419,8 +419,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 02 • GIẢI MÃ", "Bước 5: Bộ giải mã Transformer TAMER dùng chung cho M1–M5", "Kế thừa trọn vẹn bộ nhớ vùng đã đọc (ARM), học 2 chiều L2R/R2L và nhánh cây cấu trúc để so sánh công bằng")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_decoder_arm.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s14_cards"], 3, height_in=2.48, title_px=15.2, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_decoder_arm.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s14_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("14 / 28")}
 </div>
 
@@ -431,8 +431,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 03 • DỮ LIỆU", "Bộ dữ liệu CROHME (12.168 mẫu) & 4 mẫu viết tay thật", "Bộ chuẩn quốc tế 113 ký hiệu — minh bạch rõ vai trò từng tập để tránh thổi phồng kết quả")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_01_crohme_splits.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s16_cards"], 3, height_in=2.48, title_px=15.2, body_px=13.9, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_01_crohme_splits.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s16_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.2, gap_px=7.5, mt_px=14)}
   {_footer("16 / 28")}
 </div>
 
@@ -440,8 +440,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 03 • PHÂN TÍCH DỮ LIỆU", "Vì sao đánh giá 3 tập CROHME & Dữ liệu thực tế tự chụp", "Kết hợp chuẩn quốc tế (đo khách quan, kiểm chứng độ bền) với ảnh chụp giấy thật ngoài đời")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_01b_crohme_evolution_vs_real.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s17_cards"], 3, height_in=2.48, title_px=15.2, body_px=13.9, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_01b_crohme_evolution_vs_real.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s17_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.2, gap_px=7.5, mt_px=14)}
   {_footer("17 / 28")}
 </div>
 
@@ -455,7 +455,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div style="background:#0D9488;color:#fff;border-radius:10px;padding:12px 10px;text-align:center;"><div style="font-size:21px;font-weight:800;">Adadelta 1,0</div><div style="font-size:12.4px;color:#E2E8F0;margin-top:4px;">Cố định LR, không giảm giữa chừng</div></div>
     <div style="background:#D97706;color:#fff;border-radius:10px;padding:12px 10px;text-align:center;"><div style="font-size:21px;font-weight:800;">Chọn tốt nhất</div><div style="font-size:12.4px;color:#FFFBEB;margin-top:4px;">Theo val ExpRate (CROHME 2014)</div></div>
   </div>
-  <table style="margin-top:16px;font-size:13.8px;">
+  <table style="margin-top:16px;font-size:15.0px;">
     <thead><tr><th>Mã</th><th>Vai trò cấu hình</th><th>Độ sâu GAT</th><th>Vị trí tọa độ 2D</th><th>Trọng số hướng &amp; Dropout</th></tr></thead>
     <tbody>
       <tr><td>M1</td><td>Mô hình gốc TAMER (không GAT)</td><td>Không dùng</td><td>Sau DenseNet</td><td>—</td></tr>
@@ -465,7 +465,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
       <tr><td>M5</td><td>GAT định hướng sâu (đối chứng)</td><td>2 lớp / 8 heads</td><td>SAU GAT</td><td>9 hướng / 0,2</td></tr>
     </tbody>
   </table>
-  {_render_card_row(SLIDES_CARDS["s18_notes_cards"], 2, height_in=1.60, title_px=15.0, body_px=13.6, gap_px=6.5, mt_px=16)}
+  {_render_card_row(SLIDES_CARDS["s18_notes_cards"], 2, height_in=1.84, title_px=16.4, body_px=14.6, gap_px=6.5, mt_px=14)}
   {_footer("18 / 28")}
 </div>
 
@@ -476,8 +476,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • KẾT QUẢ", "Tỷ lệ đúng hoàn toàn (ExpRate) qua 3 tập CROHME", "Đánh giá đồng bộ trên 3.332 mẫu kiểm thử (2014, 2016, 2019) trong cùng ngân sách 100 epochs")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_02_exprate_all_years.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s20_cards"], 3, height_in=2.48, title_px=15.2, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_02_exprate_all_years.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s20_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("20 / 28")}
 </div>
 
@@ -485,8 +485,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • SỐ BƯỚC SỬA", "Số bước cần sửa tay (MED) & Tỷ lệ gần đúng (≤1, ≤2 lỗi)", "Khi công thức chưa khớp 100%, MED cho biết trung bình người dùng cần sửa bao nhiêu bước token")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_03_med_and_thresholds.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s21_cards"], 3, height_in=2.48, title_px=15.2, body_px=14.0, gap_px=8.0, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_03_med_and_thresholds.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s21_cards"], 3, height_in=2.72, title_px=16.6, body_px=15.3, gap_px=8.0, mt_px=14)}
   {_footer("21 / 28")}
 </div>
 
@@ -494,8 +494,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • ĐỐI CHIẾU & Ý NGHĨA", "Giá trị thực tế của MED & So sánh minh bạch với bài báo gốc", "ExpRate vẫn là chỉ số số 1 — MED giải thích sâu sự khác biệt ở nhóm lỗi nặng (edit ≥ 3)")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_03b_exprate_vs_med_meaning.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s22_cards"], 3, height_in=2.48, title_px=15.0, body_px=13.9, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_03b_exprate_vs_med_meaning.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s22_cards"], 3, height_in=2.72, title_px=16.4, body_px=15.2, gap_px=7.5, mt_px=14)}
   {_footer("22 / 28")}
 </div>
 
@@ -503,8 +503,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • SO SÁNH BƯỚC", "Mức tăng giảm độ chính xác qua từng bước M1 → M5", "Tách bạch rõ ràng bước đơn biến sạch (M2 → M3) với các bước thay đổi tổ hợp (M3 → M4 → M5)")}
-  <div class="pic-frame" style="height:3.24in;"><img src="{u('chart_04_ablation_waterfall.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s23_cards"], 3, height_in=2.48, title_px=14.9, body_px=13.8, gap_px=7.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.02in;"><img src="{u('chart_04_ablation_waterfall.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s23_cards"], 3, height_in=2.72, title_px=16.3, body_px=15.1, gap_px=7.5, mt_px=14)}
   {_footer("23 / 28")}
 </div>
 
@@ -512,8 +512,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • VÍ DỤ THỰC TẾ", "4 biểu thức THẬT (2019): M3 đúng 100%, M1 & M2 đều sai", "Minh họa cụ thể trường hợp đặt tọa độ 2D sau GAT giúp xử lý chính xác cấu trúc lồng sâu")}
-  <div class="pic-frame" style="height:3.78in;"><img src="{u('chart_05_real_m3_wins.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s24_cards"], 3, height_in=1.94, title_px=14.8, body_px=13.5, gap_px=6.5, mt_px=14)}
+  <div class="pic-frame" style="height:3.58in;"><img src="{u('chart_05_real_m3_wins.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s24_cards"], 3, height_in=2.16, title_px=16.2, body_px=14.8, gap_px=6.5, mt_px=14)}
   {_footer("24 / 28")}
 </div>
 
@@ -523,7 +523,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   {_header("PHẦN 04 • PHÂN TÍCH LỖI", "625 lỗi của M3 (2019): 57,8% là lỗi nhẹ (chỉ sửa 1–2 ký tự)", "239 mẫu sai 1 token (38,2%) + 122 mẫu sai 2 token (19,5%)  •  Trung bình nhóm sai chỉ 3,88 bước")}
   <div class="pic-frame" style="height:1.86in;margin-top:8px;"><img src="{u('chart_06_m3_error_profile.png')}" /></div>
   <div class="pic-frame" style="height:1.70in;margin-top:9px;"><img src="{u('chart_07a_real_m3_errors.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s25_cards"], 3, height_in=2.10, title_px=14.6, body_px=13.2, gap_px=6.0, mt_px=11)}
+  {_render_card_row(SLIDES_CARDS["s25_cards"], 3, height_in=2.10, title_px=16.0, body_px=14.5, gap_px=6.0, mt_px=11)}
   {_footer("25 / 28")}
 </div>
 
@@ -531,8 +531,8 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHẦN 04 • ỨNG DỤNG DEMO", "Ứng dụng thực tế: Trợ lý số hóa công thức từ trang giấy", "Chạy 100% offline bằng checkpoint thật (M4/M3/M5) • ~1–2,3s/công thức trên CPU Apple Silicon")}
-  <div class="pic-frame" style="height:3.18in;"><img src="{u('chart_07b_demo_pipeline_real.png')}" /></div>
-  {_render_card_row(SLIDES_CARDS["s26_cards"], 3, height_in=2.54, title_px=14.8, body_px=13.2, gap_px=6.5, mt_px=14)}
+  <div class="pic-frame" style="height:2.98in;"><img src="{u('chart_07b_demo_pipeline_real.png')}" /></div>
+  {_render_card_row(SLIDES_CARDS["s26_cards"], 3, height_in=2.76, title_px=16.2, body_px=14.5, gap_px=6.5, mt_px=14)}
   {_footer("26 / 28")}
 </div>
 
@@ -543,11 +543,11 @@ def build_presentation_pdf(pdf_path: Path) -> None:
   <div style="display:grid;grid-template-columns:1fr 1.03fr;gap:18px;margin-top:12px;">
     <div style="display:flex;flex-direction:column;gap:12px;height:5.80in;">
       <div class="pic-frame" style="height:3.04in;margin-top:0;"><img src="{u('ann_08_sparse_future.png')}" /></div>
-      {_render_card("→  4 Hướng phát triển ưu tiên", "amber", "soft_amber", SLIDES_CARDS["s27_road"], title_px=14.6, body_px=12.5, gap_px=5.5, height_in="2.62in")}
+      {_render_card("→  4 Hướng phát triển ưu tiên", "amber", "soft_amber", SLIDES_CARDS["s27_road"], title_px=16.0, body_px=13.8, gap_px=5.5, height_in="2.62in")}
     </div>
     <div style="display:flex;flex-direction:column;gap:14px;height:5.80in;">
-      {_render_card("✓  4 Đóng góp chính của đề án", "green", "soft_green", SLIDES_CARDS["s27_con"], title_px=14.8, body_px=12.8, gap_px=6.5, height_in="2.84in")}
-      {_render_card("⚠  4 Hạn chế thẳng thắn", "red", "soft_red", SLIDES_CARDS["s27_lim"], title_px=14.8, body_px=12.8, gap_px=6.0, height_in="2.82in")}
+      {_render_card("✓  4 Đóng góp chính của đề án", "green", "soft_green", SLIDES_CARDS["s27_con"], title_px=16.2, body_px=14.1, gap_px=6.5, height_in="2.84in")}
+      {_render_card("⚠  4 Hạn chế thẳng thắn", "red", "soft_red", SLIDES_CARDS["s27_lim"], title_px=16.2, body_px=14.1, gap_px=6.0, height_in="2.82in")}
     </div>
   </div>
   {_footer("27 / 28")}
@@ -562,13 +562,13 @@ def build_presentation_pdf(pdf_path: Path) -> None:
     <div class="logo-wrap">
       <div class="logo-circle"><img src="{u('logo_hcmute.png')}" /></div>
       <div>
-        <div style="font-size:15px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH</div>
+        <div style="font-size:16.5px;font-weight:800;color:#BAE6FD;">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH</div>
         <div style="font-size:13px;font-weight:700;color:#FDE68A;margin-top:4px;">Đề án Thạc sĩ Khoa học Máy tính — Đợt 4/2026</div>
       </div>
     </div>
     <h1 style="margin:62px 0 18px;font-size:40px;line-height:1.22;">XIN TRÂN TRỌNG CẢM ƠN<br/>QUÝ THẦY CÔ TRONG HỘI ĐỒNG!</h1>
     <p style="font-size:19px;color:#E2E8F0;line-height:1.5;margin:0;">Em rất mong nhận được những ý kiến đóng góp quý báu<br/>và câu hỏi phản biện từ Hội đồng.</p>
-    <div style="margin-top:40px;background:rgba(21,50,91,0.92);border:1.8px solid #D97706;border-radius:12px;padding:20px 26px;font-size:15.5px;color:#FDE68A;line-height:1.7;">
+    <div style="margin-top:40px;background:rgba(21,50,91,0.92);border:1.8px solid #D97706;border-radius:12px;padding:20px 26px;font-size:16.8px;color:#FDE68A;line-height:1.7;">
       Phan Hoàng Khải (2531308) &nbsp;•&nbsp; GVHD: TS. Bùi Mạnh Quân<br/>
       Sẵn sàng trình diễn trực tiếp ứng dụng (./App/start_demo.sh)<br/>
       và đối chiếu mã nguồn, số liệu, checkpoint khi Hội đồng yêu cầu.
@@ -581,7 +581,7 @@ def build_presentation_pdf(pdf_path: Path) -> None:
 <div class="slide">
   <div class="topbar"></div>
   {_header("PHỤ LỤC Q&A (ẨN)", "Bảng số liệu đóng băng M1–M5 & 4 câu chốt phản biện", "Chỉ mở khi Hội đồng hỏi sâu từng năm CROHME — khớp 100% RESULTS_FREEZE.md & pred_*.json")}
-  <table style="font-size:12.2px;margin-top:12px;">
+  <table style="font-size:13.2px;margin-top:12px;">
     <thead><tr><th>CROHME / Metric</th><th>M1 (Baseline)</th><th>M2 (PE trước)</th><th>M3 (Chính)</th><th>M4 (1L/4H)</th><th>M5 (2L/8H)</th></tr></thead>
     <tbody>
       <tr><td>2014 (986) — ExpRate / ≤1 / ≤2</td><td><strong>51,12 / 69,98 / 77,69</strong></td><td>49,39 / 66,53 / 75,25</td><td>48,88 / 66,73 / 75,36</td><td>49,90 / 67,44 / 77,18</td><td>46,65 / 63,99 / 73,43</td></tr>
