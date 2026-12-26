@@ -1,109 +1,34 @@
+# OS / Python
+.DS_Store
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.DS_Store
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
 
-# *.ipynb
-*.pth
-*.pt
-*.tar
-*.out
-# *.log
-.ipynb_checkpoints/*
+# Virtual envs & Frontend builds
+.venv/
+venv/
+env/
+node_modules/
+.next/
+dist/
+build/
 
-# Ignore VS Code configuration directory
+# IDE
 .vscode/
+.idea/
 
-# Ignore model outputs
-outputs/
-outputs_refactor/
+# Training artifacts (checkpoints *.ckpt are tracked via Git LFS)
 wandb/
 lightning_logs/
 lightning_logs_debug/
-safe_checkpoints/
-# *.ckpt
+outputs/
+*.pth
+*.pt
+*.tar
 *.pkl
 result.zip
-errors.json
-predictions.json
-build/
-downloads/
-eggs/
-.eggs/
-*.egg-info/
-*.egg
-.pytest_cache/
-.cache/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
-.mypy_cache/
-.pyre/
-.hypothesis/
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-.idea/
-
-# Ignore generated datasets, but keep the packaged CROHME zip used by Kaggle.
-data/
-chuyende_tamer_temp/0-cnn-transformer-baseline/data
-chuyende_tamer_temp/1-cnn-gnn/data/
-chuyende_tamer_temp/data/crohme/
-chuyende_tamer_temp/data/CROHME_extracted/
-!chuyende_tamer_temp/data/
-!chuyende_tamer_temp/data/CROHME.zip
-models/*
-!models/README.md
-dist/
-
-# Generated notebooks/results from local or Kaggle runs.
-chuyende_tamer_temp/ketquachaydemo.ipynb
-
-# Generated files inside the optional UI package.
-chuyende_tamer_temp/GiaoDien/data/
-chuyende_tamer_temp/GiaoDien/models/
-chuyende_tamer_temp/GiaoDien/output-*/
-chuyende_tamer_temp/GiaoDien/outputs-*/
-chuyende_tamer_temp/GiaoDien/outputs/
-chuyende_tamer_temp/GiaoDien/**/*.jpg
-chuyende_tamer_temp/GiaoDien/**/*.jpeg
-chuyende_tamer_temp/GiaoDien/**/*.png
-chuyende_tamer_temp/GiaoDien/docs/feedbacks/
-chuyende_tamer_temp/GiaoDien/docs/_build/
-chuyende_tamer_temp/GiaoDien/site/
-
-# Allow lightning_logs under chuyende_tamer_temp/KetQua/
-!chuyende_tamer_temp/KetQua/**/lightning_logs/
-
-# Ignore MLflow local runs
-mlruns/
-
-# Ignore cloned PDF-Extract-Kit
-pdf_extract_kit/
-
-# Local third-party source checkout used as an editable dependency.
-pix2text/
-
-# app_hmer: generated datasets and runtime files.
-app_hmer/DataDemo/crohme/
-app_hmer/backend/cache/
-app_hmer/backend/*.log
-app_hmer/backend/.coverage
-
-# app_hmer frontend dependencies and generated build artifacts.
-app_hmer/frontend/node_modules/
-app_hmer/frontend/dist/
-app_hmer/frontend/.vite/
-app_hmer/frontend/.eslintcache
-app_hmer/frontend/npm-debug.log*
-app_hmer/frontend/yarn-debug.log*
-app_hmer/frontend/yarn-error.log*
-app_hmer/frontend/pnpm-debug.log*

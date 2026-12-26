@@ -262,14 +262,22 @@ def create_expression(page_id: str, req: ExpressionCreateRequest):
 @app.patch("/api/expressions/{expression_id}")
 def patch_expression(expression_id: str, req: ExpressionPatchRequest):
     project, page, expr = find_expression(expression_id)
-    if req.bbox is not None:
+    bbox_changed = req.bbox is not None
+    if bbox_changed:
         expr.bbox = clamp_bbox(req.bbox, page.width, page.height)
+        if expr.candidateType in ("noise", "fragment", "uncertain"):
+            expr.candidateType = "single_expression"
         expr.history.append({"at": now_iso(), "action": "update_bbox", "by": "user", "payload": expr.bbox.model_dump()})
     if req.status is not None:
         expr.status = req.status
         expr.history.append({"at": now_iso(), "action": f"set_status_{req.status}", "by": "user"})
     expr.updatedAt = now_iso()
     expr = refresh_expression(page, expr)
+    if bbox_changed:
+        # Luôn tạo lại normalized_crohme.png theo bbox mới để nhận dạng & preview đồng bộ 100%.
+        expr = normalize_page_expression(page, expr).expression
+        if req.status is not None:
+            expr.status = req.status
     for index, item in enumerate(page.expressions):
         if item.id == expression_id:
             page.expressions[index] = expr
@@ -418,10 +426,9 @@ def normalize_all(page_id: str, req: NormalizeAllRequest = NormalizeAllRequest()
 def recognize_expression(expression_id: str, req: RecognizeRequest | None = None):
     project, page, expr = find_expression(expression_id)
     model_key = (req.model if req else "m4").strip().lower()
-    # Tự động chuẩn hóa CROHME nếu chưa có normalizedUrl để thao tác 1 click luôn mượt.
-    if not expr.normalizedUrl:
-        expr = normalize_page_expression(page, expr).expression
-        _save_expression(project, page, expr)
+    # Luôn chuẩn hóa lại từ bbox hiện tại để tuyệt đối không nhận dạng nhầm ảnh crop cũ.
+    expr = normalize_page_expression(page, expr).expression
+    _save_expression(project, page, expr)
     if expr.quality.emptyAfterNormalize:
         raise HTTPException(status_code=400, detail="Ảnh chuẩn CROHME rỗng. Hãy chỉnh bbox rồi thử lại.")
     expr = run_recognition(expr, model_key=model_key)
@@ -433,9 +440,9 @@ def recognize_expression(expression_id: str, req: RecognizeRequest | None = None
 def compare_expression_models(expression_id: str):
     """So sánh trực tiếp M4 (GAT 1L-4H) và M3 (PE sau GAT) trên cùng một ảnh crop đã chuẩn hóa."""
     project, page, expr = find_expression(expression_id)
-    if not expr.normalizedUrl:
-        expr = normalize_page_expression(page, expr).expression
-        _save_expression(project, page, expr)
+    # Luôn chuẩn hóa lại từ bbox hiện tại để so sánh đúng vùng vừa kéo/scale.
+    expr = normalize_page_expression(page, expr).expression
+    _save_expression(project, page, expr)
     if expr.quality.emptyAfterNormalize:
         raise HTTPException(status_code=400, detail="Ảnh chuẩn CROHME rỗng. Hãy chỉnh bbox rồi thử lại.")
     image_path = static_to_path(expr.normalizedUrl)
@@ -456,8 +463,7 @@ def recognize_accepted(page_id: str, req: RecognizeRequest | None = None):
     for index, expr in enumerate(page.expressions):
         if expr.status in ("rejected", "noise") or expr.candidateType in ("noise", "fragment"):
             continue
-        if not expr.normalizedUrl:
-            expr = normalize_page_expression(page, expr).expression
+        expr = normalize_page_expression(page, expr).expression
         if expr.quality.emptyAfterNormalize:
             page.expressions[index] = expr
             continue

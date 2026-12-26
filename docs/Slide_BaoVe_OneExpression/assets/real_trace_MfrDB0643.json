@@ -1,0 +1,321 @@
+{
+  "sample_id": "MfrDB0643",
+  "caption": "y = x ^ { 2 }",
+  "img_shape": [
+    79,
+    149
+  ],
+  "feat_cnn_shape": [
+    1,
+    684,
+    5,
+    10
+  ],
+  "feat_proj_shape": [
+    1,
+    256,
+    5,
+    10
+  ],
+  "feat_final_shape": [
+    1,
+    5,
+    10,
+    256
+  ],
+  "vocab_size": 113,
+  "l2r_tgt": [
+    1,
+    106,
+    22,
+    105,
+    111,
+    109,
+    13,
+    110
+  ],
+  "l2r_out": [
+    106,
+    22,
+    105,
+    111,
+    109,
+    13,
+    110,
+    2
+  ],
+  "r2l_tgt": [
+    2,
+    110,
+    13,
+    109,
+    111,
+    105,
+    22,
+    106
+  ],
+  "r2l_out": [
+    110,
+    13,
+    109,
+    111,
+    105,
+    22,
+    106,
+    1
+  ],
+  "l2r_struct_out": [
+    -1,
+    0,
+    1,
+    -1,
+    -1,
+    2,
+    -1,
+    6
+  ],
+  "r2l_struct_out": [
+    -1,
+    4,
+    -1,
+    -1,
+    5,
+    6,
+    -1,
+    6
+  ],
+  "loss_tok": 0.0002615094999782741,
+  "loss_struct": 1.7583281533006812e-06,
+  "steps": [
+    {
+      "step": 0,
+      "in_tok": "<sos>",
+      "in_id": 1,
+      "gt_tok": "y",
+      "gt_id": 106,
+      "p_gt": 0.9997593760490417,
+      "pred_tok": "y",
+      "p_pred": 0.9997593760490417,
+      "struct_parent": -1
+    },
+    {
+      "step": 1,
+      "in_tok": "y",
+      "in_id": 106,
+      "gt_tok": "=",
+      "gt_id": 22,
+      "p_gt": 0.9999643564224243,
+      "pred_tok": "=",
+      "p_pred": 0.9999643564224243,
+      "struct_parent": 0
+    },
+    {
+      "step": 2,
+      "in_tok": "=",
+      "in_id": 22,
+      "gt_tok": "x",
+      "gt_id": 105,
+      "p_gt": 0.9999638795852661,
+      "pred_tok": "x",
+      "p_pred": 0.9999638795852661,
+      "struct_parent": 1
+    },
+    {
+      "step": 3,
+      "in_tok": "x",
+      "in_id": 105,
+      "gt_tok": "^",
+      "gt_id": 111,
+      "p_gt": 0.9999982118606567,
+      "pred_tok": "^",
+      "p_pred": 0.9999982118606567,
+      "struct_parent": -1
+    },
+    {
+      "step": 4,
+      "in_tok": "^",
+      "in_id": 111,
+      "gt_tok": "{",
+      "gt_id": 109,
+      "p_gt": 1.0,
+      "pred_tok": "{",
+      "p_pred": 1.0,
+      "struct_parent": -1
+    },
+    {
+      "step": 5,
+      "in_tok": "{",
+      "in_id": 109,
+      "gt_tok": "2",
+      "gt_id": 13,
+      "p_gt": 0.9995031356811523,
+      "pred_tok": "2",
+      "p_pred": 0.9995031356811523,
+      "struct_parent": 2
+    },
+    {
+      "step": 6,
+      "in_tok": "2",
+      "in_id": 13,
+      "gt_tok": "}",
+      "gt_id": 110,
+      "p_gt": 1.0,
+      "pred_tok": "}",
+      "p_pred": 1.0,
+      "struct_parent": -1
+    },
+    {
+      "step": 7,
+      "in_tok": "}",
+      "in_id": 110,
+      "gt_tok": "<eos>",
+      "gt_id": 2,
+      "p_gt": 0.9993478655815125,
+      "pred_tok": "<eos>",
+      "p_pred": 0.9993478655815125,
+      "struct_parent": 6
+    }
+  ],
+  "m1_m5": [
+    {
+      "code": "M1",
+      "folder": "M1_Baseline",
+      "desc": "Baseline (không GAT)",
+      "total_params": 8374376,
+      "gat_params": 0,
+      "best_epoch": 96,
+      "years": {
+        "2014": {
+          "ExpRate": 0.5111561866125761,
+          "ExpRate<=1": 0.6997971602434077,
+          "ExpRate<=2": 0.7768762677484787,
+          "med": 1.9878296146044625
+        },
+        "2016": {
+          "ExpRate": 0.5065387968613775,
+          "ExpRate<=1": 0.6791630340017437,
+          "ExpRate<=2": 0.7602441150828247,
+          "med": 2.169136878814298
+        },
+        "2019": {
+          "ExpRate": 0.4854045037531276,
+          "ExpRate<=1": 0.6814011676396997,
+          "ExpRate<=2": 0.7723102585487907,
+          "med": 2.1384487072560465
+        }
+      }
+    },
+    {
+      "code": "M2",
+      "folder": "M2_Naive_GAT_PE_Before",
+      "desc": "GAT 2L8H, PE trước",
+      "total_params": 8505576,
+      "gat_params": 131200,
+      "best_epoch": 78,
+      "years": {
+        "2014": {
+          "ExpRate": 0.49391480730223125,
+          "ExpRate<=1": 0.665314401622718,
+          "ExpRate<=2": 0.7525354969574036,
+          "med": 2.220081135902637
+        },
+        "2016": {
+          "ExpRate": 0.4742807323452485,
+          "ExpRate<=1": 0.6495204882301656,
+          "ExpRate<=2": 0.7471665213600698,
+          "med": 2.306887532693984
+        },
+        "2019": {
+          "ExpRate": 0.4670558798999166,
+          "ExpRate<=1": 0.6688907422852377,
+          "ExpRate<=2": 0.7589658048373644,
+          "med": 2.105087572977481
+        }
+      }
+    },
+    {
+      "code": "M3",
+      "folder": "M3_Corrected_GAT_PE_After",
+      "desc": "GAT 2L8H, PE sau",
+      "total_params": 8505576,
+      "gat_params": 131200,
+      "best_epoch": 92,
+      "years": {
+        "2014": {
+          "ExpRate": 0.488844,
+          "ExpRate<=1": 0.667343,
+          "ExpRate<=2": 0.75355,
+          "med": 2.193711967545639
+        },
+        "2016": {
+          "ExpRate": 0.507411,
+          "ExpRate<=1": 0.669573,
+          "ExpRate<=2": 0.7585,
+          "med": 2.192676547515257
+        },
+        "2019": {
+          "ExpRate": 0.478732,
+          "ExpRate<=1": 0.678065,
+          "ExpRate<=2": 0.779817,
+          "med": 2.023352793994996
+        }
+      }
+    },
+    {
+      "code": "M4",
+      "folder": "M4_CoordAware_GAT_1L4H_Bias",
+      "desc": "GAT 1L4H + Rel.Bias",
+      "total_params": 8440076,
+      "gat_params": 65700,
+      "best_epoch": 96,
+      "years": {
+        "2014": {
+          "ExpRate": 0.498986,
+          "ExpRate<=1": 0.674442,
+          "ExpRate<=2": 0.771805,
+          "med": 1.9807302231237323
+        },
+        "2016": {
+          "ExpRate": 0.491718,
+          "ExpRate<=1": 0.671316,
+          "ExpRate<=2": 0.757629,
+          "med": 2.126416739319965
+        },
+        "2019": {
+          "ExpRate": 0.478732,
+          "ExpRate<=1": 0.677231,
+          "ExpRate<=2": 0.768974,
+          "med": 2.0750625521267723
+        }
+      }
+    },
+    {
+      "code": "M5",
+      "folder": "M5_CoordAware_GAT_2L8H_Bias",
+      "desc": "GAT 2L8H + Rel.Bias",
+      "total_params": 8505720,
+      "gat_params": 131344,
+      "best_epoch": 76,
+      "years": {
+        "2014": {
+          "ExpRate": 0.466531,
+          "ExpRate<=1": 0.639959,
+          "ExpRate<=2": 0.73428,
+          "med": 2.4817444219066935
+        },
+        "2016": {
+          "ExpRate": 0.456844,
+          "ExpRate<=1": 0.63034,
+          "ExpRate<=2": 0.732345,
+          "med": 2.5265911072362686
+        },
+        "2019": {
+          "ExpRate": 0.376981,
+          "ExpRate<=1": 0.589658,
+          "ExpRate<=2": 0.701418,
+          "med": 2.9341117597998334
+        }
+      }
+    }
+  ]
+}

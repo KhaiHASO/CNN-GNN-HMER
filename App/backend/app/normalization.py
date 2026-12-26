@@ -83,7 +83,9 @@ def normalize_expression_crop(image_bgr: np.ndarray, page: PageItem, expr: Expre
         cv2.imwrite(str(out_dir / "cleaned_crop.png"), cleaned)
 
         binary_bow = 255 - binary_inv
-        binary_bow = _remove_noise_black_on_white(binary_bow, NORMALIZATION_PROFILE["component_min_area"])
+        # Ngưỡng diện tích thích nghi theo kích thước crop để không xóa mất dấu chấm, dấu trừ, dấu phẩy nhỏ.
+        min_area = max(6, min(16, int(original.shape[0] * original.shape[1] * 0.00008)))
+        binary_bow = _remove_noise_black_on_white(binary_bow, min_area)
         cv2.imwrite(str(out_dir / "binary_black_on_white.png"), binary_bow)
 
         content_inv = _crop_to_white_fg(255 - binary_bow)

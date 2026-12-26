@@ -155,6 +155,7 @@ function App() {
   const [isBusy, setBusy] = useState(false);
   const [message, setMessage] = useState("Sẵn sàng. Chọn ảnh mẫu DataDemo hoặc upload ảnh mới.");
   const [initError, setInitError] = useState<string>();
+  const pendingPatchRef = useRef<Promise<void>>(Promise.resolve());
 
   const pollHealth = async () => {
     try {
@@ -263,6 +264,7 @@ function App() {
   const handleRecognizePage = () => {
     if (!currentPage) return;
     void runAction(`Đang chạy ${selectedModel.toUpperCase()} cho các vùng công thức trên trang...`, async () => {
+      await pendingPatchRef.current;
       const recognized = await recognizeAccepted(currentPage.id, selectedModel);
       const updated = await refreshPage(currentPage.id);
       if (recognized.length && !selectedIds.length) {
@@ -275,12 +277,41 @@ function App() {
   };
 
   const updateExpr = async (id: string, payload: { bbox?: BBox; status?: ExpressionStatus }) => {
-    try {
-      await patchExpression(id, payload);
-      await refreshPage();
-    } catch (err) {
-      setMessage(`Lỗi: ${extractError(err, "Không cập nhật được bbox.")}`);
+    if (payload.bbox) {
+      // Optimistic update để khung bbox dính chặt đúng vị trí vừa kéo, đồng thời xóa kết quả so sánh cũ.
+      setProject((current) => {
+        if (!current) return current;
+        return {
+          ...current,
+          pages: current.pages.map((p) =>
+            p.id !== currentPageId
+              ? p
+              : {
+                  ...p,
+                  expressions: p.expressions.map((e) =>
+                    e.id === id ? { ...e, bbox: payload.bbox!, status: payload.status ?? e.status } : e
+                  )
+                }
+          )
+        };
+      });
+      setCompareMap((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
+    const task = (async () => {
+      try {
+        await patchExpression(id, payload);
+        await refreshPage();
+      } catch (err) {
+        setMessage(`Lỗi: ${extractError(err, "Không cập nhật được bbox.")}`);
+      }
+    })();
+    pendingPatchRef.current = pendingPatchRef.current.then(() => task, () => task);
+    await task;
   };
 
   const setStatus = (status: ExpressionStatus) => {
@@ -589,6 +620,7 @@ function App() {
           onMerge={handleMerge}
           onNormalize={(id) =>
             void runAction("Đang chuẩn hóa sang ảnh CROHME (nền đen nét trắng)...", async () => {
+              await pendingPatchRef.current;
               await normalizeExpression(id);
               await refreshPage();
               return "Đã tạo ảnh chuẩn CROHME (nền đen nét trắng, giữ anti-aliasing).";
@@ -596,6 +628,7 @@ function App() {
           }
           onRecognize={(id) =>
             void runAction(`Đang nhận dạng bằng ${selectedModel.toUpperCase()}...`, async () => {
+              await pendingPatchRef.current;
               const updated = await recognizeExpression(id, selectedModel);
               await refreshPage();
               const ms = updated.latexElapsedMs ? ` · ${updated.latexElapsedMs}ms` : "";
@@ -606,6 +639,7 @@ function App() {
           }
           onCompare={(id) =>
             void runAction("Đang so sánh song song M4 (GAT 1L-4H) và M3 (PE sau GAT)...", async () => {
+              await pendingPatchRef.current;
               const data = await compareExpression(id);
               setCompareMap((prev) => ({ ...prev, [id]: data.results }));
               await refreshPage();
@@ -812,6 +846,10 @@ function PageViewer(props: {
                     page.width,
                     page.height
                   );
+                  node.x(bbox.x);
+                  node.y(bbox.y);
+                  node.width(bbox.width);
+                  node.height(bbox.height);
                   node.scaleX(1);
                   node.scaleY(1);
                   void props.onPatch(expr.id, { bbox, status: "edited" });
@@ -837,7 +875,12 @@ function PageViewer(props: {
               fill="rgba(2,132,199,0.08)"
             />
           )}
-          <Transformer ref={transformerRef} rotateEnabled={false} boundBoxFunc={(_, next) => (next.width < 8 || next.height < 8 ? _ : next)} />
+          <Transformer
+            ref={transformerRef}
+            rotateEnabled={false}
+            keepRatio={false}
+            boundBoxFunc={(_, next) => (next.width < 8 || next.height < 8 ? _ : next)}
+          />
         </Layer>
       </Stage>
       <button
@@ -1098,7 +1141,9 @@ function ExpressionQueue(props: {
                 <span>#{expr.order}</span>
                 {expr.latexModel && <em>{expr.latexModel.toUpperCase()}</em>}
               </div>
-              {expr.cropPreviewUrl && <img src={assetUrl(expr.cropPreviewUrl)} alt={expr.id} />}
+              {expr.cropPreviewUrl && (
+                <img src={cacheBustedUrl(expr.cropPreviewUrl, `${expr.id}-${expr.updatedAt}`)} alt={expr.id} />
+              )}
               <small className={`badge ${statusClass[expr.status]}`}>{candidateLabel[expr.candidateType]}</small>
             </button>
           ))
