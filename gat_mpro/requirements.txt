@@ -1,0 +1,15 @@
+# Modern Python 3.11+ / PyTorch 2.x / Lightning 2.x requirements
+torch>=2.4
+torchvision>=0.19
+lightning>=2.4
+torchmetrics>=1.4
+einops>=0.8
+opencv-python-headless>=4.9
+editdistance>=0.8
+numpy>=1.26
+pillow>=10.0
+pyyaml>=6.0
+jsonargparse[signatures]>=4.27
+mlflow>=2.14
+dagshub>=0.3
+tqdm>=4.66

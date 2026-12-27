@@ -22,13 +22,31 @@ build/
 .vscode/
 .idea/
 
-# Training artifacts (checkpoints *.ckpt are tracked via Git LFS)
+# Training artifacts
 wandb/
+mlruns/
+**/mlruns/
+mlartifacts/
+**/mlartifacts/
+mlflow.db
+**/mlflow.db
 lightning_logs/
+**/lightning_logs/
 lightning_logs_debug/
 outputs/
+eval_outputs/
+**/eval_outputs/
 *.pth
 *.pt
 *.tar
 *.pkl
 result.zip
+
+# Extracted CROHME dataset (reproducible from data/CROHME.zip)
+data/crohme/
+tamer_new/data/
+gat_mpro/data/
+
+# Local secrets
+.env
+.env.*
