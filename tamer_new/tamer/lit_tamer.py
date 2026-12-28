@@ -105,19 +105,10 @@ class LitTAMER(pl.LightningModule):
         self.log("val/struct_loss", struct_loss, on_step=False, on_epoch=True, prog_bar=True, batch_size=bsz, sync_dist=True)
 
         if self.current_epoch < self._cli_val_beam_start_epoch:
-            self.log(
-                "val_ExpRate",
-                torch.tensor(0.0, device=self.device),
-                prog_bar=True,
-                on_step=False,
-                on_epoch=True,
-                batch_size=bsz,
-                sync_dist=True,
-            )
-            return
-
-        hyps = self.approximate_joint_search(batch.imgs, batch.mask)
-        self.exprate_recorder.update([h.seq for h in hyps], batch.indices)
+            self.exprate_recorder.update([], [])
+        else:
+            hyps = self.approximate_joint_search(batch.imgs, batch.mask)
+            self.exprate_recorder.update([h.seq for h in hyps], batch.indices)
         self.log(
             "val_ExpRate",
             self.exprate_recorder,
