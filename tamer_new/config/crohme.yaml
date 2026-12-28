@@ -1,18 +1,19 @@
-# Full uncut TAMER (AAAI 2025) baseline on CROHME — official 400-epoch schedule
+# Optimized 100-epoch TAMER Baseline for Kaggle 2xT4 (full 2-step LR decay: 1.0 -> 0.1 @65 -> 0.01 @85)
+# Uploads best_val_loss.ckpt + best_model.ckpt (val_ExpRate) + direct last.ckpt every 5 epochs.
 seed_everything: 7
 trainer:
   accelerator: auto
   devices: auto
-  precision: bf16-mixed
-  max_epochs: 400
-  check_val_every_n_epoch: 2
+  precision: 16-mixed
+  max_epochs: 100
+  check_val_every_n_epoch: 5
   log_every_n_steps: 50
   deterministic: false
   logger:
     class_path: lightning.pytorch.loggers.MLFlowLogger
     init_args:
       experiment_name: tamer-new-baseline
-      run_name: tamer-new-full-400ep
+      run_name: tamer-new-100ep-v2
   callbacks:
     - class_path: lightning.pytorch.callbacks.LearningRateMonitor
       init_args:
@@ -50,17 +51,17 @@ model:
   learning_rate: 1.0
   patience: 20
   milestones:
-    - 300
-    - 350
-  val_beam_start_epoch: 300
+    - 65
+    - 85
+  val_beam_start_epoch: 85
 data:
   folder: data/crohme
   test_folder: "2014"
-  max_size: 320000
+  max_size: 360000
   scale_to_limit: true
-  train_batch_size: 8
+  train_batch_size: 12
   eval_batch_size: 4
-  num_workers: 4
+  num_workers: 2
   scale_aug: false
   val_split_ratio: 0.0
   val_split_seed: 42

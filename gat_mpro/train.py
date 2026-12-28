@@ -82,24 +82,27 @@ class MLflowArtifactCallback(Callback):
                     except Exception as exc:
                         print(f"[MLflow] Failed to upload best checkpoint ({best}): {exc}")
 
-    def _upload_last_checkpoint(self, trainer, tag: str):
-        if trainer.global_rank != 0:
+    def _save_and_upload_last(self, trainer, tag: str):
+        """Explicitly save last.ckpt across ALL DDP ranks, bypassing Lightning's save_last freeze quirk."""
+        last_dir = os.path.abspath("checkpoints_direct")
+        os.makedirs(last_dir, exist_ok=True)
+        last_path = os.path.join(last_dir, "last.ckpt")
+        try:
+            # Must be called on ALL ranks in DDP to avoid deadlock
+            trainer.save_checkpoint(last_path)
+        except Exception as exc:
+            if trainer.global_rank == 0:
+                print(f"[MLflow] Failed to save direct last.ckpt ({tag}): {exc}")
             return
-        loggers = self._mlflow_loggers(trainer)
-        if not loggers:
+        if trainer.global_rank != 0 or not os.path.exists(last_path):
             return
-        for cb in self._checkpoint_callbacks(trainer):
-            last_path = getattr(cb, "last_model_path", "") or ""
-            if not last_path or not os.path.exists(last_path):
-                continue
-            for lg in loggers:
-                if lg.run_id:
-                    try:
-                        lg.experiment.log_artifact(lg.run_id, last_path, artifact_path="checkpoints_last")
-                        print(f"[MLflow] Uploaded last.ckpt ({tag})")
-                        return
-                    except Exception as exc:
-                        print(f"[MLflow] Failed to upload last checkpoint: {exc}")
+        for lg in self._mlflow_loggers(trainer):
+            if lg.run_id:
+                try:
+                    lg.experiment.log_artifact(lg.run_id, last_path, artifact_path="checkpoints_last")
+                    print(f"[MLflow] Uploaded direct last.ckpt ({tag}, current_epoch={trainer.current_epoch})", flush=True)
+                except Exception as exc:
+                    print(f"[MLflow] Failed to upload direct last.ckpt: {exc}")
 
     def on_fit_start(self, trainer, pl_module):
         if trainer.global_rank != 0:
@@ -179,16 +182,16 @@ class MLflowArtifactCallback(Callback):
         self._upload_best_checkpoints(trainer)
 
     def on_train_epoch_end(self, trainer, pl_module):
-        if trainer.global_rank != 0 or self.save_last_every_n_epochs <= 0:
+        if self.save_last_every_n_epochs <= 0:
             return
         epoch_1 = trainer.current_epoch + 1
         if epoch_1 % self.save_last_every_n_epochs != 0:
             return
-        self._upload_last_checkpoint(trainer, f"epoch {epoch_1}")
+        self._save_and_upload_last(trainer, f"epoch {epoch_1}")
 
     def on_fit_end(self, trainer, pl_module):
         self._upload_best_checkpoints(trainer)
-        self._upload_last_checkpoint(trainer, f"fit_end epoch {trainer.current_epoch}")
+        self._save_and_upload_last(trainer, f"fit_end epoch {trainer.current_epoch}")
 
 
 def cli_main():

@@ -30,6 +30,8 @@ mlartifacts/
 **/mlartifacts/
 mlflow.db
 **/mlflow.db
+checkpoints_direct/
+**/checkpoints_direct/
 lightning_logs/
 **/lightning_logs/
 lightning_logs_debug/
