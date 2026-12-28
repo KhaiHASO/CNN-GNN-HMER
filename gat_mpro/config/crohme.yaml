@@ -20,6 +20,12 @@ trainer:
     - class_path: lightning.pytorch.callbacks.ModelCheckpoint
       init_args:
         save_top_k: 1
+        monitor: val_loss
+        mode: min
+        filename: best_val_loss
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args:
+        save_top_k: 1
         save_last: true
         monitor: val_ExpRate
         mode: max

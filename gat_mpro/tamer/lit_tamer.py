@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 from typing import List
 
@@ -54,6 +55,7 @@ class LitTAMER(pl.LightningModule):
         milestones: List[int] = [300, 350],
         vocab_size: int = 113,
         val_beam_start_epoch: int = 300,
+        override_milestones_on_resume: bool = False,
     ):
         super().__init__()
         self.save_hyperparameters()
@@ -81,6 +83,10 @@ class LitTAMER(pl.LightningModule):
 
         self.exprate_recorder = ExpRateRecorder()
         self._test_step_outputs: List[tuple] = []
+        # Keep CLI-provided schedule flags outside hparams so checkpoint restore cannot overwrite them
+        self._cli_override_milestones = bool(override_milestones_on_resume)
+        self._cli_milestones = list(milestones)
+        self._cli_val_beam_start_epoch = int(val_beam_start_epoch)
 
     def forward(self, img: FloatTensor, img_mask: Tensor, tgt: Tensor):
         return self.tamer_model(img, img_mask, tgt)
@@ -123,7 +129,7 @@ class LitTAMER(pl.LightningModule):
         self.log("val_loss", loss, on_step=False, on_epoch=True, prog_bar=True, batch_size=bsz, sync_dist=True)
         self.log("val/struct_loss", struct_loss, on_step=False, on_epoch=True, prog_bar=True, batch_size=bsz, sync_dist=True)
 
-        if self.current_epoch < self.hparams.val_beam_start_epoch:
+        if self.current_epoch < self._cli_val_beam_start_epoch:
             self.log(
                 "val_ExpRate",
                 torch.tensor(0.0, device=self.device),
@@ -186,6 +192,29 @@ class LitTAMER(pl.LightningModule):
             json.dump(errors_dict, f, ensure_ascii=False, indent=2)
         with open("metrics.json", "w", encoding="utf-8") as f:
             json.dump(metrics, f, ensure_ascii=False, indent=2)
+
+    def on_train_start(self) -> None:
+        self.hparams.val_beam_start_epoch = self._cli_val_beam_start_epoch
+        if self._cli_override_milestones and self.trainer.lr_scheduler_configs:
+            new_ms = list(self._cli_milestones)
+            self.hparams.milestones = new_ms
+            self.hparams.override_milestones_on_resume = True
+            for cfg in self.trainer.lr_scheduler_configs:
+                sched = cfg.scheduler
+                if isinstance(sched, optim.lr_scheduler.MultiStepLR):
+                    sched.milestones = Counter(new_ms)
+                    # Sync LR immediately if current_epoch has already reached/passed any new milestone
+                    passed = sum(1 for m in new_ms if sched.last_epoch >= m)
+                    new_lrs = [base * (sched.gamma ** passed) for base in sched.base_lrs]
+                    for pg, new_lr in zip(sched.optimizer.param_groups, new_lrs):
+                        pg["lr"] = new_lr
+                    sched._last_lr = new_lrs
+                    if self.trainer.global_rank == 0:
+                        print(
+                            f"[LR] Overrode MultiStepLR milestones -> {new_ms} "
+                            f"(current_epoch={self.current_epoch}, last_epoch={sched.last_epoch}, "
+                            f"lr={sched.get_last_lr()}, val_beam_start_epoch={self._cli_val_beam_start_epoch})"
+                        )
 
     def approximate_joint_search(
         self, img: FloatTensor, mask: Tensor
